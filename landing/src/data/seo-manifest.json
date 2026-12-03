@@ -108,6 +108,36 @@
     },
     {
       "style": "salsa",
+      "citySlug": "bidart",
+      "path": "/salsa/bidart/"
+    },
+    {
+      "style": "bachata",
+      "citySlug": "bidart",
+      "path": "/bachata/bidart/"
+    },
+    {
+      "style": "kizomba",
+      "citySlug": "bidart",
+      "path": "/kizomba/bidart/"
+    },
+    {
+      "style": "salsa",
+      "citySlug": "bayonne",
+      "path": "/salsa/bayonne/"
+    },
+    {
+      "style": "bachata",
+      "citySlug": "bayonne",
+      "path": "/bachata/bayonne/"
+    },
+    {
+      "style": "kizomba",
+      "citySlug": "bayonne",
+      "path": "/kizomba/bayonne/"
+    },
+    {
+      "style": "salsa",
       "citySlug": "mont-de-marsan",
       "path": "/salsa/mont-de-marsan/"
     },
@@ -135,21 +165,6 @@
       "style": "kizomba",
       "citySlug": "dax",
       "path": "/kizomba/dax/"
-    },
-    {
-      "style": "salsa",
-      "citySlug": "bayonne",
-      "path": "/salsa/bayonne/"
-    },
-    {
-      "style": "bachata",
-      "citySlug": "bayonne",
-      "path": "/bachata/bayonne/"
-    },
-    {
-      "style": "kizomba",
-      "citySlug": "bayonne",
-      "path": "/kizomba/bayonne/"
     },
     {
       "style": "salsa",
@@ -368,6 +383,51 @@
     },
     {
       "style": "salsa",
+      "citySlug": "bidart",
+      "path": "/salsa/bidart/soirees/"
+    },
+    {
+      "style": "bachata",
+      "citySlug": "bidart",
+      "path": "/bachata/bidart/soirees/"
+    },
+    {
+      "style": "kizomba",
+      "citySlug": "bidart",
+      "path": "/kizomba/bidart/soirees/"
+    },
+    {
+      "style": "salsa",
+      "citySlug": "bayonne",
+      "path": "/salsa/bayonne/cours/"
+    },
+    {
+      "style": "salsa",
+      "citySlug": "bayonne",
+      "path": "/salsa/bayonne/soirees/"
+    },
+    {
+      "style": "bachata",
+      "citySlug": "bayonne",
+      "path": "/bachata/bayonne/cours/"
+    },
+    {
+      "style": "bachata",
+      "citySlug": "bayonne",
+      "path": "/bachata/bayonne/soirees/"
+    },
+    {
+      "style": "kizomba",
+      "citySlug": "bayonne",
+      "path": "/kizomba/bayonne/cours/"
+    },
+    {
+      "style": "kizomba",
+      "citySlug": "bayonne",
+      "path": "/kizomba/bayonne/soirees/"
+    },
+    {
+      "style": "salsa",
       "citySlug": "mont-de-marsan",
       "path": "/salsa/mont-de-marsan/cours/"
     },
@@ -428,36 +488,6 @@
     },
     {
       "style": "salsa",
-      "citySlug": "bayonne",
-      "path": "/salsa/bayonne/cours/"
-    },
-    {
-      "style": "salsa",
-      "citySlug": "bayonne",
-      "path": "/salsa/bayonne/soirees/"
-    },
-    {
-      "style": "bachata",
-      "citySlug": "bayonne",
-      "path": "/bachata/bayonne/cours/"
-    },
-    {
-      "style": "bachata",
-      "citySlug": "bayonne",
-      "path": "/bachata/bayonne/soirees/"
-    },
-    {
-      "style": "kizomba",
-      "citySlug": "bayonne",
-      "path": "/kizomba/bayonne/cours/"
-    },
-    {
-      "style": "kizomba",
-      "citySlug": "bayonne",
-      "path": "/kizomba/bayonne/soirees/"
-    },
-    {
-      "style": "salsa",
       "citySlug": "capbreton",
       "path": "/salsa/capbreton/cours/"
     },
@@ -485,15 +515,17 @@
     "irun": "/salsa/irun/",
     "hossegor": "/salsa/hossegor/",
     "biarritz": "/salsa/biarritz/",
+    "bidart": "/salsa/bidart/",
+    "bayonne": "/salsa/bayonne/",
     "mont-de-marsan": "/salsa/mont-de-marsan/",
     "dax": "/salsa/dax/",
-    "bayonne": "/salsa/bayonne/",
     "capbreton": "/salsa/capbreton/"
   },
   "eventPaths": {
     "a5d06f5a-667b-4508-a0fc-2077491569da": "/evenements/2026-12-03-anglet-a5d06f5a/",
     "14dafd3f-590d-4aa4-8927-085d9e6436ba": "/evenements/2026-12-03-tarbes-14dafd3f/",
     "4f7496ea-c66d-45e3-a11d-bd53cd1fad9f": "/evenements/2026-12-03-pau-4f7496ea/",
+    "c62b6dcc-9566-47c5-8b9a-2d1c3796a5ba": "/evenements/2026-12-04-pau-c62b6dcc/",
     "af1ee684-2fe6-4563-a9f6-dd094a178ced": "/evenements/2026-12-04-pau-af1ee684/",
     "21de702b-6e6a-4529-a179-44396fa81186": "/evenements/2026-12-04-pau-21de702b/",
     "0b588166-e14b-4449-a0d1-fa47bb69f38e": "/evenements/2026-12-04-saint-sebastien-0b588166/",
@@ -502,12 +534,15 @@
     "70dc899a-6ddc-455d-b5db-9251f81c7197": "/evenements/2026-12-05-hossegor-70dc899a/",
     "6f376b46-bb3f-4d87-9bb8-1d0af0ea2f02": "/evenements/2026-12-05-pau-6f376b46/",
     "dbf463da-88a7-4702-87fd-67b90ddbea32": "/evenements/2026-12-05-biarritz-dbf463da/",
+    "f0ca4d4b-b311-4d01-8101-6af4631b874c": "/evenements/2026-12-05-bidart-f0ca4d4b/",
+    "46b7ea41-c641-41f3-8a0c-40bd4f56cf85": "/evenements/2026-12-06-bayonne-46b7ea41/",
     "4158c59a-c8ff-4d37-93f9-969da171d5d7": "/evenements/2026-12-06-irun-4158c59a/",
     "cab436ce-bc9f-4cd2-b17a-b66e5b71e021": "/evenements/2026-12-06-saint-sebastien-cab436ce/",
     "e458ea1f-5f7c-4dd4-bcfd-24be900ab1df": "/evenements/2026-12-08-irun-e458ea1f/",
     "f3951b84-ea46-44b5-8ed3-fad41c1f21e9": "/evenements/2026-12-08-tarbes-f3951b84/",
     "9d8b25db-4024-4b50-8f3e-67ee50a0eb55": "/evenements/2026-12-08-tarbes-9d8b25db/",
     "798f8390-06a5-4fd1-bdba-10a98488983d": "/evenements/2026-12-09-mont-de-marsan-798f8390/",
+    "cb8d6eac-987a-4e59-bc68-a2156895d8fd": "/evenements/2026-12-09-pau-cb8d6eac/",
     "e4ca101b-ba9a-42ca-8b5a-126bbd0423ed": "/evenements/2026-12-09-biarritz-e4ca101b/",
     "9c06b432-89ab-42c8-a82a-3fab5c2e8616": "/evenements/2026-12-09-mont-de-marsan-9c06b432/",
     "589dd5b8-ca47-4544-b5f5-ab2076d94dc7": "/evenements/2026-12-10-dax-589dd5b8/",
@@ -517,17 +552,24 @@
     "ff8d878e-ea8d-482d-a521-f201708f7033": "/evenements/2026-12-11-pau-ff8d878e/",
     "4eb90f09-d5f4-4867-bdda-247465d951a9": "/evenements/2026-12-11-bayonne-4eb90f09/",
     "d208f60a-e696-44d9-b4a9-0403ef576abf": "/evenements/2026-12-11-pau-d208f60a/",
+    "9fffbfb3-1e13-455d-9d0f-6fa315c36367": "/evenements/2026-12-11-pau-9fffbfb3/",
     "3de84134-931e-4e5d-b19d-6eacbbeb74fd": "/evenements/2026-12-11-tarbes-3de84134/",
     "66a7a887-4d9f-4d82-af83-cd52a0d04d77": "/evenements/2026-12-11-irun-66a7a887/",
     "dc263ed5-729c-4da2-9eb6-3d9d85dc820d": "/evenements/2026-12-12-irun-dc263ed5/",
     "80d65fc7-f0d9-4101-8699-43f86105b12a": "/evenements/2026-12-12-saint-sebastien-80d65fc7/",
+    "9e03b216-898c-4a4d-b27e-12248a346a5c": "/evenements/2026-12-12-bidart-9e03b216/",
+    "338bde82-381c-4c32-b8b0-85fdc14b4cdd": "/evenements/2026-12-12-bayonne-338bde82/",
+    "f01eefac-6d2c-4382-b86c-0e6514a71e00": "/evenements/2026-12-12-biarritz-f01eefac/",
     "1ee89be6-8c02-4b7d-af5c-801b17681b5f": "/evenements/2026-12-12-pau-1ee89be6/",
     "f8da0023-e20b-4141-8142-da85ee5ac399": "/evenements/2026-12-13-tarbes-f8da0023/",
     "7a911228-9e83-4a8c-85df-88c5d34b83ad": "/evenements/2026-12-13-irun-7a911228/",
     "65564b4e-98bc-41f6-abae-f4f59833570e": "/evenements/2026-12-13-saint-sebastien-65564b4e/",
     "7f7a0bde-2d3c-4c62-8d3d-a6f9d7636a64": "/evenements/2026-12-15-tarbes-7f7a0bde/",
+    "f1e13fe7-a167-4e62-910c-a34f699184fe": "/evenements/2026-12-16-pau-f1e13fe7/",
     "82c857e6-15b7-4779-88a3-2d0b08a4b2b0": "/evenements/2026-12-17-bayonne-82c857e6/",
     "9c859931-a612-45a0-b731-4c2f3f58805b": "/evenements/2026-12-17-tarbes-9c859931/",
+    "5f45bdec-73d0-464b-a249-bd8336ffd71d": "/evenements/2026-12-18-pau-5f45bdec/",
+    "ff4deaa2-a311-470b-b369-b89430b06b6a": "/evenements/2026-12-18-bayonne-ff4deaa2/",
     "3f4102a7-87a3-4bfd-9669-2a07c7bd7f26": "/evenements/2026-12-18-biarritz-3f4102a7/",
     "becebbcb-3b2b-44f7-b21c-a2d285400260": "/evenements/2026-12-18-pau-becebbcb/",
     "deca8857-106c-4f1d-a173-e80932b7a930": "/evenements/2026-12-18-pau-deca8857/",
@@ -535,6 +577,8 @@
     "f7daa35d-5cfe-4cbc-b671-bc57ef206de4": "/evenements/2026-12-19-irun-f7daa35d/",
     "ce144896-6dfd-45eb-bfdf-3eacd87b27c7": "/evenements/2026-12-19-bayonne-ce144896/",
     "850a55d1-c0d8-40b4-bc85-fcf83b360b20": "/evenements/2026-12-19-pau-850a55d1/",
+    "50628859-dd89-4d16-88f6-a2c80cf79225": "/evenements/2026-12-19-tarbes-50628859/",
+    "c8518fbd-aa5d-4385-8c42-3ef3c2162c28": "/evenements/2026-12-19-pau-c8518fbd/",
     "e91db9b0-b462-4ab4-85bf-c8716c65d368": "/evenements/2026-12-19-pau-e91db9b0/",
     "323e59ce-1ba5-435e-8795-ce9f5ea2fa8b": "/evenements/2026-12-19-hossegor-323e59ce/",
     "2fe37310-6917-4ccb-a2e6-51a5ae125d6e": "/evenements/2026-12-19-pau-2fe37310/",

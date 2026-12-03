@@ -103,8 +103,6 @@ function assignEvent(event: CatalogEvent): AssignedEvent | null {
     const slug = styleSlugFromDance(event.styleSlugs[i], event.styleLabels[i])
     if (slug) styles.add(slug)
   }
-  if (styles.size === 0) return null
-
   const wwwPath = eventPagePath(event.startDatetime, assignment.listedCity.slug, event.id)
   return { ...event, assignment, styles: [...styles], wwwPath }
 }
