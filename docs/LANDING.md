@@ -25,15 +25,15 @@ Navbar → Hero → Problem → Features → LocalProof → EventsPreview → Sc
 
 | Component | Anchor | Notes |
 |-----------|--------|-------|
-| `Hero.tsx` | `#telecharger` | Kicker (“L'application des danseurs”), headline, hook, `StoreButtons` |
+| `Hero.tsx` | `#telecharger` | Headline, hook, `StoreButtons` |
 | `Problem.tsx` | — | WhatsApp / FB / IG overload |
 | `Features.tsx` | — | Filters, map, Radar |
 | `LocalProof.tsx` | — | Cities, venues, “100+ danseurs”, API stats |
-| `EventsPreview.tsx` | — | Up to 4 cards + store CTAs. Cards are **not** linked yet — see Planned below |
+| `EventsPreview.tsx` | — | Up to 4 cards + store CTAs |
 | `Screenshots.tsx` | — | 5-slide phone carousel |
 | `Organizers.tsx` | `#organisateurs` | Organizer recruitment |
 | `FAQ.tsx` | `#faq` | Accordion |
-| `Footer.tsx` | — | Tagline, social, email, store links |
+| `Footer.tsx` | — | Social, email, store links |
 
 Shared UI: `StoreButtons.tsx` (Play + App Store badges), `SceneBackground.tsx` (section backgrounds).
 
@@ -52,26 +52,6 @@ Defined in `landing/src/constants.ts`:
 | Instagram | `https://www.instagram.com/latingo.fr/` |
 | Facebook | `https://www.facebook.com/profile.php?id=61590203503679` |
 | Contact | `contact@latingo.fr` |
-
-Store badges stay **store URLs**. Play/App Store links never become `deep_link_open` in the app dash — do not add `src`/`camp` on them. Attribution params belong on `https://latingo.fr/event/{id}` teasers (apex host, not `www`).
-
-## Planned (not built)
-
-### Event preview cards → attributed teaser
-
-**What:** In `EventsPreview.tsx`, wrap each soirée card in a link to the app teaser:
-
-`https://latingo.fr/event/{id}?src=seo&camp=landing`
-
-Use the **apex** host (`latingo.fr`, not `www.latingo.fr`). App Links and the Cloudflare teaser worker live on the apex.
-
-**Why:** Today the four cards are display-only; the only CTAs in that section are store badges. A card tap would open the same WhatsApp-style teaser as in-app share, with `src=seo` so Analytique **Link origin** can tell landing traffic from WhatsApp.
-
-**Do not:** put `latingo://` on the public site; put a username on the URL; change Hero/Footer store buttons.
-
-**Depends on:** latingo-app deep-link teaser CTA (P0) so **Ouvrir dans LatinGo** actually opens the app from the teaser. Safe to ship the href earlier — unattributed taps still land on the teaser.
-
-**Contract:** [API.md](API.md) § Deep-link + attribution; latingo-app admin glossary `src=seo`.
 
 ## Dynamic event data
 
@@ -120,19 +100,18 @@ CTA elements expose `data-event` attributes (store badges, navbar, FAQ, organize
 
 ## Design tokens
 
-Tailwind config in `landing/tailwind.config.js` — **Party chart** (aligned with `latingo-app/frontend/src/theme/colors.ts`):
+Tailwind config in `landing/tailwind.config.js`:
 
 | Token | Hex |
 |-------|-----|
-| background | `#0B0B0B` |
-| surface | `#161616` |
-| hot (`coral` alias) | `#FF3E34` |
-| punch | `#FC5F68` |
-| butter (`gold` alias) | `#FFF6AD` |
-| primary-text | `#FFFFFF` |
-| secondary-text | `#B8B8B8` |
+| background | `#0F0F14` |
+| surface | `#1C1C24` |
+| coral | `#FF4E3A` |
+| gold | `#FFB830` |
+| primary-text | `#F5F0EA` |
+| secondary-text | `#9B97A3` |
 
-Marketing typeface: **Questrial** (Google Fonts). Brand lockups in `landing/public/images/brand/` (trimmed from Pack1 — run `python landing/scripts/trim-brand-assets.py` after replacing logo PNGs). Doodles: `landing/public/images/doodles/`; Pack1 stickers: `landing/public/images/stickers/`. UI: `BrandLogo.tsx`, `DoodleIcon.tsx` (doodles + stickers).
+Similar palette to media engine Noche theme but independently configured.
 
 ## Assets
 

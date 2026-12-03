@@ -4,18 +4,4 @@
 
 html {
   scroll-behavior: smooth;
-  font-size: 18px;
-}
-
-body {
-  background-color: #171214;
-  background-image:
-    radial-gradient(ellipse 90% 55% at 50% -5%, rgba(252, 95, 104, 0.12), transparent 58%),
-    radial-gradient(ellipse 50% 40% at 100% 80%, rgba(253, 178, 141, 0.08), transparent 50%);
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
 }

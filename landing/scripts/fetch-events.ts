@@ -1,7 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PREVIEW_FETCH_LIMIT, selectWeekPreview, startOfParisDay } from '../src/utils/event-dates'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const API_BASE = 'https://api.latingo.fr'
@@ -89,28 +88,35 @@ function venueKey(event: ApiEvent): string {
   return (event.city ?? 'unknown').toLowerCase()
 }
 
-function pickPreviewEvents(events: ApiEvent[], limit = PREVIEW_FETCH_LIMIT): ApiEvent[] {
-  return selectWeekPreview(events, (event) => event.start_datetime, {
-    hasImage: (event) => Boolean(event.image_url),
-    limit,
+function pickPreviewEvents(events: ApiEvent[], limit = 4): ApiEvent[] {
+  const now = Date.now()
+  const weekMs = 7 * 86400000
+  const future = events.filter((e) => new Date(e.start_datetime).getTime() >= now)
+  const thisWeek = future.filter((e) => {
+    const start = new Date(e.start_datetime).getTime()
+    return start <= now + weekMs
   })
+  const pool = thisWeek.length > 0 ? thisWeek : future
+  const withImages = pool.filter((e) => e.image_url)
+  const withoutImages = pool.filter((e) => !e.image_url)
+  return [...withImages, ...withoutImages].slice(0, limit)
 }
 
 async function main() {
   loadEnvFromRepoRoot()
 
   const now = new Date()
-  const dateFrom = startOfParisDay(now).toISOString()
+  const dateFrom = now.toISOString()
   const dateTo = new Date(now.getTime() + 30 * 86400000).toISOString()
 
   const allEvents = await fetchEvents(dateFrom, dateTo)
   const activeEvents = allEvents.filter((e) => e.status !== 'cancelled')
   const futureEvents = activeEvents.filter(
-    (e) => new Date(e.start_datetime).getTime() >= now.getTime(),
+    (e) => new Date(e.start_datetime).getTime() >= Date.now(),
   )
 
   const venues = new Set(futureEvents.map(venueKey))
-  const upcoming = pickPreviewEvents(activeEvents)
+  const upcoming = pickPreviewEvents(futureEvents)
 
   const payload = {
     stats: {
