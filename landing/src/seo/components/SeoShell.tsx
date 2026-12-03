@@ -30,6 +30,8 @@ export function SeoShell({
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="/favicon.ico" sizes="48x48" />
+        <link rel="icon" type="image/png" href="/images/favicon-48.png" sizes="48x48" />
         <title>{`${title} — LatinGo`}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonical} />
