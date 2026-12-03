@@ -8,20 +8,22 @@ import Screenshots from './components/Screenshots'
 import Organizers from './components/Organizers'
 import FAQ from './components/FAQ'
 import Footer from './components/Footer'
+import StickyDownload from './components/StickyDownload'
 
 export default function App() {
   return (
     <>
       <Navbar />
       <Hero />
+      <EventsPreview />
       <Problem />
       <Features />
       <LocalProof />
-      <EventsPreview />
       <Screenshots />
       <Organizers />
       <FAQ />
       <Footer />
+      <StickyDownload />
     </>
   )
 }
