@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { APP_STORE_URL, CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PLAY_STORE_URL } from '../constants'
-import BrandLogo from './BrandLogo'
 
 function SocialIcon({ href, label, children }: { href: string; label: string; children: ReactNode }) {
   return (
@@ -10,7 +9,7 @@ function SocialIcon({ href, label, children }: { href: string; label: string; ch
       rel="noopener noreferrer"
       aria-label={label}
       data-event={`social_${label.toLowerCase()}`}
-      className="w-10 h-10 rounded-full bg-surface border border-border flex items-center justify-center text-secondary-text hover:text-hot hover:border-hot/40 transition-colors"
+      className="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-secondary-text hover:text-coral hover:bg-surface/80 transition-colors"
     >
       {children}
     </a>
@@ -19,10 +18,11 @@ function SocialIcon({ href, label, children }: { href: string; label: string; ch
 
 export default function Footer() {
   return (
-    <footer className="bg-background py-12 pb-28 md:pb-12 border-t border-border">
+    <footer className="bg-[#0a0a0e] py-12">
       <div className="max-w-4xl mx-auto px-4 text-center">
-        <div className="flex flex-col items-center mb-6">
-          <BrandLogo variant="lockup" size="footer" className="mx-auto" />
+        <div className="flex items-center justify-center gap-2 mb-6">
+          <img src="/images/icon.png" alt="LatinGo" className="w-6 h-6 rounded-md" />
+          <span className="font-bold text-primary-text">LatinGo</span>
         </div>
 
         <div className="flex items-center justify-center gap-3 mb-6">
@@ -38,11 +38,14 @@ export default function Footer() {
           </SocialIcon>
         </div>
 
-        <div className="border-t border-border my-6" />
+        <div className="border-t border-[#1C1C24] my-6" />
 
         <div className="text-secondary-text text-sm space-y-1">
           <p>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-hot transition-colors">
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="hover:text-coral transition-colors"
+            >
               {CONTACT_EMAIL}
             </a>
           </p>
@@ -51,7 +54,7 @@ export default function Footer() {
               href={PLAY_STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-hot transition-colors"
+              className="hover:text-coral transition-colors"
             >
               Google Play
             </a>
@@ -60,7 +63,7 @@ export default function Footer() {
               href={APP_STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-hot transition-colors"
+              className="hover:text-coral transition-colors"
             >
               App Store
             </a>

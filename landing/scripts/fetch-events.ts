@@ -1,19 +1,10 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildSeoModel } from '../src/seo/build-model'
-import { styleSlugFromDance } from '../src/seo/config'
-import { pickDiverseSchools } from '../src/seo/build-model'
-import { PREVIEW_FETCH_LIMIT, selectWeekPreview, startOfParisDay, getParisDateLabel } from '../src/utils/event-dates'
-import type { CatalogClass, CatalogData, CatalogEvent } from '../src/types/catalog'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const API_BASE = 'https://api.latingo.fr'
-const DATA_DIR = join(__dirname, '../src/data')
-const OUTPUT = join(DATA_DIR, 'events.json')
-const CATALOG_OUTPUT = join(DATA_DIR, 'catalog.json')
-const MANIFEST_OUTPUT = join(DATA_DIR, 'seo-manifest.json')
-const CLASSES_PREVIEW_OUTPUT = join(DATA_DIR, 'classes-preview.json')
+const OUTPUT = join(__dirname, '../src/data/events.json')
 
 interface ApiDanceType {
   slug: string
@@ -23,13 +14,10 @@ interface ApiDanceType {
 interface ApiEvent {
   id: string
   title: string
-  description?: string | null
   start_datetime: string
-  end_datetime?: string | null
   city?: string | null
   latitude?: number | null
   longitude?: number | null
-  address?: string | null
   image_url?: string | null
   dance_types?: ApiDanceType[]
   status?: 'active' | 'cancelled'
@@ -93,97 +81,6 @@ async function fetchEvents(dateFrom: string, dateTo: string): Promise<ApiEvent[]
   return Array.isArray(data) ? data : data.events ?? data.items ?? []
 }
 
-function classStyleSlugs(item: Record<string, unknown>): string[] {
-  const raw = item.dance_type_slug ?? item.dance_type_slugs
-  if (typeof raw === 'string' && raw.trim()) {
-    return raw.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
-  }
-  if (Array.isArray(raw)) {
-    return raw.map((s) => String(s).trim().toLowerCase()).filter(Boolean)
-  }
-  const dance = item.dance_type ?? item.dance_types
-  if (typeof dance === 'object' && dance && 'slug' in dance) {
-    return [String((dance as { slug: string }).slug).toLowerCase()]
-  }
-  if (Array.isArray(dance) && dance[0] && typeof dance[0] === 'object' && 'slug' in dance[0]) {
-    return [String((dance[0] as { slug: string }).slug).toLowerCase()]
-  }
-  if (typeof item.style === 'string') return [item.style.toLowerCase()]
-  return []
-}
-
-async function fetchClasses(token: string | null): Promise<{ classes: CatalogClass[]; ok: boolean }> {
-  const headers: Record<string, string> = {}
-  if (token) headers.Authorization = `Bearer ${token}`
-
-  const res = await fetch(`${API_BASE}/classes?limit=500`, { headers })
-  if (!res.ok) {
-    console.warn(`GET /classes: ${res.status} — skipping class catalog`)
-    return { classes: [], ok: false }
-  }
-
-  const data = await res.json()
-  const items = Array.isArray(data) ? data : data.classes ?? data.items ?? []
-
-  const classes: CatalogClass[] = []
-  for (const raw of items) {
-    if (!raw || typeof raw !== 'object') continue
-    const item = raw as Record<string, unknown>
-    const baseId = String(item.id ?? item.session_id ?? '')
-    const title = String(item.session_name ?? item.title ?? item.name ?? '').trim()
-    if (!baseId || !title) continue
-
-    const slugs = classStyleSlugs(item)
-    if (slugs.length === 0) continue
-
-    const scheduleLabel =
-      typeof item.weekday_label === 'string'
-        ? item.weekday_label
-        : typeof item.schedule_label === 'string'
-          ? item.schedule_label
-          : typeof item.weekday === 'string'
-            ? item.weekday
-            : typeof item.day_of_week === 'string'
-              ? item.day_of_week
-              : typeof item.day_label === 'string'
-                ? item.day_label
-                : null
-
-    const schoolName =
-      typeof item.school_name === 'string'
-        ? item.school_name
-        : typeof item.venue_name === 'string'
-          ? item.venue_name
-          : typeof item.organizer_name === 'string'
-            ? item.organizer_name
-            : typeof item.actor_name === 'string'
-              ? item.actor_name
-              : null
-
-    const city = String(item.city ?? '')
-    const address = item.address != null ? String(item.address) : null
-    const latitude = typeof item.latitude === 'number' ? item.latitude : null
-    const longitude = typeof item.longitude === 'number' ? item.longitude : null
-
-    for (const styleSlug of slugs) {
-      if (!styleSlugFromDance(styleSlug)) continue
-      classes.push({
-        id: `${baseId}-${styleSlug}`,
-        title,
-        city,
-        address,
-        latitude,
-        longitude,
-        styleSlug,
-        scheduleLabel,
-        schoolName,
-      })
-    }
-  }
-
-  return { classes, ok: true }
-}
-
 function venueKey(event: ApiEvent): string {
   if (event.latitude != null && event.longitude != null) {
     return `${event.latitude.toFixed(4)},${event.longitude.toFixed(4)}`
@@ -191,48 +88,35 @@ function venueKey(event: ApiEvent): string {
   return (event.city ?? 'unknown').toLowerCase()
 }
 
-function pickPreviewEvents(events: ApiEvent[], limit = PREVIEW_FETCH_LIMIT): ApiEvent[] {
-  return selectWeekPreview(events, (event) => event.start_datetime, {
-    hasImage: (event) => Boolean(event.image_url),
-    limit,
+function pickPreviewEvents(events: ApiEvent[], limit = 4): ApiEvent[] {
+  const now = Date.now()
+  const weekMs = 7 * 86400000
+  const future = events.filter((e) => new Date(e.start_datetime).getTime() >= now)
+  const thisWeek = future.filter((e) => {
+    const start = new Date(e.start_datetime).getTime()
+    return start <= now + weekMs
   })
-}
-
-function toCatalogEvent(event: ApiEvent): CatalogEvent {
-  const danceTypes = event.dance_types ?? []
-  return {
-    id: event.id,
-    title: event.title,
-    description: event.description?.trim() ? event.description.trim() : null,
-    startDatetime: event.start_datetime,
-    endDatetime: event.end_datetime ?? null,
-    city: event.city ?? '',
-    address: event.address?.trim() ? event.address.trim() : null,
-    latitude: event.latitude ?? null,
-    longitude: event.longitude ?? null,
-    styleSlugs: danceTypes.map((d) => d.slug),
-    styleLabels: danceTypes.map((d) => d.label_fr),
-    imageUrl: event.image_url ?? null,
-  }
+  const pool = thisWeek.length > 0 ? thisWeek : future
+  const withImages = pool.filter((e) => e.image_url)
+  const withoutImages = pool.filter((e) => !e.image_url)
+  return [...withImages, ...withoutImages].slice(0, limit)
 }
 
 async function main() {
   loadEnvFromRepoRoot()
 
   const now = new Date()
-  const fetchedAt = now.toISOString()
-  const dateFrom = startOfParisDay(now).toISOString()
+  const dateFrom = now.toISOString()
   const dateTo = new Date(now.getTime() + 30 * 86400000).toISOString()
 
-  const token = await getToken()
   const allEvents = await fetchEvents(dateFrom, dateTo)
   const activeEvents = allEvents.filter((e) => e.status !== 'cancelled')
   const futureEvents = activeEvents.filter(
-    (e) => new Date(e.start_datetime).getTime() >= now.getTime(),
+    (e) => new Date(e.start_datetime).getTime() >= Date.now(),
   )
 
   const venues = new Set(futureEvents.map(venueKey))
-  const upcoming = pickPreviewEvents(activeEvents)
+  const upcoming = pickPreviewEvents(futureEvents)
 
   const payload = {
     stats: {
@@ -247,42 +131,14 @@ async function main() {
       styles: (event.dance_types ?? []).map((d) => d.label_fr),
       imageUrl: event.image_url ?? null,
     })),
-    fetchedAt,
+    fetchedAt: new Date().toISOString(),
   }
 
-  const { classes, ok: classesAvailable } = await fetchClasses(token)
-  const catalog: CatalogData = {
-    fetchedAt,
-    events: futureEvents.map(toCatalogEvent),
-    classes,
-    classesAvailable,
-  }
-
-  const model = buildSeoModel(catalog, now)
-
-  const diverse = pickDiverseSchools(classes, 3, getParisDateLabel())
-  const uniqueSessions = new Set(
-    classes.map((c) => c.id.replace(/-(salsa|bachata|kizomba)$/, '')),
-  )
-  const classesPreview = {
-    total: uniqueSessions.size,
-    items: diverse.map((c) => ({
-      id: c.id,
-      title: c.title,
-      city: c.city,
-      scheduleLabel: c.scheduleLabel,
-      schoolName: c.schoolName,
-    })),
-  }
-
-  mkdirSync(DATA_DIR, { recursive: true })
+  mkdirSync(dirname(OUTPUT), { recursive: true })
   writeFileSync(OUTPUT, `${JSON.stringify(payload, null, 2)}\n`, 'utf8')
-  writeFileSync(CATALOG_OUTPUT, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8')
-  writeFileSync(MANIFEST_OUTPUT, `${JSON.stringify(model.manifest, null, 2)}\n`, 'utf8')
-  writeFileSync(CLASSES_PREVIEW_OUTPUT, `${JSON.stringify(classesPreview, null, 2)}\n`, 'utf8')
 
   console.log(
-    `Wrote ${payload.upcoming.length} preview events (${payload.stats.totalEvents} total), catalog ${catalog.events.length} events, ${catalog.classes.length} classes (api classes=${classesAvailable}), ${model.manifest.stylePages.length} style URLs in manifest`,
+    `Wrote ${payload.upcoming.length} preview events (${payload.stats.totalEvents} total, ${payload.stats.totalVenues} venues)`,
   )
 }
 
