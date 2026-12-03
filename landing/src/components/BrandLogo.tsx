@@ -12,7 +12,7 @@ type BrandLogoSize = 'nav' | 'footer' | 'hero'
 
 const SIZE_CLASS: Record<BrandLogoVariant, Partial<Record<BrandLogoSize, string>>> = {
   gradient: {
-    nav: 'h-7 sm:h-8 md:h-9 w-auto',
+    nav: 'h-5 sm:h-7 md:h-9 w-auto',
     footer: 'h-10 md:h-12 w-auto',
   },
   white: {
