@@ -8,6 +8,7 @@ import Screenshots from './components/Screenshots'
 import Organizers from './components/Organizers'
 import FAQ from './components/FAQ'
 import Footer from './components/Footer'
+import StickyDownload from './components/StickyDownload'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
       <Organizers />
       <FAQ />
       <Footer />
+      <StickyDownload />
     </>
   )
 }

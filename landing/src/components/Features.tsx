@@ -1,19 +1,20 @@
 import { useInView } from '../hooks/useInView'
 import SceneBackground from './SceneBackground'
+import DoodleIcon, { type PartyVisual } from './DoodleIcon'
 
-const features = [
+const features: { visual: PartyVisual; title: string; description: string }[] = [
   {
-    icon: '🎵',
+    visual: 'musique',
     title: 'Applique tes filtres',
-    description: 'Salsa, bachata, kizomba — et d\'autres styles.',
+    description: "Salsa, bachata, kizomba — et d'autres styles.",
   },
   {
-    icon: '🗺️',
+    visual: 'pin',
     title: 'Explore la carte',
     description: 'Événements géolocalisés autour de toi.',
   },
   {
-    icon: '🔔',
+    visual: 'stars',
     title: 'Alertes personnalisées',
     description: 'Reçois une notification quand un événement match tes critères.',
   },
@@ -23,11 +24,11 @@ export default function Features() {
   const { ref, inView } = useInView(0.1)
 
   return (
-    <section className="relative bg-background py-14 md:py-20 overflow-hidden">
+    <section className="relative bg-background/40 py-14 md:py-20 overflow-hidden">
       <SceneBackground
         src="/images/dance-club-crowd.png"
-        imageClass="opacity-55"
-        overlayClass="bg-background/50"
+        imageClass="opacity-50"
+        overlayClass="bg-background/55"
       />
 
       <div
@@ -36,19 +37,32 @@ export default function Features() {
           inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
         }`}
       >
-        <h2 className="text-2xl md:text-3xl font-bold mb-8 text-center">
+        <h2 className="text-2xl md:text-3xl font-bold mb-8 text-center text-balance">
           Une seule app. Toutes les soirées locales.
         </h2>
 
-        <div className="space-y-5">
-          {features.map((feature, i) => (
+        <div className="space-y-4">
+          {features.map((feature) => (
             <div
-              key={i}
-              className="bg-surface/90 rounded-xl p-6 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+              key={feature.title}
+              className="bg-surface/95 border border-border rounded-2xl p-5 md:p-6 transition-transform duration-200 hover:-translate-y-0.5 flex gap-5 items-center"
             >
-              <div className="text-2xl mb-2">{feature.icon}</div>
-              <h3 className="font-bold text-lg mb-1">{feature.title}</h3>
-              <p className="text-secondary-text">{feature.description}</p>
+              <div
+                className={`shrink-0 flex items-center justify-center ${
+                  feature.visual === 'pin' || feature.visual === 'stars'
+                    ? 'w-24 h-24 sm:w-32 sm:h-32'
+                    : 'w-[4.5rem] h-[4.5rem] sm:w-24 sm:h-24'
+                }`}
+              >
+                <DoodleIcon
+                  name={feature.visual}
+                  size={feature.visual === 'pin' || feature.visual === 'stars' ? 'xl' : 'feature'}
+                />
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-bold text-lg mb-1">{feature.title}</h3>
+                <p className="text-secondary-text">{feature.description}</p>
+              </div>
             </div>
           ))}
         </div>
