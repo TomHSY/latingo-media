@@ -80,35 +80,45 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
       <body className="min-h-screen bg-background text-primary-text font-sans antialiased">
         <main className="max-w-4xl mx-auto px-4 py-8">
           <header className="flex items-center justify-between gap-4 mb-6">
-            <p className="text-sm text-muted">
-              <a className="text-hot hover:underline" href="/">
-                LatinGo
-              </a>
-            </p>
+            <a
+              href="/"
+              className="inline-flex items-center justify-center text-hot hover:text-peach transition-colors -ml-1"
+              aria-label="Retour à l'accueil"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M15 6l-6 6 6 6"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </a>
             <img
-              src="/images/brand/logo-couple.png"
+              src="/images/brand/wordmark-gradient.png"
               alt="LatinGo"
-              className="h-14 sm:h-16 w-auto"
+              className="h-9 sm:h-12 w-auto"
             />
           </header>
 
           <article className="rounded-2xl border border-border bg-surface overflow-hidden">
-            <div className="aspect-[21/9] bg-raised relative overflow-hidden">
+            <div className="aspect-[4/3] md:aspect-[21/9] bg-black relative overflow-hidden">
               {event.imageUrl ? (
                 <img
                   src={event.imageUrl}
                   alt=""
-                  className="absolute inset-0 w-full h-full object-cover object-center"
+                  className="absolute inset-0 w-full h-full object-contain md:object-cover object-center"
                 />
               ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-muted">LatinGo</div>
+                <div className="absolute inset-0 flex items-center justify-center text-muted bg-raised">LatinGo</div>
               )}
             </div>
-            <div className="p-5 md:p-8">
+            <div className="p-4 md:p-8 text-sm md:text-base">
               <p className="text-butter text-sm font-semibold mb-1">
                 {formatParisDateTime(event.startDatetime)}
               </p>
-              <h1 className="text-2xl md:text-3xl font-bold mb-3 text-balance">{event.title.trim()}</h1>
+              <h1 className="text-xl md:text-3xl font-bold mb-3 text-balance">{event.title.trim()}</h1>
               <p className="text-secondary-text mb-1">{town}</p>
               {locationAddress ? (
                 <p className="text-secondary-text text-sm mb-4">{locationAddress}</p>
@@ -119,7 +129,7 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
                 {event.styleLabels.map((label) => (
                   <span
                     key={label}
-                    className={`text-xs px-2.5 py-1 rounded-full ${styleChipClass(label)}`}
+                    className={`text-[11px] md:text-xs px-2 py-0.5 md:px-2.5 md:py-1 rounded-full ${styleChipClass(label)}`}
                   >
                     {label}
                   </span>

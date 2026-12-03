@@ -78,21 +78,21 @@ export default function EventsPreview() {
                     </div>
                   )}
                 </div>
-                <div className="p-4 md:p-5 flex-1 flex flex-col">
-                  <p className="text-butter text-sm font-semibold mb-1.5">
+                <div className="p-3 md:p-4 flex-1 flex flex-col">
+                  <p className="text-butter text-xs md:text-sm font-semibold mb-1.5">
                     {formatEventWhen(event.startDatetime)}
                   </p>
-                  <h3 className="font-bold text-base leading-snug mb-2 line-clamp-2 flex-1">
+                  <h3 className="font-bold text-sm md:text-base leading-snug mb-2 line-clamp-2 flex-1">
                     {event.title.trim()}
                   </h3>
                   {event.city ? (
-                    <p className="text-secondary-text text-sm mb-3">{event.city}</p>
+                    <p className="text-secondary-text text-xs md:text-sm mb-2">{event.city}</p>
                   ) : null}
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-1">
                     {event.styles.map((style) => (
                       <span
                         key={style}
-                        className={`text-xs px-2.5 py-1 rounded-full ${styleChipClass(style)}`}
+                        className={`text-[11px] md:text-xs px-2 py-0.5 md:px-2.5 md:py-1 rounded-full ${styleChipClass(style)}`}
                       >
                         {style}
                       </span>

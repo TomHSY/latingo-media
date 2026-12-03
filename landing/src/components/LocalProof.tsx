@@ -65,7 +65,7 @@ export default function LocalProof() {
         </p>
 
         <div className="flex flex-col items-center gap-4 mb-8">
-          <DoodleIcon name="couple-dark" size="xl" />
+          <DoodleIcon name="couple-dark" size="xl" priority />
           <p className="text-xl md:text-2xl font-bold text-primary-text leading-snug text-balance">
             Utilisé régulièrement par des centaines de danseurs.
           </p>

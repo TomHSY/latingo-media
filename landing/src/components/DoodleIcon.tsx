@@ -86,6 +86,8 @@ interface DoodleIconProps {
   size?: VisualSize
   className?: string
   label?: string
+  /** Load immediately (above-the-fold hero doodles). */
+  priority?: boolean
 }
 
 export default function DoodleIcon({
@@ -93,6 +95,7 @@ export default function DoodleIcon({
   size = 'md',
   className = '',
   label = '',
+  priority = false,
 }: DoodleIconProps) {
   const src = isSticker(name) ? STICKER_FILES[name] : DOODLE_FILES[name]
   const sizeClass = isSticker(name)
@@ -105,8 +108,9 @@ export default function DoodleIcon({
       alt={label}
       aria-hidden={!label}
       className={`${sizeClass} object-contain object-center shrink-0 ${className}`}
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
       decoding="async"
+      fetchPriority={priority ? 'high' : undefined}
     />
   )
 }
