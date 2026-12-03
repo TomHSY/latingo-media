@@ -18,7 +18,7 @@ export default function Navbar() {
           <img
             src="/images/pin.png"
             alt=""
-            className="h-11 sm:h-12 md:h-14 w-auto shrink-0 drop-shadow-md"
+            className="h-8 sm:h-11 md:h-14 w-auto shrink-0 drop-shadow-md"
             aria-hidden
           />
           <BrandLogo variant="gradient" size="nav" className="drop-shadow-sm" />
