@@ -1,6 +1,6 @@
 import eventsData from './events.json'
 import fallbackData from './events.fallback.json'
-import type { LandingEvent, LandingEventsData } from '../types/events'
+import type { LandingEventsData } from '../types/events'
 import { PREVIEW_DISPLAY_LIMIT, selectWeekPreview } from '../utils/event-dates'
 
 function hasEvents(data: LandingEventsData): boolean {
