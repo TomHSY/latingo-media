@@ -27,10 +27,13 @@ export default function Hero() {
         <BrandLogo variant="lockup" size="hero" className="mx-auto mb-6 drop-shadow-md" />
 
         <h1 className="font-sans text-lg md:text-xl text-secondary-text font-normal leading-snug mb-3 text-balance">
-          Tous les événements SBK du Sud-Ouest, en une seule app
+          Tous les cours et soirées salsa, bachata et kizomba du Sud-Ouest, en une seule app
         </h1>
-        <p className="text-hot font-bold text-base md:text-lg mb-8">
+        <p className="text-hot font-bold text-base md:text-lg mb-1">
           3 secondes pour savoir où sortir ce soir.
+        </p>
+        <p className="text-secondary-text text-sm md:text-base mb-8">
+          Et où prendre un cours cette semaine.
         </p>
 
         <StoreButtons eventPrefix="cta_hero" />

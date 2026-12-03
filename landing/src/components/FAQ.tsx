@@ -4,6 +4,11 @@ import { CONTACT_EMAIL } from '../constants'
 
 const faqs = [
   {
+    question: "C'est quoi SBK ?",
+    answer:
+      'Salsa, bachata, kizomba : c\'est le raccourci des danseurs. LatinGo couvre ces trois danses, ainsi que d\'autres styles (zouk, semba, etc.) quand ils passent dans la région.',
+  },
+  {
     question: "C'est gratuit ?",
     answer: "Oui, totalement gratuit pour les danseurs. Aujourd'hui et pour toujours.",
   },
@@ -12,9 +17,9 @@ const faqs = [
     answer: 'Oui. LatinGo est disponible sur Android (Google Play) et iOS (App Store).',
   },
   {
-    question: 'Comment vous trouvez les événements ?',
+    question: 'Comment vous trouvez les événements et les cours ?',
     answer:
-      "Les organisateurs créent leurs soirées directement dans l'app. On vérifie et on centralise tout pour que tu aies un calendrier fiable, à jour et complet.",
+      "Les organisateurs et les écoles publient leurs soirées et cours dans l'app. On centralise tout pour un calendrier fiable, à jour et complet.",
   },
   {
     question: "Ma ville est-elle disponible dans l'application ?",

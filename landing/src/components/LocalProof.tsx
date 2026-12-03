@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useInView } from '../hooks/useInView'
 import { events, eventsAreStale } from '../data'
 import DoodleIcon from './DoodleIcon'
+import { cityLandingPath } from '../data/seo-manifest'
 
 function Highlight({ children }: { children: ReactNode }) {
   return <span className="text-hot font-semibold">{children}</span>
@@ -11,8 +12,10 @@ const cities = [
   'Bayonne',
   'Anglet',
   'Biarritz',
+  'Bidart',
   'Dax',
   'Hossegor',
+  'Capbreton',
   'Mont-de-Marsan',
   'Pau',
   'Tarbes',
@@ -38,14 +41,20 @@ export default function LocalProof() {
         </h2>
 
         <div className="flex flex-wrap justify-center gap-2 mb-8 max-w-2xl mx-auto">
-          {cities.map((city) => (
-            <span
-              key={city}
-              className="bg-surface border border-border text-butter px-3 py-1.5 rounded-full text-sm"
-            >
-              {city}
-            </span>
-          ))}
+          {cities.map((city) => {
+            const path = cityLandingPath(city)
+            const chipClass =
+              'bg-surface border border-border text-butter px-3 py-1.5 rounded-full text-sm'
+            return path ? (
+              <a key={city} href={path} className={`${chipClass} hover:border-hot/50`}>
+                {city}
+              </a>
+            ) : (
+              <span key={city} className={chipClass}>
+                {city}
+              </span>
+            )
+          })}
         </div>
 
         <p className="text-base md:text-lg text-secondary-text leading-relaxed mb-8 max-w-2xl mx-auto">

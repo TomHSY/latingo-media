@@ -45,7 +45,7 @@ export default function Organizers() {
         }`}
       >
         <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center text-balance">
-          Tu organises des soirées SBK ?
+          Tu organises des cours ou des soirées ?
         </h2>
         <p className="text-secondary-text text-center mb-6 max-w-2xl mx-auto text-lg">
           LatinGo centralise la demande des danseurs locaux. Référence tes événements

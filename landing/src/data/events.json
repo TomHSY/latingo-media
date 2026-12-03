@@ -1,21 +1,9 @@
 {
   "stats": {
-    "totalEvents": 90,
-    "totalVenues": 55
+    "totalEvents": 94,
+    "totalVenues": 59
   },
   "upcoming": [
-    {
-      "id": "70670be5-a42c-4295-ad73-47d107e506da",
-      "title": " Soirée SBK au Jungle initiation gratuite",
-      "startDatetime": "2026-12-02T20:00:00",
-      "city": "Mont-de-Marsan",
-      "styles": [
-        "Salsa",
-        "Bachata",
-        "Kizomba"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/e78d0128-25be-4372-8ba4-95755fcbeef8.jpg"
-    },
     {
       "id": "a5d06f5a-667b-4508-a0fc-2077491569da",
       "title": "La Noche Cubana à La Guinguette du Canal",
@@ -28,15 +16,14 @@
       "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/99c5c78c-8220-4fba-a8a2-fa1553bed80f.jpg"
     },
     {
-      "id": "4e1f7d5b-546d-4a35-9874-b18333b80d9b",
-      "title": "Les Darons Soirée SBR",
+      "id": "c62b6dcc-9566-47c5-8b9a-2d1c3796a5ba",
+      "title": "FrIdAy Rock/Swing/WCS au RED LION",
       "startDatetime": "2026-12-04T21:00:00",
-      "city": "Oloron-Sainte-Marie",
+      "city": "Pau",
       "styles": [
-        "Salsa",
-        "Bachata"
+        "West Coast Swing"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/157c78f8-67c7-47bc-ba39-199a78ab65f0.jpg"
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/0c918023-251d-4590-ba89-f6a6bf32a4ba.jpg"
     },
     {
       "id": "c0cebaf7-0818-44db-8088-22da721888e9",
@@ -71,48 +58,16 @@
       "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/f8ef1131-19db-42c8-9f31-1472a1d40e36.jpg"
     },
     {
-      "id": "d74c7093-3361-4746-83e6-f6b1cf11429b",
-      "title": "SBK PARTY SOCIAL DANSE #32",
-      "startDatetime": "2026-12-02T20:00:00",
-      "city": "Auch",
+      "id": "798f8390-06a5-4fd1-bdba-10a98488983d",
+      "title": " Soirée SBK au Jungle initiation gratuite",
+      "startDatetime": "2026-12-09T20:00:00",
+      "city": "Mont-de-Marsan",
       "styles": [
         "Salsa",
         "Bachata",
         "Kizomba"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/05a5ba76-d49a-4eda-af2a-69bb0f58c67a.jpg"
-    },
-    {
-      "id": "e5e839ad-ee69-4b5d-86bf-7dee3a7c8ea1",
-      "title": "Soirée KZ Konpa-Zouk",
-      "startDatetime": "2026-12-02T21:00:00",
-      "city": "Pau",
-      "styles": [
-        "Zouk"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/1ee517a2-25f2-497f-8372-b38f901b5651.jpg"
-    },
-    {
-      "id": "bb1c34df-1d3c-4963-9ae6-ac7e3bac2f57",
-      "title": "LA SOIREE SBK HEBDOMADAIRE DU PAYS BASQUE",
-      "startDatetime": "2026-12-02T22:00:00",
-      "city": "Bidart",
-      "styles": [
-        "Salsa",
-        "Bachata",
-        "Kizomba"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/73b0a50b-0982-4f54-addd-8ab2f16fdea2.jpg"
-    },
-    {
-      "id": "435f2855-b8a5-4ec7-a832-33dcc5c8bf8e",
-      "title": "Soirée 100% Bachata au Red Lion",
-      "startDatetime": "2026-12-02T22:00:00",
-      "city": "Pau",
-      "styles": [
-        "Bachata"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/67f4ddfc-9073-4fcd-960a-607fd1d9f269.jpg"
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/e099b369-26b5-4f27-9b7b-febd4f07ec8d.jpg"
     },
     {
       "id": "14dafd3f-590d-4aa4-8927-085d9e6436ba",
@@ -135,7 +90,51 @@
         "Kizomba"
       ],
       "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/870668aa-0f77-4778-a986-ab715f81d17d.jpg"
+    },
+    {
+      "id": "4e1f7d5b-546d-4a35-9874-b18333b80d9b",
+      "title": "Les Darons Soirée SBR",
+      "startDatetime": "2026-12-04T21:00:00",
+      "city": "Oloron-Sainte-Marie",
+      "styles": [
+        "Salsa",
+        "Bachata"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/157c78f8-67c7-47bc-ba39-199a78ab65f0.jpg"
+    },
+    {
+      "id": "af1ee684-2fe6-4563-a9f6-dd094a178ced",
+      "title": "Soirée BACHATA avec l'école Pau Bachata Dance",
+      "startDatetime": "2026-12-04T21:30:00",
+      "city": "Pau",
+      "styles": [
+        "Bachata"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/7d451b91-9b66-41eb-b911-7c7064bf7f85.jpg"
+    },
+    {
+      "id": "21de702b-6e6a-4529-a179-44396fa81186",
+      "title": "17eme Grande Soirée SBK TÉLÉTHON",
+      "startDatetime": "2026-12-04T22:00:00",
+      "city": "Montardon",
+      "styles": [
+        "Salsa",
+        "Bachata",
+        "Kizomba"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/7d5d0827-254c-4b53-a82d-c697b2fe2bdf.jpg"
+    },
+    {
+      "id": "0b588166-e14b-4449-a0d1-fa47bb69f38e",
+      "title": "Victoria Eugenia Social Dance",
+      "startDatetime": "2026-12-04T22:30:00",
+      "city": "Donostia / San Sebastián",
+      "styles": [
+        "Salsa",
+        "Bachata"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/6ee1105e-0860-4112-bfba-163cd988078c.jpg"
     }
   ],
-  "fetchedAt": "2026-12-02T21:16:47.994Z"
+  "fetchedAt": "2026-12-03T15:15:42.466Z"
 }

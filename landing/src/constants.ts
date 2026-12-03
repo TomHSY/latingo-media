@@ -12,9 +12,11 @@ export const CONTACT_EMAIL = 'contact@latingo.fr'
 /** Apex host — App Links / teaser worker */
 export const TEASER_ORIGIN = 'https://latingo.fr'
 
-export function eventTeaserUrl(eventId: string): string {
+export function eventTeaserUrl(eventId: string, camp = 'landing'): string {
   const url = new URL(`/event/${eventId}`, TEASER_ORIGIN)
   url.searchParams.set('src', 'seo')
-  url.searchParams.set('camp', 'landing')
+  url.searchParams.set('camp', camp)
   return url.toString()
 }
+
+export const WWW_ORIGIN = 'https://www.latingo.fr'

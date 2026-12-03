@@ -38,7 +38,7 @@ export default function Features() {
         }`}
       >
         <h2 className="text-2xl md:text-3xl font-bold mb-8 text-center text-balance">
-          Une seule app. Toutes les soirées locales.
+          Une seule app. Tous les cours et les soirées.
         </h2>
 
         <div className="space-y-4">

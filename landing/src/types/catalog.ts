@@ -1,0 +1,40 @@
+export interface CatalogEvent {
+  id: string
+  title: string
+  description: string | null
+  startDatetime: string
+  endDatetime: string | null
+  city: string
+  address: string | null
+  latitude: number | null
+  longitude: number | null
+  styleSlugs: string[]
+  styleLabels: string[]
+  imageUrl: string | null
+}
+
+export interface CatalogClass {
+  id: string
+  title: string
+  city: string
+  address: string | null
+  latitude: number | null
+  longitude: number | null
+  styleSlug: string
+  scheduleLabel: string | null
+  schoolName: string | null
+}
+
+export interface CatalogData {
+  fetchedAt: string
+  events: CatalogEvent[]
+  classes: CatalogClass[]
+  classesAvailable: boolean
+}
+
+export interface SeoManifest {
+  fetchedAt: string
+  stylePages: { style: string; citySlug: string; path: string }[]
+  cityDefaultPath: Record<string, string>
+  eventPaths: Record<string, string>
+}

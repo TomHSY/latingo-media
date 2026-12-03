@@ -2,7 +2,7 @@ const PARIS_TZ = 'Europe/Paris'
 
 export const PREVIEW_WINDOW_DAYS = 7
 export const PREVIEW_FETCH_LIMIT = 12
-export const PREVIEW_DISPLAY_LIMIT = 4
+export const PREVIEW_DISPLAY_LIMIT = 3
 
 export function getParisDateLabel(date: Date): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: PARIS_TZ }).format(date)

@@ -9,9 +9,9 @@ type Bubble = {
 
 const thread: Bubble[] = [
   { from: 'toi', text: 'On se fait un film ce soir ?' },
-  { from: 'lea', text: "Je peux pas, j'ai SBK !" },
+  { from: 'lea', text: "Je peux pas, j'ai salsa ce soir !" },
   { from: 'toi', text: "Encore une soirée ? Mais t'as vu ça où ?" },
-  { from: 'lea', text: 'Sur mon radar LatinGo. Il y a une sociale à Anglet. Ça te dit ?' },
+  { from: 'lea', text: 'Sur mon radar LatinGo. Il y a une soirée à Anglet. Ça te dit ?' },
   { from: 'toi', text: "J'ai rien vu passer sur le groupe ?" },
   { from: 'lea', text: "Télécharge l'application !", download: true },
 ]

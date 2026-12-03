@@ -1,0 +1,26 @@
+{
+  "total": 447,
+  "items": [
+    {
+      "id": "96dd9db4-3126-4aee-8660-5017f1c0d57b-salsa",
+      "title": "Salsa Bachata",
+      "city": "Mazerolles",
+      "scheduleLabel": null,
+      "schoolName": "Mazerolles Culture Loisirs"
+    },
+    {
+      "id": "07ebde9c-4ac2-4cd2-a744-61dca5004ef5-salsa",
+      "title": "Salsa cubaine niveau 2",
+      "city": "Pau",
+      "scheduleLabel": null,
+      "schoolName": "Sals'n Groove"
+    },
+    {
+      "id": "6dea5962-b1ab-45a6-9a75-7b88a020c1ca-kizomba",
+      "title": "Kizomba /Semba",
+      "city": "Boucau",
+      "scheduleLabel": null,
+      "schoolName": "Yetu Kina Semba"
+    }
+  ]
+}
