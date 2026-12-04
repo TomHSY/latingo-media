@@ -55,6 +55,7 @@ latingo-media-engine/
 │   │   ├── weekly-digest/   # Tue carousel: Cover, EventSlide, ClosingSlide
 │   │   ├── ce-soir/         # EventStory + ClosingStory (max 3 events, then closer)
 │   │   ├── thursday-lens/   # Production Thursday (Party): dance/area/autres covers, flyer, spicy, closing, radar, duel, cross-border
+│   │   ├── store/           # App Store & Play Store screenshots + Play feature graphic (Party)
 │   │   └── thursday-concepts/  # Noche exploration gallery (not production)
 │   ├── renderer/            # render.ts (Playwright)
 │   ├── api/                 # client.ts — auth, fetch, activeEventsOnly

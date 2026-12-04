@@ -85,6 +85,28 @@ Production templates live in `src/templates/thursday-lens/` (Party, not Noche). 
 
 Local preview: `npm run preview` → http://localhost:3456 Thursday lens links (raw routes under `/preview/raw/thursday/…`).
 
+### Store screenshots
+
+Production templates live in `src/templates/store/` (Party, no watermark, opaque 24-bit PNGs). Sources are the six captures in `landing/public/images/screenshot-*.jpg`. Render with `npm run render:store` → `output/store/`.
+
+| Format | Canvas | Output | Notes |
+|--------|--------|--------|-------|
+| `store-apple` | 1320×2868 | `output/store/apple/01-discover.png` … `07-closing.png` | Cream `#FFF6E8` fading to punch salmon `#FC5F68`, Funtastic hot headline, dark Questrial subline, frameless rounded screenshot, alternating Pack1 corner doodle (`07-closing` is a trust/origin closing card). |
+| `store-play` | 1080×1920 | `output/store/play/01-discover.png` … `07-closing.png` | Same layout scaled to 9:16 for Play recommendation modules. |
+| `store-feature` | 1024×500 | `output/store/feature.png` | Cream `#FFF6E8`, centered 80px safe zone: couple doodle + Funtastic *Où sortir danser* + Questrial *Salsa · Bachata · Kizomba*. Low-opacity corner stars. |
+
+| # | Frame | Headline | Subline | Doodle |
+|---|-------|----------|---------|--------|
+| 01 | `discover` | Où sortir danser | Toutes les soirées SBK, au même endroit. | `coupleDoodle` (right) |
+| 02 | `map` | Des soirées partout autour de toi | Pays-Basque, Landes, Béarn et plus! | `pin` (left) |
+| 03 | `classes` | Choisis tes cours | Par ville, par style, par niveau. | `notes` (right) |
+| 04 | `agenda` | Crée ton agenda de danse | Tes soirées favorites, enregistrées | `heartSalsa` (left) |
+| 05 | `radar` | On te prévient des nouvelles soirées | Ne rate plus rien ! | `drum` (right) |
+| 06 | `event` | Toutes les infos au même endroit | Date, lieu, style.. | `stars` (left) |
+| 07 | `closing` | Créée par un danseur, pour les danseurs | Fini de chercher dans 10 groupes WhatsApp et Facebook ! | `coupleDoodle` + 3 trust cards + `lockup-full.png` |
+
+Local preview: `npm run preview` → http://localhost:3456/preview/store
+
 ## Types
 
 `MediaEvent` in `src/types.ts` mirrors the API `EventOut` shape. Fields used in templates:

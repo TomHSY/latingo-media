@@ -6,6 +6,7 @@
   "scripts": {
     "preview": "node scripts/run-tsx.mjs src/server/preview.ts",
     "render:test": "node scripts/run-tsx.mjs src/scripts/test-render.ts",
+    "render:store": "node scripts/run-tsx.mjs src/scripts/render-store.ts",
     "render:real": "node scripts/run-tsx.mjs src/scripts/render-real.ts",
     "render:week": "node scripts/run-tsx.mjs src/scripts/render-week.ts",
     "publish:real": "node scripts/run-tsx.mjs src/scripts/publish-real.ts",

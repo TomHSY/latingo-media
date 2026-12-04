@@ -10,12 +10,21 @@ import { EventImage } from '../components/EventImage';
 import { colors, typography, fontImportUrl } from '../tokens/noche';
 import { formatDateFrench, formatTimeFrench, formatDateRange } from '../utils/dates';
 import { parseEventStartDatetime } from '../utils/paris-time';
+import {
+  CLOSING_SLIDE_COPY,
+  FeatureGraphic,
+  STORE_SLIDES,
+  StoreClosingShot,
+  StoreShot,
+  type StorePhoneFormat,
+} from '../templates/store';
 
 const app = express();
 const PORT = 3456;
 
 // Serve static assets
 app.use('/assets', express.static(path.resolve(__dirname, '..', 'assets')));
+app.use('/landing-images', express.static(path.resolve(__dirname, '..', '..', 'landing', 'public', 'images')));
 
 // Index page — list of available previews
 app.get('/', (_req, res) => {
@@ -37,6 +46,8 @@ app.get('/', (_req, res) => {
         <h2>Stories (1080×1920)</h2>
         <a href="/preview/story/event/0">Ce soir Story (mock #1)</a>
         <a href="/preview/story/countdown">Weekend Countdown</a>
+        <h2>Store Screenshots (App Store &amp; Google Play)</h2>
+        <a href="/preview/store">Store Screenshot Set (15 frames)</a>
       </body>
     </html>
   `);
@@ -512,6 +523,74 @@ app.get('/preview/story/countdown', (_req, res) => {
     )
   );
 
+  const html = '<!DOCTYPE html>' + renderToStaticMarkup(element);
+  res.setHeader('Content-Type', 'text/html');
+  res.send(html);
+});
+
+// --- STORE SCREENSHOTS ---
+app.get('/preview/store', (_req, res) => {
+  const appleLinks = [
+    ...STORE_SLIDES.map((s) => `<a href="/preview/store/apple/${s.id}">${s.id} — ${s.headline}</a>`),
+    `<a href="/preview/store/apple/${CLOSING_SLIDE_COPY.id}">${CLOSING_SLIDE_COPY.id} — ${CLOSING_SLIDE_COPY.headline}</a>`,
+  ].join('\n');
+  const playLinks = [
+    ...STORE_SLIDES.map((s) => `<a href="/preview/store/play/${s.id}">${s.id} — ${s.headline}</a>`),
+    `<a href="/preview/store/play/${CLOSING_SLIDE_COPY.id}">${CLOSING_SLIDE_COPY.id} — ${CLOSING_SLIDE_COPY.headline}</a>`,
+  ].join('\n');
+
+  res.send(`
+    <html>
+      <head><title>Store Screenshots — LatinGo Media Engine</title>
+        <style>body{font-family:system-ui;padding:40px;background:#111;color:#eee}
+        a{color:#FC5F68;font-size:18px;display:block;margin:10px 0}
+        h2{margin-top:28px}</style>
+      </head>
+      <body>
+        <a href="/">← Index</a>
+        <h1>Store Screenshot Set (15 frames)</h1>
+        <h2>App Store — 1320×2868</h2>
+        ${appleLinks}
+        <h2>Google Play — 1080×1920</h2>
+        ${playLinks}
+        <h2>Google Play Feature Graphic — 1024×500</h2>
+        <a href="/preview/store/feature">feature — Où sortir danser</a>
+      </body>
+    </html>
+  `);
+});
+
+function renderStorePreview(format: StorePhoneFormat) {
+  return (req: express.Request, res: express.Response) => {
+    const id = req.params.id;
+    if (id === CLOSING_SLIDE_COPY.id) {
+      const element = React.createElement(StoreClosingShot, { format });
+      const html = '<!DOCTYPE html>' + renderToStaticMarkup(element);
+      res.setHeader('Content-Type', 'text/html');
+      res.send(html);
+      return;
+    }
+    const slide = STORE_SLIDES.find((s) => s.id === id);
+    if (!slide) {
+      res.status(404).send(`Unknown store slide: ${id}`);
+      return;
+    }
+    const element = React.createElement(StoreShot, {
+      slide,
+      format,
+      screenshotSrc: `/landing-images/${slide.imageFile}`,
+    });
+    const html = '<!DOCTYPE html>' + renderToStaticMarkup(element);
+    res.setHeader('Content-Type', 'text/html');
+    res.send(html);
+  };
+}
+
+app.get('/preview/store/apple/:id', renderStorePreview('store-apple'));
+app.get('/preview/store/play/:id', renderStorePreview('store-play'));
+
+app.get('/preview/store/feature', (_req, res) => {
+  const element = React.createElement(FeatureGraphic);
   const html = '<!DOCTYPE html>' + renderToStaticMarkup(element);
   res.setHeader('Content-Type', 'text/html');
   res.send(html);
