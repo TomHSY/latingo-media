@@ -14,8 +14,8 @@ export function BlurredBackdrop({ imageUrl, dimmer = 0.45 }: BlurredBackdropProp
       ? React.createElement('img', {
           src: imageUrl,
           alt: '',
-          decoding: 'async',
-          loading: 'lazy',
+          decoding: 'sync',
+          loading: 'eager',
           style: {
             position: 'absolute',
             top: '-24px',

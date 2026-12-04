@@ -29,7 +29,7 @@ function ThursdayCover({
     { backdropUrl: shots[0], tone: 'light', gradient: 'top' },
     React.createElement(Sticker, {
       name: sticker,
-      size: sticker === 'coupleDoodle' ? 196 : sticker === 'stars' ? 168 : 148,
+      size: sticker === 'coupleDoodle' ? 196 : sticker === 'stars' ? 120 : 148,
       top: 16,
       right: 8,
       rotate: sticker === 'coupleDoodle' ? 8 : 10,

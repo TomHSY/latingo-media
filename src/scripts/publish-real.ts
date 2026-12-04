@@ -75,13 +75,11 @@ async function main() {
     eventPaths.push(filePath);
   }
 
-  const selectedIds = new Set(selected.map((e) => e.id));
-  const leftovers = activeEvents.filter((e) => !selectedIds.has(e.id));
   const carouselFiles = [coverPath, ...eventPaths];
 
   if (activeEvents.length > 4) {
     const closingPath = path.join(carouselDir, `0${selected.length + 2}-closing.png`);
-    const backdropUrl = leftovers.find((e) => e.image_url)?.image_url ?? null;
+    const backdropUrl = selected[selected.length - 1]?.image_url ?? null;
     await renderToImage({
       format: 'carousel',
       outputPath: closingPath,

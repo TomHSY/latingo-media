@@ -8,3 +8,6 @@ DISPATCH_SECRET
 secrets/
 *.log
 tmp/launch-emails/
+landing/src/data/catalog.json
+scripts/apply-gdrive-refresh-token.mjs
+scripts/verify-google-auth.mjs

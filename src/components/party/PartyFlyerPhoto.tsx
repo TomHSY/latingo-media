@@ -64,8 +64,8 @@ export function PartyFlyerPhoto({
       React.createElement('img', {
         src,
         alt: '',
-        decoding: 'async',
-        loading: cancelled ? 'eager' : 'lazy',
+        decoding: 'sync',
+        loading: 'eager',
         style: imgStyle,
       }),
       cancelled ? React.createElement(CancelledCrossOverlay) : null

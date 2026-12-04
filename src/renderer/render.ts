@@ -89,6 +89,37 @@ export async function renderToImage(options: RenderOptions): Promise<string> {
     )
     .catch(() => undefined);
 
+  await page
+    .evaluate(async () => {
+      const remote = (src: string) => /^https?:/i.test(src);
+      const imgs = Array.from(document.images).filter((img) => remote(img.currentSrc || img.src));
+      await Promise.all(
+        imgs.map(async (img) => {
+          if (img.naturalWidth > 0) {
+            try {
+              await img.decode();
+            } catch {
+              /* broken URL — keep going */
+            }
+            return;
+          }
+          await new Promise<void>((resolve) => {
+            img.addEventListener('load', () => resolve(), { once: true });
+            img.addEventListener('error', () => resolve(), { once: true });
+          });
+          if (img.naturalWidth > 0) {
+            try {
+              await img.decode();
+            } catch {
+              /* ignore */
+            }
+          }
+        })
+      );
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    })
+    .catch(() => undefined);
+
   // 3. Screenshot
   const isPng = outputPath.endsWith('.png');
   await page.screenshot({
