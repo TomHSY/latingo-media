@@ -1,28 +1,10 @@
 import eventsData from './events.json'
 import fallbackData from './events.fallback.json'
-import type { LandingEvent, LandingEventsData } from '../types/events'
-
-const PREVIEW_WINDOW_DAYS = 7
+import type { LandingEventsData } from '../types/events'
+import { PREVIEW_DISPLAY_LIMIT, selectWeekPreview } from '../utils/event-dates'
 
 function hasEvents(data: LandingEventsData): boolean {
   return data.stats.totalEvents > 0 && data.upcoming.length > 0
-}
-
-function isFutureEvent(event: LandingEvent, reference = new Date()): boolean {
-  return new Date(event.startDatetime).getTime() >= reference.getTime()
-}
-
-function isWithinPreviewWindow(event: LandingEvent, reference = new Date()): boolean {
-  const start = new Date(event.startDatetime).getTime()
-  const end = reference.getTime() + PREVIEW_WINDOW_DAYS * 86400000
-  return start >= reference.getTime() && start <= end
-}
-
-function pickPreviewEvents(allUpcoming: LandingEvent[], reference = new Date()): LandingEvent[] {
-  const future = allUpcoming.filter((event) => isFutureEvent(event, reference))
-  const thisWeek = future.filter((event) => isWithinPreviewWindow(event, reference))
-  const pool = thisWeek.length > 0 ? thisWeek : future
-  return pool.slice(0, 4)
 }
 
 const rawEvents: LandingEventsData = hasEvents(eventsData as LandingEventsData)
@@ -30,7 +12,11 @@ const rawEvents: LandingEventsData = hasEvents(eventsData as LandingEventsData)
   : (fallbackData as LandingEventsData)
 
 const now = new Date()
-const upcoming = pickPreviewEvents(rawEvents.upcoming, now)
+const upcoming = selectWeekPreview(rawEvents.upcoming, (event) => event.startDatetime, {
+  hasImage: (event) => Boolean(event.imageUrl),
+  limit: PREVIEW_DISPLAY_LIMIT,
+  reference: now,
+})
 
 export const events: LandingEventsData = {
   ...rawEvents,

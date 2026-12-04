@@ -2,12 +2,15 @@ interface SceneBackgroundProps {
   src: string
   imageClass?: string
   overlayClass?: string
+  /** Stronger ink gradient from the top — for bright photos (sunset) */
+  topScrim?: boolean
 }
 
 export default function SceneBackground({
   src,
-  imageClass = 'opacity-60',
-  overlayClass = 'bg-background/45',
+  imageClass = 'opacity-50',
+  overlayClass = 'bg-background/60',
+  topScrim = false,
 }: SceneBackgroundProps) {
   return (
     <>
@@ -18,6 +21,12 @@ export default function SceneBackground({
         loading="lazy"
       />
       <div className={`absolute inset-0 ${overlayClass}`} />
+      {topScrim ? (
+        <div
+          className="absolute inset-0 bg-photo-top-scrim pointer-events-none"
+          aria-hidden="true"
+        />
+      ) : null}
     </>
   )
 }
