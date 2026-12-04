@@ -33,7 +33,7 @@ export function CoverSlide({ startDay, endDay, monthName, backdropUrl }: CoverPr
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '48px',
+            padding: '40px',
             zIndex: 1,
           },
         },
@@ -42,8 +42,8 @@ export function CoverSlide({ startDay, endDay, monthName, backdropUrl }: CoverPr
           {
             style: {
               width: '100%',
-              maxWidth: 720,
-              padding: '72px 48px',
+              maxWidth: 920,
+              padding: '80px 44px',
               textAlign: 'center',
               ...TornPaperMaskStyle(),
             },
@@ -52,7 +52,7 @@ export function CoverSlide({ startDay, endDay, monthName, backdropUrl }: CoverPr
             'div',
             {
               className: 'funtastic-fill',
-              style: { fontSize: 58, lineHeight: '64px', marginBottom: 28 },
+              style: { fontSize: 96, lineHeight: '104px', marginBottom: 32 },
             },
             'Où danser cette semaine ?'
           ),
@@ -60,7 +60,7 @@ export function CoverSlide({ startDay, endDay, monthName, backdropUrl }: CoverPr
             'div',
             {
               className: 'funtastic-outline',
-              style: { fontSize: 52, lineHeight: '58px' },
+              style: { fontSize: 80, lineHeight: '88px' },
             },
             dateLine
           )

@@ -51,7 +51,7 @@ export function ClosingStory({ remaining, imageUrls = [] }: ClosingStoryProps) {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            padding: '16px 36px 24px',
+            padding: '28px 96px 112px',
             zIndex: 1,
           },
         },
