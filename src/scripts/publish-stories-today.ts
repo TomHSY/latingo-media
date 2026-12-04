@@ -106,8 +106,7 @@ async function main() {
       body += '\n\n' + buildStoryEmailLines(storyMeta);
     }
   } else if (hasStories) {
-    const paste = `CE SOIR — ${storyMeta[0]?.event.city ?? 'SBK'}. #LatinGo`;
-    body = buildStoryEmailLines(storyMeta, paste);
+    body = buildStoryEmailLines(storyMeta);
   }
 
   const sections: { subfolder: string; pngPaths: string[] }[] = [];
