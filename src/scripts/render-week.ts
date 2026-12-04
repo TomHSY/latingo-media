@@ -92,6 +92,7 @@ async function main() {
       startDay: weekCover.startDay,
       endDay: weekCover.endDay,
       monthName: weekCover.monthNameUpper,
+      backdropUrl: selected[0]?.image_url ?? null,
     }),
   });
 
@@ -113,7 +114,11 @@ async function main() {
   await renderToImage({
     format: 'carousel',
     outputPath: path.join(OUTPUT_DIR, 'carousel', `0${selected.length + 2}-closing.png`),
-    element: React.createElement(ClosingSlide, { remaining, logoBase64 }),
+    element: React.createElement(ClosingSlide, {
+      remaining,
+      logoBase64,
+      backdropUrl: selected[selected.length - 1]?.image_url ?? null,
+    }),
   });
 
   // --- STORIES (all events, grouped by day) ---

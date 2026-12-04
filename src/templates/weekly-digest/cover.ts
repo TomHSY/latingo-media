@@ -1,41 +1,71 @@
 import React from 'react';
 import { CarouselSlideLayout } from '../../components/layouts/CarouselSlideLayout';
-import { colors, typography } from '../../tokens/noche';
+import { BlurredBackdrop } from '../../components/party';
+import { TornPaperMaskStyle } from '../../components/party/decor';
+import { partyColors } from '../../tokens/party';
+import { cacheBustUrl } from '../../utils/urls';
 
 export interface CoverProps {
   startDay: number;
   endDay: number;
   monthName: string;
+  backdropUrl?: string | null;
 }
 
-export function CoverSlide({ startDay, endDay, monthName }: CoverProps) {
-  const dateStyle = {
-    fontFamily: typography.fontFamily,
-    fontWeight: 800,
-    fontSize: '200px',
-    lineHeight: '200px',
-    color: colors.text,
-    letterSpacing: '-4px',
-    textAlign: 'center' as const,
-  };
+export function CoverSlide({ startDay, endDay, monthName, backdropUrl }: CoverProps) {
+  const monthLabel = monthName.toLowerCase();
+  const dateLine = `${startDay} – ${endDay} ${monthLabel}`;
+  const backdrop = backdropUrl ? cacheBustUrl(backdropUrl) : null;
 
   return React.createElement(
     CarouselSlideLayout,
-    { showWatermark: false },
+    { showWatermark: false, theme: 'party' },
     React.createElement(
       'div',
-      {
-        style: {
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          textAlign: 'center',
+      { style: { position: 'absolute', inset: 0 } },
+      React.createElement(BlurredBackdrop, { imageUrl: backdrop }),
+      React.createElement(
+        'div',
+        {
+          style: {
+            position: 'relative',
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '48px',
+            zIndex: 1,
+          },
         },
-      },
-      React.createElement('div', { style: dateStyle }, `${startDay}-${endDay}`),
-      React.createElement('div', { style: { ...dateStyle, marginTop: '12px' } }, monthName)
+        React.createElement(
+          'div',
+          {
+            style: {
+              width: '100%',
+              maxWidth: 720,
+              padding: '72px 48px',
+              textAlign: 'center',
+              ...TornPaperMaskStyle(),
+            },
+          },
+          React.createElement(
+            'div',
+            {
+              className: 'funtastic-fill',
+              style: { fontSize: 58, lineHeight: '64px', marginBottom: 28 },
+            },
+            'Où danser cette semaine ?'
+          ),
+          React.createElement(
+            'div',
+            {
+              className: 'funtastic-outline',
+              style: { fontSize: 52, lineHeight: '58px' },
+            },
+            dateLine
+          )
+        )
+      )
     )
   );
 }

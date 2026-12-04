@@ -4,15 +4,13 @@ Locked Aug 2026. Decisions: [DECISIONS.md](DECISIONS.md). Calendar context: [CON
 
 ## Cycle
 
-8-week repeating sequence:
+Six-step repeating sequence (advance every Thursday, including rest weeks):
 
 ```
-Week:  1         2       3         4       5        6         7        8
-Slot:  dance     area    dance     stats   area     dance     area     stats
-→ repeat
+dance → rest → area → rest → stats → rest → dance → …
 ```
 
-Cycle position determines slot **type**. The selector picks the best **variant** inside that type based on live data.
+On **dance** weeks, the selector picks core spotlight or **autres danses** fallback. On **rest** weeks, no feed unless a Thu–Sun **officiel** triggers **soirée spicy** instead.
 
 ## Event window
 
@@ -30,16 +28,40 @@ Two distinct carousel promises — do not mix their rules:
 |------|--------|-----------------|---------------|
 | **Dance spotlight** | **Global** — all regions in Thu–Sun pool | **Pure only** — single dance tag matching featured style | *"3 soirées bachata ce week-end"* |
 | **Autres danses** | Global | Rare styles (zouk, tango, WCS, semba); focused picks | *"Et si tu sortais des sentiers battus ?"* |
-| **Region spotlight** (`area-focus`) | **One area** — BAB, Landes, Béarn, or Euskadi | **All styles** — mixed SBK parties OK | *"Où danser au Pays Basque ce week-end ?"* + *"8 soirées · Salsa · Bachata · …"* |
+| **Region spotlight** (`area-focus`) | **One area** — BAB, Landes, Béarn, or Euskadi | **All styles** — mixed SBK parties OK | *"Où danser au Pays Basque ce week-end ?"* (headline only on the PNG) |
 
 Dance posts answer *"I want bachata this weekend (anywhere)."*  
 Region posts answer *"What's on near me (any style)?"*
 
 ## Scarcity
 
-- Show **3 event cards** on dance/area posts (not 4 like Tuesday).
+- Show **3 flyer slides** on dance/area posts (not 4 like Tuesday).
 - Closing slide: "+X autres sur l'app" where X = total matching events minus 3.
 - No address, ticket links, or full descriptions on slides.
+- Cover PNGs are headline-only — do not print « Jeudi – Dimanche », « Partout dans le Sud-Ouest », or the style-count subhead on the image (caption may still use `meta.subheadline`).
+
+## Party visuals (shipped)
+
+Production: `src/templates/thursday-lens/`. Local check: `npm run preview` → Thursday lens.
+
+**Dance / area / autres danses carousel**
+
+1. **Cover** — cream, darker top, 3 polaroids with yellow tape on all three. Dance (`CoverA2Magazine`): couple doodle, triangle apex up. Area (`CoverA2RegionFocus`): sun doodle, apex up. **Autres danses** (`CoverAutresDanses`): stars, **same triangle flipped** (two on top, hero at the bottom). No reverse cards.
+2. **3× flyer** (`ThursdayFlyerCard`) — plain cream paper, black date line, large polaroid, title + city + dance chips.
+3. **Closing** — messy face + reverse polaroid pile, darker bottom, *LE RESTE EST SUR L'APP* / *Plein d'autres soirées t'attendent.*
+
+Do not use the spicy template as carousel slides 2–4.
+
+**Soirée spicy** (`ThursdayEventCard`) — optional standalone post for an official/special event. Dark canvas, red ember wash (no flames), *Alerte : soirée spicy !*, pepper doodle. Not in `renderThursdaySelection` weekly carousel.
+
+**Stats slot**
+
+- Default **Radar danse**: dark ink, drum doodle, music notes in the four corners, style bars.
+- Alternate **Salsa vs Bachata**: cream, salsa/bachata hearts, two polaroid piles + counts. Headline *De quel côté du dancefloor ?*
+
+**Cross-border** (area alternate): cream, France/Spain flag stickers (no sun), piles + counts. Headline *De quel côté préfères-tu danser ?*
+
+Shared pieces: `ThursdayNight` (cream `#FFF6E8` or ink, optional top/bottom gradient, spicy `atmosphere: 'ember'`), `PolaroidShot` / `PolaroidPile` / `PolaroidBack`, Pack1 doodles in `src/assets/party/`.
 
 ## Areas (not cities)
 
@@ -80,9 +102,11 @@ Rare slugs: `zouk`, `semba`, `west-coast-swing`, `tango-argentin`
 
 - Fallback when no core dance has ≥ 3 pure events
 - Minimum **3 cards**; prefer one event per rare type
-- Headline: *"Et si tu sortais des sentiers battus ?"*
-- Subheadline: dynamic list of rare styles in the window
+- Headline: *"Et si tu sortais des sentiers battus ?"* — **PNG cover shows this headline only**
+- Subheadline: dynamic list of rare styles in the window — caption / ledger, not the cover PNG
+- Cover: `CoverAutresDanses` — Party cream, stars doodle, same 3-polaroid triangle as dance/area **flipped** (apex down). Tape on all three. No reverse cards. Then the usual 3 flyers + closing.
 - Ledger key: `autres-danses`
+- Preview: `npm run preview` → `/preview/thursday/cover-autres`
 
 ## Region spotlight (`area-focus`)
 
@@ -95,13 +119,13 @@ score(area) = eventCount(area, thuSun) × freshnessFactor(area)
 - Threshold: **≥ 3 events** in area (any style)
 - Minimum **3 cards** to publish
 - Cooldown: **2 weeks** per area
-- Headline: area question from `buildAreaFocusHeadline()` (e.g. *"Où danser au Pays Basque ce week-end ?"*)
-- Subheadline: total area count + styles present (`buildAreaFocusSubheadline()`)
-- Event cards show combined dance chip (e.g. *"Salsa · Bachata"*)
+- Headline: area question from `buildAreaFocusHeadline()` (e.g. *"Où danser au Pays Basque ce week-end ?"*) — **PNG cover shows this headline only**
+- Subheadline: total area count + styles present (`buildAreaFocusSubheadline()`) — caption / ledger, not the cover PNG
+- Flyer slides show combined dance chips (e.g. *"Salsa · Bachata"*)
 
 ### Cross-border (area slot alternate)
 
-FR vs ES event counts. Headline: *"Pays Basque : France / Espagne"*. Ledger key: `cross-border`.
+FR vs ES event counts. Cover/slide headline: *"De quel côté préfères-tu danser ?"*. Ledger key: `cross-border`.
 
 ## Slot variants
 
@@ -113,7 +137,7 @@ FR vs ES event counts. Headline: *"Pays Basque : France / Espagne"*. Ledger key:
 
 ### Weekly stats (default)
 
-Metrics for Thu–Sun window: total events, areas active, dance styles, new events this week. Lead with completeness, not install counts.
+**Radar danse** — counts by style (salsa, bachata, kizomba, zouk, …) for the Thu–Sun window. Lead with completeness, not install counts.
 
 ### Salsa vs Bachata duel
 

@@ -1,30 +1,28 @@
-# Deployment — Instagram automation
+# Deployment — Drive + email delivery
 
-Automated publishing: **weekly carousel** (Tuesday 18:00 Europe/Paris) and **daily stories** (Mon–Fri 17:00, Sat–Sun 12:00 Europe/Paris, one story per event that day). Full Instagram editorial calendar (Wed app/founder, Thu lens rotation archived, empty Mon/Fri–Sun feed) lives in [strategy/CONTEXT.md](strategy/CONTEXT.md).
+Meta Content Publishing is **paused** (app restricted). Scheduled jobs render Party templates, upload JPEGs to Google Drive folder `GOOGLE_DRIVE_FOLDER_ID`, and email `NOTIFY_EMAIL` with the **caption as the plain-text body** plus JPEG attachments and the folder link.
 
-Orchestration: [Cloudflare Worker cron](../workers/instagram-cron/) → `repository_dispatch` → [GitHub Actions](../.github/workflows/). GitHub's built-in `schedule` cron is **not used** (unreliable).
+**Schedule (Europe/Paris):** Monday 16:00 week carousel · Thursday 16:00 CE SOIR stories + Thursday feed · Friday 16:00 stories · Saturday 12:00 stories.
 
-See also [PRD.md](PRD.md) content calendar and [ARCHITECTURE.md](ARCHITECTURE.md) pipeline overview.
+Orchestration: [Cloudflare Worker cron](../workers/instagram-cron/) → `repository_dispatch` → [GitHub Actions](../.github/workflows/).
 
-## What gets published
+See [PRD.md](PRD.md), [strategy/CONTEXT.md](strategy/CONTEXT.md), [strategy/THURSDAY-LENS.md](strategy/THURSDAY-LENS.md).
 
-| Workflow job | When (automatic) | Content | Instagram output |
-|--------------|------------------|---------|------------------|
-| **carousel** | Tuesday 18:00 Paris | Weekend digest (Fri–Sun events) | 1 feed carousel post |
+## What gets delivered
 
-Cover slide always shows **Monday–Sunday** of the current Paris calendar week (e.g. `22–28 JUIN`), even though event slides are picked from the weekend only.
-| **stories** | Mon–Fri 17:00, Sat–Sun 12:00 Paris | All events on **that calendar day** in Paris | 1 story per event (0 if none) |
-| **thursday-preview** | Wednesday ~20:00 Paris | Thursday lens render only | 0 Instagram posts — R2 preview URLs in Actions log |
-| **thursday** | Manual only (`workflow_dispatch`) | Thursday lens feed post | 1 feed post (carousel or single image) — **founder must trigger after review** |
-| **thursday-gallery** | Manual only (`workflow_dispatch`) | All 6 Thursday variants (dry-run) | 0 Instagram posts — artifact ZIP for inspection |
+| Workflow job | When (automatic) | Output |
+|--------------|------------------|--------|
+| **carousel** | Monday 16:00 Paris | Week carousel (4 events, Mon–Sun window), Drive + email |
+| **stories** | Thu/Fri 16:00, Sat 12:00 Paris | ≤3 CE SOIR + closing story when >3 events; **Thursday** includes feed (rotation or soirée spicy) in the same email |
+| **thursday** | Manual `workflow_dispatch` | Optional manual feed pack |
+| **thursday-gallery** | Manual | Local render artifact only |
 
 Important distinctions:
 
-- **Carousel** = “Où danser ce week-end?” — top 4 events from the **upcoming Fri–Sun** window (`fetchWeekendEvents`, Paris bounds).
-- **Stories** = **today only**, not the whole week. Tuesday stories cover Tuesday events, not Friday/Saturday parties.
-- **Thursday preview** = Thu–Sun lens render only (`DRY_RUN=true`). Founder reviews R2 URLs before publish.
-- **Thursday publish** = manual `workflow_dispatch` only — never scheduled with auto-publish.
-- Scheduled carousel runs with `CAROUSEL_ONLY=true` (no extra preview stories bundled with the carousel job).
+- **Carousel** = “Où danser cette semaine?” — 4 events from **Monday–Sunday** (`fetchWeekEvents`). Officiel events pinned first.
+- **Stories** = today only; officiel → qualifying cancelled → rank; **4+ active** nights add `ClosingStory`.
+- **Thursday feed** = six-step cycle `dance → rest → area → rest → stats → rest` (ledger in Drive `thursday-state.json`). Upcoming Thu–Sun **officiel** replaces that week’s feed with soirée spicy.
+- Cancelled **immediate** hook: only when `is_popular` (see `publish-cancelled-story`).
 
 All date logic uses **Europe/Paris** in CI and locally ([`src/utils/paris-time.ts`](../src/utils/paris-time.ts), [`src/utils/dates.ts`](../src/utils/dates.ts)).
 
@@ -138,7 +136,7 @@ Open printed R2 URLs in a browser before going live.
 | Script | Purpose |
 |--------|---------|
 | `publish:real` | Full carousel pipeline (+ stories unless `CAROUSEL_ONLY=true`) |
-| `publish:stories-today` | One story per event today (Europe/Paris) |
+| `publish:stories-today` | Today's CE SOIR stories (Europe/Paris). Spec: ≤3 + closing — cap not wired yet |
 | `publish:carousel-if-scheduled` | Tue 18:00 Paris → carousel only |
 | `publish:stories-if-scheduled` | Mon–Fri 17:00 / Sat–Sun 12:00 Paris → stories |
 | `render:thursday-preview` | Render Thursday lens PNGs (local / CI preview) |

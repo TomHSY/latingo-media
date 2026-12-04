@@ -49,11 +49,13 @@ Story publication remains image-only with current Instagram Graph API integratio
 ```
 latingo-media-engine/
 ├── src/
-│   ├── tokens/              # noche.ts, dance-types.ts
-│   ├── components/          # DanceTypePill, EventImage, layouts/
+│   ├── tokens/              # party.ts (live), noche.ts (concepts + brand boards), dance-types.ts
+│   ├── components/          # party/ scrapbook, DanceTypePill, EventImage, layouts/
 │   ├── templates/
-│   │   ├── weekly-digest/   # Cover, EventSlide, ClosingSlide
-│   │   └── ce-soir/         # EventStory
+│   │   ├── weekly-digest/   # Tue carousel: Cover, EventSlide, ClosingSlide
+│   │   ├── ce-soir/         # EventStory + ClosingStory (max 3 events, then closer)
+│   │   ├── thursday-lens/   # Production Thursday (Party): dance/area/autres covers, flyer, spicy, closing, radar, duel, cross-border
+│   │   └── thursday-concepts/  # Noche exploration gallery (not production)
 │   ├── renderer/            # render.ts (Playwright)
 │   ├── api/                 # client.ts — auth, fetch, activeEventsOnly
 │   ├── publisher/           # Instagram, Facebook, Drive, R2 upload, captions

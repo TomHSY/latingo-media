@@ -20,15 +20,15 @@ npx playwright install chromium
 |--------|---------|
 | `npm run render:real` | Carousel + stories from live API |
 | `npm run render:week [date] [--upload]` | Week-scoped render + optional Drive upload |
-| `npm run publish:real` | Render → R2 → Instagram carousel (+ stories unless scheduled) |
-| `npm run publish:stories-today` | One story per event today (Europe/Paris); resumes via R2 manifest |
-| `npm run seed:stories-manifest` | Seed manifest for partial-run recovery |
-| `npm run publish:carousel-if-scheduled` | Tue 18:00 Paris → carousel only (GitHub Actions) |
-| `npm run publish:stories-if-scheduled` | Mon–Fri 17:00 / Sat–Sun 12:00 Paris → stories (Cloudflare Worker cron) |
+| `npm run publish:real` | Mon week carousel → Drive + Gmail (caption in body) |
+| `npm run publish:stories-today` | CE SOIR stories (max 3 + closing story); Thu adds feed pack |
+| `npm run publish:carousel-if-scheduled` | Mon 16:00 Paris → carousel (GitHub Actions) |
+| `npm run publish:stories-if-scheduled` | Thu/Fri 16:00, Sat 12:00 Paris → stories (+ Thu feed) |
 | `npm run render:thursday-preview` | Thursday lens preview (local, DRY_RUN) |
 | `npm run render:thursday-gallery` | All 6 Thursday variants for template inspection |
 | `npm run publish:thursday-if-approved` | Publish Thursday lens after founder review |
 | `npm run render:test` | Mock-data render |
+| `npm run render:brand-board` | Internal brand boards (still Noche PNGs, 1920×1080) |
 | `npm run test:api` | API diagnostic |
 | `npm run preview` | Preview server at localhost:3456 |
 | `npm run typecheck` | TypeScript check |
@@ -53,7 +53,7 @@ Deployed to GitHub Pages at `www.latingo.fr` on push to `main`.
 | [docs/PRD.md](docs/PRD.md) | Templates, Instagram rules, shipped/planned |
 | [docs/API.md](docs/API.md) | LatinGo API consumer contract — update when main repo API changes |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Render pipeline, project layout |
-| [docs/CONVENTIONS.md](docs/CONVENTIONS.md) | Noche tokens, component patterns |
+| [docs/CONVENTIONS.md](docs/CONVENTIONS.md) | Party chart (Noche leftover: thursday-concepts + brand boards) |
 | [docs/LANDING.md](docs/LANDING.md) | Marketing site subproject |
 | [docs/strategy/](docs/strategy/) | Brand voice, decisions, roadmap, [THURSDAY-LENS.md](docs/strategy/THURSDAY-LENS.md) |
 

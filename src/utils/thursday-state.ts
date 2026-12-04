@@ -10,7 +10,8 @@ export interface ThursdayState {
   lastFeaturedDances: string[];
   lastFeaturedAreas: string[];
   lastVariants: string[];
-  lastTuesdayCarouselEventIds: string[];
+  /** Monday week carousel event ids (legacy key: lastTuesdayCarouselEventIds) */
+  lastMondayCarouselEventIds: string[];
   cooldowns: {
     dance: Record<string, string>;
     area: Record<string, string>;
@@ -22,9 +23,13 @@ const DEFAULT_STATE: ThursdayState = {
   lastFeaturedDances: [],
   lastFeaturedAreas: [],
   lastVariants: [],
-  lastTuesdayCarouselEventIds: [],
+  lastMondayCarouselEventIds: [],
   cooldowns: { dance: {}, area: {} },
 };
+
+export type ThursdayCycleStep = 'dance' | 'area' | 'stats' | 'rest';
+
+const CYCLE_STEPS: ThursdayCycleStep[] = ['dance', 'rest', 'area', 'rest', 'stats', 'rest'];
 
 const STATE_PATH = path.resolve(__dirname, '..', '..', 'thursday-state.json');
 
@@ -37,10 +42,17 @@ export function loadThursdayState(): ThursdayState {
     if (!fs.existsSync(STATE_PATH)) {
       return { ...DEFAULT_STATE, cooldowns: { dance: {}, area: {} } };
     }
-    const raw = JSON.parse(fs.readFileSync(STATE_PATH, 'utf-8')) as Partial<ThursdayState>;
+    const raw = JSON.parse(fs.readFileSync(STATE_PATH, 'utf-8')) as Partial<
+      ThursdayState & { lastTuesdayCarouselEventIds?: string[] }
+    >;
+    const mondayIds =
+      raw.lastMondayCarouselEventIds ??
+      raw.lastTuesdayCarouselEventIds ??
+      DEFAULT_STATE.lastMondayCarouselEventIds;
     return {
       ...DEFAULT_STATE,
       ...raw,
+      lastMondayCarouselEventIds: mondayIds,
       cooldowns: {
         dance: raw.cooldowns?.dance ?? {},
         area: raw.cooldowns?.area ?? {},
@@ -56,21 +68,18 @@ export function saveThursdayState(state: ThursdayState): void {
 }
 
 export function advanceCyclePosition(current: number): number {
-  return (current + 1) % 8;
+  return (current + 1) % CYCLE_STEPS.length;
 }
 
+export function getCycleStepForPosition(position: number): ThursdayCycleStep {
+  return CYCLE_STEPS[position % CYCLE_STEPS.length] ?? 'dance';
+}
+
+/** @deprecated Use getCycleStepForPosition — returns dance/area/stats only when not a rest week */
 export function getSlotTypeForCyclePosition(position: number): 'dance' | 'area' | 'stats' {
-  const types: Array<'dance' | 'area' | 'stats'> = [
-    'dance',
-    'area',
-    'dance',
-    'stats',
-    'area',
-    'dance',
-    'area',
-    'stats',
-  ];
-  return types[position % 8] ?? 'dance';
+  const step = getCycleStepForPosition(position);
+  if (step === 'rest') return 'dance';
+  return step;
 }
 
 /** Weeks between two ISO week labels (approximate, sufficient for cooldown). */

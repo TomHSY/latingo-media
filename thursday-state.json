@@ -3,7 +3,13 @@
   "lastFeaturedDances": [],
   "lastFeaturedAreas": [],
   "lastVariants": [],
-  "lastTuesdayCarouselEventIds": [],
+  "lastTuesdayCarouselEventIds": [
+    "17dd6a87-335e-4bc1-94e2-db020ac8e611",
+    "ffca8a5c-39c7-42f7-bf24-ad9f2a34b772",
+    "a007e404-f6dd-423b-8818-0a4402766d18",
+    "6a2c06dd-9eb2-463b-9677-f32444ee9855",
+    "a10f7c11-1f44-4f08-833e-baa8b7e4c302"
+  ],
   "cooldowns": {
     "dance": {},
     "area": {}

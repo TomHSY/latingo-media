@@ -8,6 +8,13 @@ const BASE_URL = 'https://graph.instagram.com/v22.0';
 const ACCESS_TOKEN = process.env.META_ACCESS_TOKEN!;
 const USER_ID = process.env.INSTAGRAM_USER_ID!;
 
+const META_APP_RESTRICTED_MSG =
+  'Meta Content Publishing is paused (LatinGo Media Engine app 452489742390536 restricted). Use Drive + email delivery.';
+
+export function assertInstagramPublishAllowed(): void {
+  throw new Error(META_APP_RESTRICTED_MSG);
+}
+
 /** Poll interval while Instagram processes uploaded media. */
 const CONTAINER_POLL_INTERVAL_MS = 2000;
 /** Max wait before giving up (Meta recommends up to ~5 min for video). */
@@ -165,6 +172,7 @@ async function publishContainer(containerId: string): Promise<string> {
  * Returns the published media ID.
  */
 export async function publishFeedImage(imageUrl: string, caption: string): Promise<string> {
+  assertInstagramPublishAllowed();
   console.log('  Creating feed image container...');
   const data = await withRetries('feed image container', () =>
     apiPost(`/${USER_ID}/media`, {
@@ -182,10 +190,23 @@ export async function publishFeedImage(imageUrl: string, caption: string): Promi
 }
 
 /**
+ * Delete a published Instagram media object (feed post or story).
+ */
+export async function deleteMedia(mediaId: string): Promise<void> {
+  const qs = new URLSearchParams({ access_token: ACCESS_TOKEN });
+  const res = await fetch(`${BASE_URL}/${mediaId}?${qs}`, { method: 'DELETE' });
+  const json = (await res.json()) as { error?: unknown; success?: boolean };
+  if (!res.ok || json.error) {
+    throw new Error(`Instagram API error: ${JSON.stringify(json.error ?? json)}`);
+  }
+}
+
+/**
  * Publish a carousel post to Instagram.
  * Returns the published media ID.
  */
 export async function publishCarousel(imageUrls: string[], caption: string): Promise<string> {
+  assertInstagramPublishAllowed();
   console.log(`  Creating ${imageUrls.length} item containers...`);
   const itemIds: string[] = [];
   for (const url of imageUrls) {
@@ -211,6 +232,7 @@ export async function publishCarousel(imageUrls: string[], caption: string): Pro
  * Returns the published media ID.
  */
 export async function publishStory(imageUrl: string): Promise<string> {
+  assertInstagramPublishAllowed();
   console.log('  Creating story container...');
   const data = await withRetries('story container', () =>
     apiPost(`/${USER_ID}/media`, {

@@ -73,6 +73,7 @@ Authorization: Bearer {token}
   "rsvp_count": 12,
   "view_count": 340,
   "is_popular": false,
+  "is_official": false,
   "created_at": "2026-06-01T10:00:00Z",
   "status": "active",
   "cancelled_at": null,
@@ -114,6 +115,21 @@ Recurring events:
 
 **Endpoints you do NOT call:** `POST /events/{id}/cancel`, `POST /events/{id}/reinstate`, `DELETE /events/{id}`.
 
+## Classes (read-only, landing SEO)
+
+```
+GET /classes
+Authorization: Bearer {token}
+```
+
+Used by `landing/scripts/fetch-events.ts` for public style pages and optional homepage class preview (`?limit=500`, no date window). Response shape may be a JSON array or `{ classes: [...] }` / `{ items: [...] }`.
+
+**Landing mapping (production):** `session_name`, comma-separated `dance_type_slug` (one catalog row per SBK slug: salsa, bachata, kizomba), `city`, `address`, coords, `school_name` / `venue_name` / `actor_name`, weekday labels (`weekday_label`, `schedule_label`, `weekday`, `day_of_week`, `day_label`).
+
+If the endpoint is empty or unavailable, soirée SEO pages still build; class sections are omitted.
+
+**Source of truth in main repo:** document `ClassOut` in latingo-app when the schema stabilises.
+
 ## TypeScript types
 
 In `src/types.ts`:
@@ -121,6 +137,7 @@ In `src/types.ts`:
 ```typescript
 export interface MediaEvent {
   // ...existing fields...
+  is_official?: boolean;  // organizer-created (non-admin owner)
   status?: 'active' | 'cancelled';  // defaults to active when absent
   cancelled_at?: string | null;
   cancellation_reason?: string | null;
@@ -145,6 +162,22 @@ parseAsParisLocal(iso)        // force Paris-local interpretation
 Regression test: `TZ=UTC npm run test:paris-time` (also runs in CI).
 
 Apply `activeEventsOnly()` in carousel scripts **before** sorting by RSVP / city diversity. Do **not** filter inside `fetchEvents` — story scripts need all events.
+
+## Deep-link + attribution contract (2026-09-07)
+
+Cross-repo contract with `latingo-app`. App-side finding: **0 `deep_link_opens` all-time** — media links are currently untracked. App is fixing deep-link cold start + origin attribution (latingo-app PRD **P0**); media must emit the params the app will read.
+
+**Rules:**
+
+1. Event / SEO / IG links that should open a soirée in the app use a canonical **apex** `latingo.fr` URL: `https://latingo.fr/event/{id}` (not `www`). That hits the teaser worker + App Links.
+2. Append attribution params: `?src=<channel>&camp=<campaign>`.
+   - `src` channels: `ig_story`, `ig_carousel`, `ig_bio`, `seo`, `wa` (WhatsApp share), `teaser` (fallback when the teaser CTA had no src).
+   - `camp` = short campaign/theme id (e.g. `weekend`, `rentree`, `landing`, `groupe-anglet`).
+3. Keep the convention **identical** across repos so app analytics can group opens by channel.
+4. **Landing exception:** Play/App Store badges stay store URLs (no `src`/`camp`). Homepage and SEO **www** pages link to `/evenements/…/`; **Ouvrir dans LatinGo** on those pages uses apex `https://latingo.fr/event/{id}?src=seo&camp={style}-{city}`. See [LANDING.md](LANDING.md).
+5. Add params **now** on event URLs you control, before app deep links fully resolve (links fall back to teaser/store) — data starts flowing the moment the P0 fix ships.
+
+Mirror of this contract lives in `latingo-app/docs/ARCHITECTURE.md` (Related repo) + `docs/strategy/DECISIONS.md` 2026-09-07.
 
 ## Images
 

@@ -3,8 +3,8 @@
  * Runs hourly (UTC), checks Europe/Paris, dispatches repository_dispatch when due.
  *
  * Scheduled jobs (Paris time):
- *   - stories-daily:      Mon–Fri 17:00, Sat–Sun 12:00
- *   - instagram-carousel: Tuesday 18:00
+ *   - stories-daily:      Thu/Fri 16:00, Sat 12:00
+ *   - instagram-carousel: Monday 16:00
  *
  * Thursday lens (preview + publish) archived — manual via Actions when resumed.
  *
@@ -59,13 +59,17 @@ export function getParisClock(now = new Date()): ParisClock {
  */
 export function jobsDueAt(clock: ParisClock): DispatchEventType[] {
   const jobs: DispatchEventType[] = [];
-  const weekend = clock.weekday === 'Sat' || clock.weekday === 'Sun';
-  const storiesHour = weekend ? 12 : 17;
 
-  if (clock.hour === storiesHour) {
+  if (clock.weekday === 'Thu' && clock.hour === 16) {
     jobs.push(EVENT_TYPES.STORIES);
   }
-  if (clock.weekday === 'Tue' && clock.hour === 18) {
+  if (clock.weekday === 'Fri' && clock.hour === 16) {
+    jobs.push(EVENT_TYPES.STORIES);
+  }
+  if (clock.weekday === 'Sat' && clock.hour === 12) {
+    jobs.push(EVENT_TYPES.STORIES);
+  }
+  if (clock.weekday === 'Mon' && clock.hour === 16) {
     jobs.push(EVENT_TYPES.CAROUSEL);
   }
 

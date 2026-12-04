@@ -13,10 +13,11 @@
 Instagram is a **teaser**, not the product. See [strategy/CONTEXT.md](strategy/CONTEXT.md) for full scarcity rules.
 
 1. Carousel shows 4 of N events; closing slide says "+X autres sur l'app"
-2. Show image + title + city + dance type only — no address, ticket link, or full description
-3. **Carousels:** never include cancelled events
-4. **Stories:** cancelled events appear with "ANNULÉE" mark so users are informed
-5. **Stories links:** the current Graph API flow is image-only; clickable link stickers are deferred until official API support
+2. Daily CE SOIR stories: **max 3 event stories**; if today has more, a closing story points to the rest on the app. Skip the closer when remaining is 0.
+3. Show image + title + city + dance type only — no address, ticket link, or full description
+4. **Carousels:** never include cancelled events
+5. **Stories:** cancelled events appear with "ANNULÉE" mark so users are informed
+6. **Stories links:** the current Graph API flow is image-only; clickable link stickers are deferred until official API support
 
 ## Content calendar
 
@@ -24,15 +25,12 @@ All times **Europe/Paris**. Full editorial rules: [strategy/CONTEXT.md](strategy
 
 | Schedule | Format | Content |
 |----------|--------|---------|
-| Daily 17:00 (12:00 Sat–Sun) | Story (×N) | CE SOIR — one story per event that day; ANNULÉE when relevant |
-| Tuesday 18:00 | Carousel (4:5) | "Où danser ce week-end?" — 4 selected events |
-| Wednesday | Feed / Reel | App guide/demo **or** founder thoughts (manual; skip if thin) |
-| Thursday | Feed (lens) | Dance → area → dance → stats → … — engine renders Wed; **founder approves before publish** |
-| Mon, Fri–Sun | — | No fixed feed post |
+| Mon 16:00 | Carousel (4:5) | "Où danser cette semaine?" — 4 events (officiels pinned) |
+| Thu 16:00 | Stories + feed | CE SOIR ≤3 + closing; Thursday lens or soirée spicy |
+| Fri 16:00 | Story (≤3 + closer) | CE SOIR |
+| Sat 12:00 | Story (≤3 + closer) | CE SOIR |
 
-Weekly carousel selection prioritizes spicy picks with dance diversity and city freshness. Likely recurring events are down-ranked (not hard-excluded) until recurring metadata is exposed by the API. Do not reuse Tuesday carousel events on the same week’s Thursday lens.
-
-Automated today via GitHub Actions: daily stories + Tue carousel — see [DEPLOYMENT.md](DEPLOYMENT.md). Wed feed is manual. Thu lens: preview automated Wed; **publish requires founder review** — see [strategy/THURSDAY-LENS.md](strategy/THURSDAY-LENS.md).
+Delivery is **Drive + email** (Meta paused) — see [DEPLOYMENT.md](DEPLOYMENT.md). Thursday rotation: [strategy/THURSDAY-LENS.md](strategy/THURSDAY-LENS.md).
 
 ## Templates
 
@@ -44,35 +42,38 @@ Automated today via GitHub Actions: daily stories + Tue carousel — see [DEPLOY
 
 Implementation: `src/templates/weekly-digest/`
 
-### Template 2: Ce Soir story — SHIPPED
+### Template 2: Ce Soir stories — SHIPPED
 
-Single event highlight for tonight. Full-bleed image + gradient overlay. Title + city + time + dance types.
+**Event story** (`EventStory`): pin + cream paper sheet, *CE SOIR !*, time/city, flyer, title, dance pills. When `status === 'cancelled'`: *ANNULÉE*, dimmed flyer, optional `cancellation_reason`.
 
-When `status === 'cancelled'`: "ANNULÉE" badge, dimmed backdrop, optional `cancellation_reason`.
+**Closing story** (`ClosingStory`): same pin + paper language — not a squeezed Thursday closer. *ENCORE !*, leftover-event polaroids (face-up + reverse cards covering them), then *N autres soirées ce soir* / *t'attendent sur l'app* / Funtastic *LatinGo* (not the Pack1 gradient lockup — yellow « o » vanishes on cream) / *Lien en bio*.
 
-Implementation: `src/templates/ce-soir/EventStory`
+**Cap:** max **3** event stories. If today has more, story 4 is the closer (`remaining = N − 3`, leftover flyers). If N ≤ 3, skip the closer.
+
+Implementation: `src/templates/ce-soir/`. Preview: `/preview/story/closing`. Publish scripts still post one story per event until the cap is wired in `publish-stories-today`.
 
 ### Templates 3–9 — Phase 4 (Thursday lens)
 
+Party scrapbook (cream / ink / polaroids) — **not** a Tuesday carousel clone. Implementation: `src/templates/thursday-lens/` (thin re-exports under `dance-spotlight/`, `area-focus/`, `weekly-stats/`, `cross-border/`).
+
 | # | Name | Description |
 |---|------|-------------|
-| 3 | Dance type spotlight | "3 soirées Bachata ce week-end" — SBK tier prioritization; **autres danses** variant when rare dances ≥ 3 combined |
-| 4 | Area focus | "Que faire en BAB ce week-end?" — four areas: BAB, Landes, Béarn, Euskadi (not single city) |
+| 3 | Dance type spotlight | Cover + **3 flyer slides** + closing. Headline e.g. *"3 soirées bachata ce week-end"*. Couple doodle, triangle apex up. **Autres danses** fallback (`CoverAutresDanses`): same 3-polaroid triangle **flipped** (two on top, hero at the bottom), stars, tape on all three, headline *Et si tu sortais des sentiers battus ?* |
+| 4 | Area focus | Same carousel shape. Headline e.g. *"Où danser au Pays Basque ce week-end ?"*. Four areas: BAB, Landes, Béarn, Euskadi. Cover is headline-only (no style-count subhead on the PNG). |
 | 5 | Map digest | Pins on map — future |
-| 6 | New event alert | "Nouvelle soirée ajoutée 🆕" — rare IG teaser only |
-| 7 | Weekly stats | "Cette semaine sur LatinGo" — **Salsa vs Bachata duel** variant when both ≥ 5 |
+| 6 | Soirée spicy | Standalone feed template *"Alerte : soirée spicy !"*: dark ember wash (no flames), pepper doodle, one polaroid. For an official/special event — **not** weekly carousel slides 2–4. |
+| 7 | Weekly stats | **Radar danse** (dark, drum + corner notes) or **Salsa vs Bachata duel** when both ≥ 5 |
 | 8 | Seasonal/thematic | Manual trigger (été, festivals, **rentrée** September restart) |
-| 9 | Cross-border | **"L'autre côté de la frontière"** — FR vs ES counts; **area-slot variant** (not extra day) |
+| 9 | Cross-border | Area-slot variant. Headline *"De quel côté préfères-tu danser ?"*; FR/ES flag stickers + counts. |
 
-**Thursday window:** Thu–Sun events only. Exclude Tue carousel IDs. Show 3 events + closing "+X autres". Full spec: [strategy/THURSDAY-LENS.md](strategy/THURSDAY-LENS.md).
-
-Implementation: `src/templates/dance-spotlight/`, `area-focus/`, `weekly-stats/`, `cross-border/`
+**Thursday window:** Thu–Sun events only. Exclude Tue carousel IDs. Dance / area / autres danses carousels: cover + 3 flyers + closing "+X autres". Full spec: [strategy/THURSDAY-LENS.md](strategy/THURSDAY-LENS.md).
 
 ### Pending / gaps (not templates)
 
 | Item | Status | Notes |
 |------|--------|-------|
 | **Organizer `@`-tagging** | Planned | Caption append from latingo-app playbook `ig_handle` or future API; not in `caption.ts` yet |
+| **Landing SEO pages** | Shipped | www style + event HTML, sitemap, robots; cards → `/evenements/…/`; teaser on event page only. See [LANDING.md](LANDING.md). |
 | **Reels / video** | Gap | No video pipeline; IRL footage published manually |
 | **Facebook Page** | Code shipped | Enable when `FB_PAGE_ACCESS_TOKEN` + `FB_PAGE_ID` set — see DEPLOYMENT.md |
 

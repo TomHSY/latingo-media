@@ -1,43 +1,89 @@
 # Conventions
 
-## Design system — Noche
+## Design system — Party (active)
 
-Tokens live in `src/tokens/noche.ts` and `src/tokens/dance-types.ts`.
+**Party** is the live graphic charter: Instagram (Tuesday carousel, daily stories, **Thursday lens**), the marketing site (`landing/`), and the mobile app (`ACTIVE_THEME = 'party'` in latingo-app).
 
-### Colors
+Media tokens: `src/tokens/party.ts` (aligned with `latingo-app/frontend/src/theme/colors.ts` `Party`). Scrapbook components: `src/components/party/`. Layouts pass `theme="party"` on `StoryLayout` / `CarouselSlideLayout`.
+
+**Noche** (`src/tokens/noche.ts`, DM Sans) is leftover. Only `src/templates/thursday-concepts/` (exploration gallery) and `npm run render:brand-board` still use it. Production Thursday lens, Tuesday carousel, and stories use Party. Do not use Noche for new landing, teaser, or social work.
+
+Dance-type chip colors stay off-brand (`src/tokens/dance-types.ts`) — same as the app. App-only UI extras: `src/tokens/app-ui.ts` (keep in sync with `latingo-app/frontend/src/theme/`).
+
+**Internal brand boards (PNG):** `npm run render:brand-board` → `output/brand-board/noche-identite.png` and `noche-ui.png` (still Noche). Preview: `npm run preview` → `/preview/brand-board` and `/preview/brand-board/ui`.
+
+### Colors (Party)
 
 | Token | Hex | Use |
-|-------|-----|-------|
-| Background | `#1a1a2e` | Deep navy |
-| Surface | `#252542` | Card backgrounds |
-| Text | `#FFFFFF` | Primary |
-| Secondary | `#a0a0b0` | Subtitles |
-| Gold/Accent | `#f5c542` | Dates, highlights |
-| Coral | `#ff6b6b` | CTAs, counts |
+|-------|-----|-----|
+| Ink | `#0B0B0B` | Instagram canvas / app background |
+| Surface | `#161616` | Cards |
+| Hot | `#FF3E34` | Instagram Funtastic fills, app `accentCoral` |
+| Punch | `#FC5F68` | Logo salmon — landing CTAs, teaser **Ouvrir dans LatinGo**, pin G |
+| Butter | `#FFF6AD` | Highlights, SBK lockup accent |
+| White | `#FFFFFF` | Primary text |
+| Secondary | `#B8B8B8` | Subtitles |
+| Thursday cream | `#FFF6E8` | Light Thursday canvases (`THURSDAY_CREAM` in `thursday-lens/stage.ts`) |
+
+Landing remaps the canvas warmer (`background` `#171214`, `surface` `#241C1E`) and sets Tailwind `hot` **and** `punch` to `#FC5F68` so buttons match the pin, not fire-engine red.
 
 ### Dance type colors
 
 | Slug | Accent |
 |------|--------|
-| salsa | `#ff6b6b` |
-| bachata | `#a855f7` |
-| kizomba | `#f5c542` |
-| zouk | `#2dd4bf` |
-| semba | `#f59e0b` |
-| west-coast-swing | `#3b82f6` |
-| tango | `#e11d48` |
+| salsa | `#FF6B5A` |
+| bachata | `#FFBF47` |
+| kizomba | `#B98EFF` |
+| zouk | `#5CC8F5` |
+| west-coast-swing | `#5EE8B7` |
+| semba | `#FF7070` |
+| tango-argentin | `#F5A855` |
 
 ### Typography
 
-- Font: **DM Sans** (Google Fonts)
-- Hero: 700 weight, tight letter-spacing
-- Body: 400–500 weight
+- Instagram display: **Funtastic** (`src/assets/fonts/`; Fredoka fallback)
+- Instagram body, landing, event teaser: **Questrial**
+- Mobile app: **Outfit**
+- Noche leftover: **DM Sans**
 
-### Logo
+### Logo and pictos
 
-- LatinGo wordmark embedded as base64 PNG (relative URLs fail in Playwright `about:blank`)
-- Watermark: bottom center, 44px height, 0.7 opacity
-- Pin logo (`pin_large.png`) used in Ce Soir stories
+- Pin: Party couple + heart + halo — not the old Noche solid-orange couple pin
+- Wordmark lockup: Pack1 (`landing/public/images/brand/`; latingo-app `frontend/assets/icon-text.png`)
+- Event teaser (`latingo-app` `event_teaser.py`): Party pin next to the address only — **no** LatinGo lockup above the flyer
+- UI icons: Pack1 doodles / stickers (`DoodleIcon`) — never emoji
+- Thursday lens doodles (`src/assets/party/`): couple doodle (dance cover), sun-yellow (area cover), stars (autres danses cover), pepper, drum, notes, salsa/bachata hearts; CSS France/Spain flag stickers on cross-border
+- Watermark on media templates: bottom center, ~200px, 0.9 opacity (`BaseLayout.tsx`); logos as base64 (relative URLs fail in Playwright `about:blank`)
+- Cream canvases (CE SOIR closing, light Thursday slides): set **LatinGo** in Funtastic hot — do not use `wordmark.png` there (gradient « o » is butter `#FFF6AD` and disappears on cream)
+
+### Ce soir stories (1080×1920)
+
+Production: `src/templates/ce-soir/`. Same pin + cream paper + paperclip as the event stories.
+
+| Canvas | Notes |
+|--------|--------|
+| Event (`EventStory`) | *CE SOIR !* (or *ANNULÉE*), time/city, flyer, title, pills. |
+| Closing (`ClosingStory`) | After at most 3 event stories, only if remaining > 0. *ENCORE !*, leftover polaroids with reverse cards on top, large *N autres soirées ce soir* + *t'attendent sur l'app*, Funtastic *LatinGo*, *Lien en bio*. |
+
+Local preview: `npm run preview` → http://localhost:3456/preview/story/closing
+
+### Thursday lens canvases
+
+Production templates live in `src/templates/thursday-lens/` (Party, not Noche). Shared stage: polaroids, cream/ink `ThursdayNight`, ember wash for spicy.
+
+| Canvas | Tone | Notes |
+|--------|------|--------|
+| Cover (dance) | Cream, darker top gradient | Headline only. Couple doodle top-right. Three polaroids, tape on all, fully in-frame. |
+| Cover (zone) | Cream, darker top gradient | Same triangle as dance. Sun doodle top-right. |
+| Cover (autres danses) | Cream, darker top gradient | `CoverAutresDanses`. Same 3-polaroid triangle as dance/area, **flipped** (two on top, hero at the bottom). Stars top-right (no sun). Yellow tape on all three. No reverse cards. Headline *Et si tu sortais des sentiers battus ?* — PNG is headline-only. Preview: `/preview/thursday/cover-autres` |
+| Flyer slides | Plain cream, no gradient | Date (black Funtastic) + large polaroid + title/city/chips. Notes doodle. Carousel slides 2–4. |
+| Soirée spicy | Dark + red ember wash (no flames) | Special official-event post — **not** the weekly carousel middle slides. Pepper doodle. |
+| Closing | Cream, darker bottom | Messy polaroid pile (face + reverse cards) + « LE RESTE EST SUR L'APP » / *Plein d'autres soirées t'attendent.* |
+| Radar danse | Dark ink | Drum + notes in the four corners. |
+| Salsa vs Bachata | Cream | Heart doodles inset from corners; two polaroid piles + counts. |
+| Cross-border | Cream | FR/ES flag stickers; headline *De quel côté préfères-tu danser ?* |
+
+Local preview: `npm run preview` → http://localhost:3456 Thursday lens links (raw routes under `/preview/raw/thursday/…`).
 
 ## Types
 

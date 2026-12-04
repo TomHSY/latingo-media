@@ -2,6 +2,8 @@ import React from 'react';
 import * as fs from 'fs';
 import * as path from 'path';
 import { colors, typography, fontImportUrl } from '../../tokens/noche';
+import type { LayoutTheme } from '../../tokens/party';
+import { getPartyHeadExtraCss, partyColors, partyTypography, questrialFontUrl } from '../../tokens/party';
 import type { MediaFormat } from '../../types';
 import { DIMENSIONS } from '../../types';
 
@@ -15,19 +17,25 @@ interface BaseLayoutProps {
   format: MediaFormat;
   children: React.ReactNode;
   showWatermark?: boolean;
+  theme?: LayoutTheme;
 }
 
 /**
  * Base layout wrapper for all media templates.
  * Sets exact dimensions, background, font, and optional LatinGo watermark.
  */
-export function BaseLayout({ format, children, showWatermark = true }: BaseLayoutProps) {
+export function BaseLayout({ format, children, showWatermark = true, theme = 'noche' }: BaseLayoutProps) {
   const { width, height } = DIMENSIONS[format];
+  const isParty = theme === 'party';
+  const bodyFont = isParty ? partyTypography.body : typography.fontFamily;
+  const bodyBg = isParty ? partyColors.ink : colors.bg;
+  const bodyColor = isParty ? partyColors.white : colors.text;
 
   return (
     <html>
       <head>
-        <link rel="stylesheet" href={fontImportUrl} />
+        <link rel="stylesheet" href={isParty ? questrialFontUrl : fontImportUrl} />
+        {isParty ? <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400&display=swap" /> : null}
         <style
           dangerouslySetInnerHTML={{
             __html: `
@@ -36,11 +44,12 @@ export function BaseLayout({ format, children, showWatermark = true }: BaseLayou
                 width: ${width}px; 
                 height: ${height}px; 
                 overflow: hidden;
-                font-family: ${typography.fontFamily};
-                background: ${colors.bg};
-                color: ${colors.text};
+                font-family: ${bodyFont};
+                background: ${bodyBg};
+                color: ${bodyColor};
                 -webkit-font-smoothing: antialiased;
               }
+              ${isParty ? getPartyHeadExtraCss() : ''}
             `,
           }}
         />

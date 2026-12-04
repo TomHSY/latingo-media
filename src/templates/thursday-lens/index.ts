@@ -1,10 +1,8 @@
-/** Production Thursday lens templates (founder-approved Aug 2026). */
-export {
-  CoverA2Magazine,
-  CoverA2RegionFocus,
-  ThursdayEventCard,
-  ThursdayManifestoClosing,
-  CrossBorderC3PollSplit,
-  DuelD1FloorSplit,
-  DuelD5Radar,
-} from '../thursday-concepts';
+/** Production Thursday lens — Party graphic charter (scrapbook). */
+export { CoverA2Magazine, CoverA2RegionFocus, CoverAutresDanses, LensCoverSlide } from './cover';
+export { ThursdayEventCard } from './event-card';
+export { ThursdayFlyerCard } from './flyer-card';
+export { ThursdayManifestoClosing } from './closing';
+export { DuelD5Radar } from './radar';
+export { DuelD1FloorSplit } from './duel';
+export { CrossBorderC3PollSplit } from './cross-border';

@@ -6,7 +6,7 @@ import path from 'path';
 import {
   activeEventsOnly,
   fetchThursdayWindowEvents,
-  fetchWeekendEvents,
+  fetchWeekEvents,
 } from '../api/client';
 import { type AreaSlug, getAreaForEvent } from '../config/areas';
 import { buildThursdayExcludeIds } from '../config/thursday-exclusions';
@@ -14,7 +14,8 @@ import { renderToImage, closeBrowser } from '../renderer/render';
 import {
   CoverA2Magazine,
   CoverA2RegionFocus,
-  ThursdayEventCard,
+  CoverAutresDanses,
+  ThursdayFlyerCard,
   ThursdayManifestoClosing,
   CrossBorderC3PollSplit,
   DuelD1FloorSplit,
@@ -22,9 +23,12 @@ import {
 } from '../templates/thursday-lens';
 import { getDanceType } from '../tokens/dance-types';
 import { uploadImages } from '../publisher/upload';
-import { publishCarousel, publishFeedImage } from '../publisher/instagram';
-import { buildThursdayCaption } from '../publisher/caption';
-import { selectSpicyEvents } from '../utils/carousel-selection';
+import { deliverPack } from '../publisher/deliver';
+import { saveThursdayStateToDrive } from '../publisher/thursday-ledger-drive';
+import { generateFeedCaption } from '../publisher/caption';
+import { selectWeekCarouselEvents } from '../utils/carousel-week-selection';
+import { closingImageUrlsForThursday } from '../utils/thursday-closing-images';
+import { splitDuelFlyerUrls } from '../utils/thursday-duel-images';
 import { parseEventStartDatetime, getParisDateLabel } from '../utils/paris-time';
 import {
   selectThursdayLens,
@@ -74,6 +78,12 @@ function pickHeroImage(events: MediaEvent[], area: AreaSlug): string | null {
   return (withImg[0] ?? areaEvents[0])?.image_url ?? null;
 }
 
+function sortedPreviewImages(events: MediaEvent[]): string[] {
+  return events
+    .map((event) => event.image_url)
+    .filter((url): url is string => Boolean(url));
+}
+
 function buildRadarStyles(events: MediaEvent[]) {
   return RADAR_DANCE_SLUGS.map((slug) => ({
     slug,
@@ -108,13 +118,13 @@ function highlightDanceSlugForEvent(
 
 export async function getTuesdayCarouselIds(): Promise<string[]> {
   const state = loadThursdayState();
-  if (state.lastTuesdayCarouselEventIds.length > 0) {
-    return state.lastTuesdayCarouselEventIds;
+  if (state.lastMondayCarouselEventIds.length > 0) {
+    return state.lastMondayCarouselEventIds;
   }
 
   try {
-    const events = activeEventsOnly(await fetchWeekendEvents());
-    const { selected } = selectSpicyEvents(events, 4);
+    const events = activeEventsOnly(await fetchWeekEvents());
+    const { selected } = selectWeekCarouselEvents(events);
     return selected.map((e) => e.id);
   } catch {
     return [];
@@ -134,7 +144,17 @@ export async function renderThursdaySelection(
 
   if (isCarouselVariant(selection.variant)) {
     const Cover =
-      selection.variant === 'area-focus' ? CoverA2RegionFocus : CoverA2Magazine;
+      selection.variant === 'area-focus'
+        ? CoverA2RegionFocus
+        : selection.variant === 'autres-danses'
+          ? CoverAutresDanses
+          : CoverA2Magazine;
+
+    const sorted = [...selection.events].sort(
+      (a, b) =>
+        parseEventStartDatetime(a.start_datetime).getTime() -
+        parseEventStartDatetime(b.start_datetime).getTime()
+    );
 
     const coverPath = path.join(outDir, '01-cover.png');
     await renderToImage({
@@ -145,22 +165,17 @@ export async function renderThursdaySelection(
         proofLine: PROOF_LINE,
         accentSlug: coverAccent(selection),
         subheadline: selection.meta.subheadline,
+        imageUrls: sortedPreviewImages(sorted),
       }),
     });
     imagePaths.push(coverPath);
-
-    const sorted = [...selection.events].sort(
-      (a, b) =>
-        parseEventStartDatetime(a.start_datetime).getTime() -
-        parseEventStartDatetime(b.start_datetime).getTime()
-    );
 
     for (let i = 0; i < sorted.length; i++) {
       const filePath = path.join(outDir, `0${i + 2}-event.png`);
       await renderToImage({
         format: 'carousel',
         outputPath: filePath,
-        element: React.createElement(ThursdayEventCard, {
+        element: React.createElement(ThursdayFlyerCard, {
           event: sorted[i],
           index: i,
           total: sorted.length,
@@ -171,12 +186,15 @@ export async function renderThursdaySelection(
       imagePaths.push(filePath);
     }
 
+    const closingUrls = closingImageUrlsForThursday(pool, sorted, selection);
     const closingPath = path.join(outDir, `0${sorted.length + 2}-closing.png`);
     await renderToImage({
       format: 'carousel',
       outputPath: closingPath,
       element: React.createElement(ThursdayManifestoClosing, {
         remaining: selection.meta.remaining,
+        backdropUrl: closingUrls[0] ?? sorted[sorted.length - 1]?.image_url ?? null,
+        imageUrls: closingUrls,
       }),
     });
     imagePaths.push(closingPath);
@@ -185,10 +203,14 @@ export async function renderThursdaySelection(
     await renderToImage({
       format: 'carousel',
       outputPath: filePath,
-      element: React.createElement(DuelD5Radar, { styles: buildRadarStyles(pool) }),
+      element: React.createElement(DuelD5Radar, {
+        styles: buildRadarStyles(pool),
+        backdropUrl: pool.find((event) => event.image_url)?.image_url ?? null,
+      }),
     });
     imagePaths.push(filePath);
   } else if (selection.variant === 'dance-duel') {
+    const { salsaImages, bachataImages } = splitDuelFlyerUrls(pool);
     const filePath = path.join(outDir, '01-duel.png');
     await renderToImage({
       format: 'carousel',
@@ -196,6 +218,8 @@ export async function renderThursdaySelection(
       element: React.createElement(DuelD1FloorSplit, {
         salsaCount: selection.meta.salsaCount ?? 0,
         bachataCount: selection.meta.bachataCount ?? 0,
+        salsaImages,
+        bachataImages,
       }),
     });
     imagePaths.push(filePath);
@@ -209,6 +233,12 @@ export async function renderThursdaySelection(
         euskadiCount: selection.meta.euskadiCount ?? 0,
         frenchImage: pickHeroImage(pool, 'bab'),
         euskadiImage: pickHeroImage(pool, 'euskadi'),
+        frenchImages: pool
+          .filter((event) => getAreaForEvent(event) === 'bab' && event.image_url)
+          .map((event) => event.image_url as string),
+        euskadiImages: pool
+          .filter((event) => getAreaForEvent(event) === 'euskadi' && event.image_url)
+          .map((event) => event.image_url as string),
       }),
     });
     imagePaths.push(filePath);
@@ -300,27 +330,33 @@ export async function runThursdayPipeline(options: {
     imageUrls.forEach((u) => console.log(`     ${u}`));
   }
 
-  const caption = buildThursdayCaption(selection);
+  const caption = await generateFeedCaption({
+    kind: 'thursday',
+    selection,
+    referenceDate: reference,
+  });
   console.log('\n📝 Caption preview:\n');
   console.log(caption);
   console.log('');
 
   if (process.env.DRY_RUN === 'true' || !options.publish) {
-    console.log('🧪 Preview mode — skipping Instagram publish.');
+    console.log('🧪 Preview mode — skipping Drive + email.');
     return { selection, imagePaths, imageUrls, caption, skipped: false };
   }
 
-  console.log('📲 Publishing to Instagram...\n');
+  const result = await deliverPack({
+    dayFolderName: `${label}-jeudi-manual`,
+    subject: `LatinGo · jeudi ${label} · feed (manuel)`,
+    captionBody: caption,
+    sections: [{ subfolder: 'feed', pngPaths: imagePaths }],
+    skipIfSent: false,
+  });
 
-  if (isCarouselVariant(selection.variant)) {
-    await publishCarousel(imageUrls, caption);
-  } else {
-    await publishFeedImage(imageUrls[0], caption);
+  if (result.sent) {
+    const nextState = recordThursdayPublish(state, selection, tuesdayIds, reference);
+    await saveThursdayStateToDrive(nextState);
+    console.log(`\n✅ Delivered! Ledger updated (cycle → ${nextState.cyclePosition}).`);
   }
-
-  const nextState = recordThursdayPublish(state, selection, tuesdayIds, reference);
-  saveThursdayState(nextState);
-  console.log(`\n✅ Published! Ledger updated (cycle → ${nextState.cyclePosition}).`);
 
   return { selection, imagePaths, imageUrls, caption, skipped: false };
 }

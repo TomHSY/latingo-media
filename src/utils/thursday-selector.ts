@@ -13,7 +13,7 @@ import { getParisIsoWeekLabel } from './paris-time';
 import {
   type ThursdayState,
   freshnessFactor,
-  getSlotTypeForCyclePosition,
+  getCycleStepForPosition,
   isOnCooldown,
   loadThursdayState,
 } from './thursday-state';
@@ -452,9 +452,25 @@ export function selectThursdayLens(options: SelectThursdayOptions): ThursdaySele
   const state = options.state ?? loadThursdayState();
   const currentWeek = getParisIsoWeekLabel(reference);
   const cyclePosition = state.cyclePosition;
-  const slotType = getSlotTypeForCyclePosition(cyclePosition);
+  const cycleStep = getCycleStepForPosition(cyclePosition);
 
-  const excludeIds = new Set(options.excludeEventIds ?? state.lastTuesdayCarouselEventIds);
+  if (cycleStep === 'rest') {
+    return {
+      slotType: 'dance',
+      variant: 'dance-spotlight',
+      events: [],
+      meta: { headline: '', totalMatching: 0, remaining: 0 },
+      skip: true,
+      skipReason: 'Scheduled rest week',
+      cyclePosition,
+    };
+  }
+
+  const slotType = cycleStep;
+
+  const excludeIds = new Set(
+    options.excludeEventIds ?? state.lastMondayCarouselEventIds
+  );
   const { deduped } = dedupeByTitle(options.events);
   const pool = filterExcluded(deduped, excludeIds);
 
@@ -586,7 +602,7 @@ export function recordThursdayPublish(
   const next: ThursdayState = {
     ...state,
     cyclePosition: (state.cyclePosition + 1) % 8,
-    lastTuesdayCarouselEventIds: tuesdayCarouselIds,
+    lastMondayCarouselEventIds: tuesdayCarouselIds,
     lastVariants: [...state.lastVariants.slice(-7), selection.variant],
     cooldowns: {
       dance: { ...state.cooldowns.dance },

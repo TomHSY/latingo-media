@@ -1,6 +1,5 @@
 /**
- * Render and publish one Instagram story for a cancelled event.
- * Run with: STORY_EVENT_ID=<uuid> npm run publish:cancelled-story
+ * Immediate ANNULÉE pack when a popular event is cancelled.
  */
 import React from 'react';
 import path from 'path';
@@ -9,8 +8,7 @@ import 'dotenv/config';
 import { renderToImage, closeBrowser } from '../renderer/render';
 import { CancelledStory } from '../templates/annulee';
 import { fetchEventById } from '../api/client';
-import { uploadImage } from '../publisher/upload';
-import { publishStory } from '../publisher/instagram';
+import { deliverPack } from '../publisher/deliver';
 import { getParisDateLabel, parseEventStartDatetime } from '../utils/paris-time';
 
 const OUTPUT_DIR = path.resolve(__dirname, '..', '..', 'output', 'stories-cancelled');
@@ -23,58 +21,46 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`📅 Fetching cancelled event ${eventId}...\n`);
+  console.log(`📅 Fetching event ${eventId}...\n`);
   const event = await fetchEventById(eventId);
   const preview = process.env.PREVIEW === 'true';
 
   if (!preview && (event.status ?? 'active') !== 'cancelled') {
-    console.error(`❌ Event "${event.title}" is not cancelled (status=${event.status ?? 'active'}).`);
-    console.error('   Use PREVIEW=true to render the template without publishing.');
+    console.error(`❌ Event "${event.title}" is not cancelled.`);
     process.exit(1);
   }
 
+  if (!preview && event.is_popular !== true) {
+    console.log('⏭ Cancelled event is not populaire — no immediate pack (day batch may include it).');
+    return;
+  }
+
   if (preview && (event.status ?? 'active') !== 'cancelled') {
-    console.log(`  ⚠ PREVIEW=true — rendering as cancelled despite status=${event.status ?? 'active'}\n`);
     event.status = 'cancelled';
   }
 
   const label = getParisDateLabel(parseEventStartDatetime(event.start_datetime));
-  const r2Prefix = `posts/${label}/stories-cancelled`;
-  const fileBase = `${event.id}-v${Date.now()}`;
-  const filePath = path.join(OUTPUT_DIR, `${fileBase}.png`);
-
+  const filePath = path.join(OUTPUT_DIR, `${event.id}-annulee.png`);
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-  console.log(`  → Rendering cancelled story: ${event.title}...`);
   await renderToImage({
     format: 'story',
     outputPath: filePath,
     element: React.createElement(CancelledStory, { event, pinBase64 }),
   });
-  console.log(`  ✓ Rendered → ${filePath}`);
-
   await closeBrowser();
 
-  if (preview) {
-    console.log('\n✅ Preview render complete.');
-    return;
-  }
+  const body =
+    `Story ANNULÉE — ${event.title} · ${event.city ?? ''}\n\n` +
+    `Soirée annulée. #LatinGo`;
 
-  const r2Key = `${r2Prefix}/${fileBase}.jpg`;
-  const url = await uploadImage(filePath, r2Key);
-  console.log(`  ✓ Uploaded → ${url}`);
-
-  if (process.env.DRY_RUN === 'true') {
-    console.log('\n🧪 DRY_RUN=true — skipping Instagram publish.');
-    console.log(`     Local PNG: ${filePath}`);
-    console.log(`     R2 URL: ${url}`);
-    console.log('\n✅ Dry run complete.');
-    return;
-  }
-
-  console.log('\n📲 Publishing cancelled story to Instagram...\n');
-  await publishStory(url);
-  console.log('\n✅ Cancelled story published.');
+  await deliverPack({
+    dayFolderName: `${label}-annulee-${event.id.slice(0, 8)}`,
+    subject: `LatinGo · ANNULÉE · ${event.title}`,
+    captionBody: body,
+    sections: [{ subfolder: 'stories', pngPaths: [filePath] }],
+    skipIfSent: false,
+  });
 }
 
 main().catch((err) => {

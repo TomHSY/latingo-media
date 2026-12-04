@@ -64,3 +64,14 @@ export const DEFAULT_DANCE_TYPE: DanceType = {
 export function getDanceType(slug: string): DanceType {
   return DANCE_TYPES[slug] || DEFAULT_DANCE_TYPE;
 }
+
+/** Canonical chip order: salsa, bachata, kizomba, then the rest. */
+export const DANCE_TYPE_ORDER = Object.keys(DANCE_TYPES);
+
+export function sortDanceTypes<T extends { slug: string }>(types: T[]): T[] {
+  return [...types].sort((a, b) => {
+    const ia = DANCE_TYPE_ORDER.indexOf(a.slug);
+    const ib = DANCE_TYPE_ORDER.indexOf(b.slug);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+}

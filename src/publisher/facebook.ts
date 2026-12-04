@@ -8,6 +8,12 @@ const BASE_URL = 'https://graph.facebook.com/v25.0';
 const PAGE_TOKEN = process.env.FB_PAGE_ACCESS_TOKEN!;
 const PAGE_ID = process.env.FB_PAGE_ID!;
 
+function assertFacebookPublishAllowed(): void {
+  throw new Error(
+    'Facebook Page publish is paused. Use Drive + email delivery.'
+  );
+}
+
 async function apiPost(path: string, body: Record<string, string>): Promise<any> {
   const params = new URLSearchParams({ ...body, access_token: PAGE_TOKEN });
   const res = await fetch(`${BASE_URL}${path}`, {
@@ -38,6 +44,7 @@ async function uploadUnpublishedPhoto(imageUrl: string): Promise<string> {
  * Returns the post ID.
  */
 export async function publishFacebookAlbum(imageUrls: string[], message: string): Promise<string> {
+  assertFacebookPublishAllowed();
   console.log(`  Uploading ${imageUrls.length} photos (unpublished)...`);
   const photoIds: string[] = [];
   for (const url of imageUrls) {

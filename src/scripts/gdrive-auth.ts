@@ -12,7 +12,10 @@ import { URL } from 'url';
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID!;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET!;
 const REDIRECT_URI = 'http://localhost:3333/callback';
-const SCOPES = ['https://www.googleapis.com/auth/drive.file'];
+const SCOPES = [
+  'https://www.googleapis.com/auth/drive.file',
+  'https://www.googleapis.com/auth/gmail.send',
+];
 
 async function main() {
   if (!CLIENT_ID || !CLIENT_SECRET) {

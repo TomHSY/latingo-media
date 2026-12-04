@@ -1,11 +1,11 @@
 /**
- * GPT-4o-mini caption generator for Instagram posts.
+ * Instagram feed captions — gpt-4o, French, semi-hyped, seasonal touch.
  */
 import OpenAI from 'openai';
 import type { MediaEvent } from '../types';
 import type { ThursdaySelection } from '../utils/thursday-selector';
 import { formatDateFrench } from '../utils/dates';
-import { parseEventStartDatetime } from '../utils/paris-time';
+import { getParisDateLabel, parseEventStartDatetime } from '../utils/paris-time';
 import 'dotenv/config';
 
 let openaiClient: OpenAI | null = null;
@@ -14,107 +14,152 @@ function getOpenAIClient(): OpenAI {
   if (!openaiClient) {
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
-      throw new Error('OPENAI_API_KEY is required for carousel caption generation');
+      throw new Error('OPENAI_API_KEY is required for caption generation');
     }
     openaiClient = new OpenAI({ apiKey });
   }
   return openaiClient;
 }
 
+export interface CaptionContext {
+  kind: 'week-carousel' | 'thursday' | 'spicy';
+  referenceDate?: Date;
+  events?: MediaEvent[];
+  selection?: ThursdaySelection;
+  spicyEvent?: MediaEvent;
+  extraOfficialCount?: number;
+  hashtagHints?: string[];
+}
+
+function formatEventLine(event: MediaEvent): string {
+  const date = formatDateFrench(parseEventStartDatetime(event.start_datetime));
+  const danceTypes = event.dance_types.map((d) => d.label_fr).join(', ') || 'Danse latine';
+  const official = event.is_official ? ' (soirée officielle)' : '';
+  return `- ${event.title} · ${event.city} · ${date} · ${danceTypes}${official}`;
+}
+
+function defaultHashtags(hints: string[]): string {
+  const extra = hints
+    .slice(0, 3)
+    .map((h) => (h.startsWith('#') ? h : `#${h.replace(/\s+/g, '')}`));
+  while (extra.length < 3) extra.push('#paysbasque');
+  return `#LatinGo #sbk ${extra.slice(0, 3).join(' ')}`;
+}
+
+export async function generateFeedCaption(context: CaptionContext): Promise<string> {
+  const ref = context.referenceDate ?? new Date();
+  const parisLabel = getParisDateLabel(ref);
+
+  let userBlock = '';
+  let hashtagHints = context.hashtagHints ?? [];
+
+  if (context.kind === 'week-carousel' && context.events) {
+    const lines = context.events.map(formatEventLine).join('\n');
+    userBlock =
+      `Carousel hebdomadaire LatinGo (lundi–dimanche), date Paris ${parisLabel}.\n` +
+      `Événements sur les slides:\n${lines}\n` +
+      (context.extraOfficialCount
+        ? `${context.extraOfficialCount} autre(s) soirée(s) officielle(s) ne rentrent pas sur le carousel.\n`
+        : '');
+    hashtagHints = [
+      ...hashtagHints,
+      ...context.events.flatMap((e) => [e.city ?? '', ...e.dance_types.map((d) => d.slug)]),
+    ];
+  } else if (context.kind === 'spicy' && context.spicyEvent) {
+    userBlock =
+      `Post soirée spicy (événement officiel) — Alerte soirée spicy.\n` +
+      formatEventLine(context.spicyEvent);
+    hashtagHints = [
+      ...hashtagHints,
+      context.spicyEvent.city ?? '',
+      ...context.spicyEvent.dance_types.map((d) => d.slug),
+    ];
+  } else if (context.kind === 'thursday' && context.selection) {
+    const { selection } = context;
+    userBlock = `Post Jeudi LatinGo — variante ${selection.variant}.\nTitre: ${selection.meta.headline}`;
+    if (selection.meta.subheadline) userBlock += `\nSous-titre: ${selection.meta.subheadline}`;
+    if (selection.events.length > 0) {
+      userBlock += `\nÉvénements:\n${selection.events.map(formatEventLine).join('\n')}`;
+    }
+    if (selection.variant === 'dance-duel') {
+      userBlock += `\nSalsa: ${selection.meta.salsaCount} · Bachata: ${selection.meta.bachataCount}`;
+    }
+    if (selection.variant === 'cross-border') {
+      userBlock += `\nFrance BAB: ${selection.meta.frenchCount} · Euskadi: ${selection.meta.euskadiCount}`;
+    }
+    hashtagHints = [
+      ...hashtagHints,
+      selection.meta.featuredDance ?? '',
+      selection.meta.featuredArea ?? '',
+      ...selection.events.flatMap((e) => [e.city ?? '', ...e.dance_types.map((d) => d.slug)]),
+    ];
+  }
+
+  const response = await getOpenAIClient().chat.completions.create({
+    model: 'gpt-4o',
+    messages: [
+      {
+        role: 'system',
+        content:
+          'Tu écris des captions Instagram pour LatinGo (agenda SBK Pays Basque / Sud-Ouest). ' +
+          'Français, ton semi enthousiaste, utile et local, sans emoji, sans markdown, sans astérisques. ' +
+          'Tu peux accrocher légèrement au calendrier français (Noël, rentrée, vacances, été, Toussaint, pont…) ' +
+          'quand ça colle naturellement aux soirées — une touche légère seulement, pas à chaque fois. ' +
+          'Ne donne pas d\'adresse ni de lien billetterie. Termine par un appel à découvrir l\'agenda sur latingo.fr. ' +
+          'Dernière ligne: exactement cinq hashtags comme demandé dans le message utilisateur.',
+      },
+      {
+        role: 'user',
+        content:
+          `${userBlock}\n\n` +
+          'Longueur: 70 à 110 mots.\n' +
+          `Dernière ligne obligatoire (cinq hashtags): ${defaultHashtags(hashtagHints)}\n` +
+          'Tu peux ajuster les 3 derniers hashtags pour coller au post (#bayonne, #bachata, etc.) mais garde #LatinGo et #sbk en premier.',
+      },
+    ],
+    max_tokens: 400,
+    temperature: 0.75,
+  });
+
+  const text = response.choices[0].message.content?.trim() ?? '';
+  return text.replace(/\*\*/g, '');
+}
+
+/** @deprecated Use generateFeedCaption */
 export async function generateCarouselCaption(
   events: MediaEvent[],
   startDate: Date,
   endDate: Date
 ): Promise<string> {
-  const startStr = startDate.toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'Europe/Paris',
+  void startDate;
+  void endDate;
+  return generateFeedCaption({
+    kind: 'week-carousel',
+    events,
+    referenceDate: new Date(),
   });
-  const endStr = endDate.toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'Europe/Paris',
-  });
-
-  const eventList = events
-    .map((e) => {
-      const date = formatDateFrench(parseEventStartDatetime(e.start_datetime));
-      const danceTypes = e.dance_types.map((d) => d.label_fr).join(', ') || 'Danse latine';
-      const rsvp = e.rsvp_count ? ` · ${e.rsvp_count} inscrits` : '';
-      return `- ${e.title} · ${e.city} · ${date} · ${danceTypes}${rsvp}`;
-    })
-    .join('\n');
-
-  const response = await getOpenAIClient().chat.completions.create({
-    model: 'gpt-4o-mini',
-    messages: [
-      {
-        role: 'system',
-        content:
-          'Tu es le community manager de LatinGo, la plateforme française des événements de danse latine. ' +
-          'Tu écris des captions Instagram en français, enthousiastes et authentiques. ' +
-          'Style: accessible, festif, communautaire. Pas de superlatifs excessifs. ' +
-          'Termine toujours par "👉 Tous les événements sur latingo.fr" suivi de hashtags pertinents ' +
-          'choisis parmi: #salsa #bachata #kizomba #zouk #danselatine #latingo #soireedanse #dansesociale',
-      },
-      {
-        role: 'user',
-        content:
-          `Écris une caption Instagram pour notre carousel hebdomadaire couvrant du ${startStr} au ${endStr}.\n\n` +
-          `Événements:\n${eventList}\n\n` +
-          `Contraintes:\n` +
-          `- Accroche originale (varie le style chaque semaine)\n` +
-          `- Mentionne les villes et styles de danse\n` +
-          `- Entre 150 et 250 mots\n` +
-          `- Emojis avec modération\n` +
-          `- Termine par les hashtags sur une ligne séparée`,
-      },
-    ],
-    max_tokens: 450,
-    temperature: 0.85,
-  });
-
-  return response.choices[0].message.content?.trim() ?? '';
 }
 
-/** Deterministic Instagram caption for Thursday lens posts. */
-export function buildThursdayCaption(selection: ThursdaySelection): string {
-  const { meta, events, variant } = selection;
-  const lines: string[] = [meta.headline];
+/** @deprecated Use generateFeedCaption */
+export async function buildThursdayCaption(selection: ThursdaySelection): Promise<string> {
+  return generateFeedCaption({ kind: 'thursday', selection, referenceDate: new Date() });
+}
 
-  if (meta.subheadline) {
-    lines.push(meta.subheadline);
+export function buildStoryEmailLines(
+  stories: { event: MediaEvent; annulee: boolean }[],
+  pasteLine?: string
+): string {
+  const lines: string[] = ['Stories CE SOIR (ordre des pièces jointes):', ''];
+  for (const { event, annulee } of stories) {
+    const time = parseEventStartDatetime(event.start_datetime).toLocaleTimeString('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Europe/Paris',
+    });
+    lines.push(`· ${event.title} · ${event.city ?? ''} · ${time}${annulee ? ' · ANNULÉE' : ''}`);
   }
-
-  if (variant === 'dance-duel' && meta.salsaCount != null && meta.bachataCount != null) {
-    lines.push(`${meta.salsaCount} soirées Salsa · ${meta.bachataCount} soirées Bachata`);
+  if (pasteLine) {
+    lines.push('', pasteLine);
   }
-
-  if (variant === 'cross-border' && meta.frenchCount != null && meta.euskadiCount != null) {
-    lines.push(`${meta.frenchCount} soirées France · ${meta.euskadiCount} soirées Espagne`);
-  }
-
-  if (variant === 'weekly-stats') {
-    lines.push('Radar danse · Jeu–Dim');
-  }
-
-  if (events.length > 0) {
-    lines.push('');
-    for (const event of events) {
-      const dances = event.dance_types.map((d) => d.label_fr).join(', ');
-      lines.push(`• ${event.title} · ${event.city ?? ''} · ${dances}`);
-    }
-    if (meta.remaining > 0) {
-      lines.push(`…et ${meta.remaining} autre${meta.remaining > 1 ? 's' : ''} sur l'app`);
-    }
-  }
-
-  lines.push('');
-  lines.push('👉 Découvre toutes les soirées sur LatinGo');
-  lines.push('🔗 Lien en bio');
-  lines.push('');
-  lines.push('#latingo #danselatine #sbk #paysbasque #salsa #bachata #kizomba');
-
   return lines.join('\n');
 }

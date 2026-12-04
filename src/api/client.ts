@@ -1,10 +1,14 @@
 import 'dotenv/config';
 import type { MediaEvent } from '../types';
-import { getParisWeekendBounds, getParisThuSunBounds } from '../utils/paris-time';
+import { getParisWeekendBounds, getParisThuSunBounds, getParisWeekBounds } from '../utils/paris-time';
 
 const API_BASE = 'https://api.latingo.fr';
 const API_RETRY_ATTEMPTS = 4;
 const API_RETRY_BASE_MS = 5000;
+
+function effectiveRetryAttempts(): number {
+  return process.env.PREVIEW_FAST_API === '1' ? 1 : API_RETRY_ATTEMPTS;
+}
 
 let cachedToken: string | null = null;
 
@@ -39,11 +43,12 @@ function responseErrorSnippet(body: string, maxLen = 200): string {
 async function withApiRetries<T>(label: string, fn: () => Promise<T>): Promise<T> {
   let lastError: Error | undefined;
 
-  for (let attempt = 1; attempt <= API_RETRY_ATTEMPTS; attempt++) {
+  const maxAttempts = effectiveRetryAttempts();
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       return await fn();
     } catch (err) {
-      if (!isRetryableFetchError(err) || attempt === API_RETRY_ATTEMPTS) {
+      if (!isRetryableFetchError(err) || attempt === maxAttempts) {
         throw err;
       }
 
@@ -51,13 +56,13 @@ async function withApiRetries<T>(label: string, fn: () => Promise<T>): Promise<T
       const backoff = API_RETRY_BASE_MS * attempt;
       const detail = lastError.message.slice(0, 120);
       console.warn(
-        `⏳ ${label} transient error (${detail}), retry ${attempt}/${API_RETRY_ATTEMPTS - 1} in ${backoff / 1000}s...`
+        `⏳ ${label} transient error (${detail}), retry ${attempt}/${maxAttempts - 1} in ${backoff / 1000}s...`
       );
       await sleep(backoff);
     }
   }
 
-  throw lastError ?? new Error(`${label} failed after ${API_RETRY_ATTEMPTS} attempts`);
+  throw lastError ?? new Error(`${label} failed after ${maxAttempts} attempts`);
 }
 
 async function readApiResponse(res: Response, label: string): Promise<Response> {
@@ -144,6 +149,16 @@ export async function fetchEvents(params: {
 export async function fetchWeekendEvents(): Promise<MediaEvent[]> {
   const { from, to } = getParisWeekendBounds();
 
+  return fetchEvents({
+    date_from: from,
+    date_to: to,
+    sort_by: 'date_asc',
+  });
+}
+
+/** Monday–Sunday calendar week (Europe/Paris). */
+export async function fetchWeekEvents(reference = new Date()): Promise<MediaEvent[]> {
+  const { from, to } = getParisWeekBounds(reference);
   return fetchEvents({
     date_from: from,
     date_to: to,

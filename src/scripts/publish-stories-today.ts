@@ -1,9 +1,6 @@
 /**
- * Render and publish one Instagram story per event happening today (Europe/Paris).
- * Run with: npm run publish:stories-today
- *
- * Resume: manifest.json in R2 tracks successfully posted events.
- * A partial run (e.g. 2/9 posted) resumes the remaining 7 on next run without duplicating.
+ * CE SOIR stories: max 3 + ClosingStory → Drive + email.
+ * Thursday also prepares the feed pack in the same email.
  */
 import React from 'react';
 import path from 'path';
@@ -11,200 +8,129 @@ import fs from 'fs';
 import 'dotenv/config';
 import { renderToImage, closeBrowser } from '../renderer/render';
 import { EventStory } from '../templates/ce-soir';
+import { ClosingStory } from '../templates/ce-soir/closing';
+import { CancelledStory } from '../templates/annulee';
+import { deliverPack } from '../publisher/deliver';
+import { buildStoryEmailLines } from '../publisher/caption';
+import { fetchTodayStoryEvents } from '../utils/story-events';
 import {
-  uploadImage,
-  listR2Keys,
-  hasR2JpegForEvent,
-  verifyPublicUrl,
-} from '../publisher/upload';
-import { publishStory } from '../publisher/instagram';
-import {
-  loadStoryManifest,
-  saveStoryManifest,
-  publishedEventIds,
-  jpegUrlForEvent,
-} from '../publisher/stories-manifest';
-import { fetchTodayStoryEvents, logStoryEventAudit } from '../utils/story-events';
+  selectStoryEventsForDay,
+  storyClosingLeftovers,
+} from '../utils/story-day-selection';
+import { getParisDateLabel, getParisDateTime, parseEventStartDatetime } from '../utils/paris-time';
+import { shouldRunThursdayPack } from '../utils/schedule';
+import { prepareThursdayFeed, finishThursdayCycle } from './deliver-thursday-pack';
 import type { MediaEvent } from '../types';
 
 const OUTPUT_DIR = path.resolve(__dirname, '..', '..', 'output', 'stories-today');
 const pinBase64 = fs.readFileSync(path.resolve(__dirname, '..', '..', 'pin_large.png')).toString('base64');
 
-const STORY_PUBLISH_DELAY_MS = 2000;
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-interface PreparedStory {
-  event: MediaEvent;
-  url: string;
-}
-
-async function prepareStoryUrl(
-  event: MediaEvent,
-  r2Prefix: string,
-  existingKeys: string[],
-  singleEventId: string | undefined,
-  index: number,
-  total: number
-): Promise<string> {
-  const reuseExisting =
-    !singleEventId && hasR2JpegForEvent(existingKeys, r2Prefix, event.id);
-
-  if (reuseExisting) {
-    const url = jpegUrlForEvent(r2Prefix, event.id);
-    console.log(`  → Reusing R2 JPEG ${index + 1}/${total}: ${event.title} (${event.id})`);
-    await verifyPublicUrl(url, event.id);
-    console.log(`  ✓ Cached → ${url}`);
-    return url;
-  }
-
-  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  const fileBase = singleEventId ? `${event.id}-v${Date.now()}` : event.id;
-  const filePath = path.join(OUTPUT_DIR, `${fileBase}.png`);
-
-  console.log(`  → Rendering story ${index + 1}/${total}: ${event.title} (${event.id})...`);
+async function renderStory(event: MediaEvent, annulee: boolean, filePath: string): Promise<void> {
+  const Template = annulee ? CancelledStory : EventStory;
   await renderToImage({
     format: 'story',
     outputPath: filePath,
-    element: React.createElement(EventStory, { event, pinBase64 }),
+    element: React.createElement(Template, { event, pinBase64 }),
   });
-
-  const r2Key = `${r2Prefix}/${path.basename(filePath, '.png')}.jpg`;
-  const url = await uploadImage(filePath, r2Key);
-  console.log(`  ✓ Uploaded → ${url}`);
-  return url;
 }
 
 async function main() {
-  const singleEventId = process.env.STORY_EVENT_ID?.trim();
-  const forceAll = process.env.FORCE_PUBLISH === 'stories';
-
-  console.log('ℹ Story links: clickable link stickers are not available via the current Instagram Graph API publish flow.');
-  console.log('  Stories are published as image-only media until official API support exists.\n');
-
-  const { label, events, audit, excluded } = await fetchTodayStoryEvents({
+  const reference = new Date();
+  const { label, events, excluded } = await fetchTodayStoryEvents({
     includeIsoDateFallback: true,
   });
 
   console.log(`📅 Stories for today (Europe/Paris): ${label}\n`);
 
-  const r2Prefix = `posts/${label}/stories-daily`;
-  let manifest = await loadStoryManifest(r2Prefix, label);
-  const alreadyPublished = publishedEventIds(manifest);
-  const existingKeys = await listR2Keys(r2Prefix);
+  const isThursday =
+    getParisDateTime(reference).weekday === 'Thu' &&
+    (process.env.FORCE_PUBLISH === 'stories' || shouldRunThursdayPack(reference));
 
-  if (events.length === 0) {
-    console.log('  No events today — nothing to publish.');
-    if (excluded.length > 0) {
-      console.log(`  (${excluded.length} event(s) in padded query but excluded by Paris-day filter)`);
-    }
-    return;
+  let thursdayPrepare: Awaited<ReturnType<typeof prepareThursdayFeed>> | null = null;
+  if (isThursday) {
+    thursdayPrepare = await prepareThursdayFeed(reference);
   }
 
-  let eventsToPublish = events;
-  if (singleEventId) {
-    eventsToPublish = events.filter((e) => e.id === singleEventId);
-    if (eventsToPublish.length === 0) {
-      console.log(`❌ Event ${singleEventId} not in today's story list.`);
-      process.exit(1);
-    }
-    console.log(`  Republishing single story: ${eventsToPublish[0].title}\n`);
-  } else if (!forceAll) {
-    eventsToPublish = events.filter((e) => !alreadyPublished.has(e.id));
-    if (alreadyPublished.size > 0) {
-      console.log(`  ℹ ${alreadyPublished.size} event(s) already in manifest — resuming ${eventsToPublish.length} remaining.\n`);
-    }
-    if (eventsToPublish.length === 0) {
-      console.log(`⏭ All ${events.length} story/stories already published for ${label} (manifest).`);
-      return;
-    }
-  } else {
-    console.log('  ⚠ FORCE_PUBLISH=stories — attempting all events (may duplicate on Instagram).\n');
-  }
+  const { shown, useAnnulee } = selectStoryEventsForDay(events);
+  const activeCount = events.filter((e) => (e.status ?? 'active') !== 'cancelled').length;
+  const needClosing = activeCount > 3;
 
-  console.log(`  Selected ${eventsToPublish.length} event(s) for stories:\n`);
-  audit
-    .filter((a) => eventsToPublish.some((e) => e.id === a.event.id))
-    .forEach((a) => {
-      if (a.includeReason === 'iso_fallback') {
-        console.log(`  ⚠ ISO-date fallback: ${a.event.title}`);
-      }
-      logStoryEventAudit(a);
-    });
+  const storyPngs: string[] = [];
+  const storyMeta: { event: MediaEvent; annulee: boolean }[] = [];
 
-  if (excluded.length > 0) {
-    console.log(`\n  Excluded (${excluded.length}):\n`);
-    excluded.forEach((a) => {
-      console.log(`    ✗ ${a.event.title} — Paris ${a.parisDate} ${a.parisTime} (${a.event.start_datetime})`);
-    });
-  }
-  console.log('');
+  if (shown.length > 0 || needClosing) {
+    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+    for (let i = 0; i < shown.length; i++) {
+      const event = shown[i];
+      const annulee = useAnnulee.has(event.id);
+      const filePath = path.join(OUTPUT_DIR, `${String(i + 1).padStart(2, '0')}-story.png`);
+      await renderStory(event, annulee, filePath);
+      storyPngs.push(filePath);
+      storyMeta.push({ event, annulee });
+    }
 
-  const prepared: PreparedStory[] = [];
-  for (let i = 0; i < eventsToPublish.length; i++) {
-    const event = eventsToPublish[i];
-    const url = await prepareStoryUrl(
-      event,
-      r2Prefix,
-      existingKeys,
-      singleEventId,
-      i,
-      eventsToPublish.length
-    );
-    prepared.push({ event, url });
+    if (needClosing) {
+      const leftovers = storyClosingLeftovers(events, shown);
+      const remaining = leftovers.length;
+      const imageUrls = leftovers.map((e) => e.image_url).filter((u): u is string => Boolean(u));
+      const closingPath = path.join(OUTPUT_DIR, `${String(shown.length + 1).padStart(2, '0')}-closing.png`);
+      await renderToImage({
+        format: 'story',
+        outputPath: closingPath,
+        element: React.createElement(ClosingStory, { remaining, imageUrls }),
+      });
+      storyPngs.push(closingPath);
+    }
   }
 
   await closeBrowser();
 
-  if (process.env.DRY_RUN === 'true') {
-    console.log('\n🧪 DRY_RUN=true — skipping Instagram publish.\n');
-    prepared.forEach(({ url }) => console.log(`     ${url}`));
-    console.log('\n✅ Dry run complete.');
+  const hasFeed = thursdayPrepare && !thursdayPrepare.skipped && thursdayPrepare.feedPaths.length > 0;
+  const hasStories = storyPngs.length > 0;
+
+  if (!hasStories && !hasFeed) {
+    console.log('  Nothing to send today.');
+    if (thursdayPrepare) {
+      await finishThursdayCycle(thursdayPrepare, reference, false);
+    }
+    if (excluded.length > 0) {
+      console.log(`  (${excluded.length} event(s) excluded by Paris-day filter)`);
+    }
     return;
   }
 
-  console.log('\n📲 Publishing stories to Instagram...\n');
-
-  const failures: { eventId: string; title: string; error: string }[] = [];
-  let successCount = 0;
-
-  for (let i = 0; i < prepared.length; i++) {
-    const { event, url } = prepared[i];
-    console.log(`  → Story ${i + 1}/${prepared.length}: ${event.title} (${event.id})...`);
-    try {
-      const mediaId = await publishStory(url);
-      manifest.entries.push({
-        eventId: event.id,
-        title: event.title,
-        url,
-        mediaId,
-        publishedAt: new Date().toISOString(),
-      });
-      await saveStoryManifest(r2Prefix, manifest);
-      successCount++;
-      console.log(`  ✓ Manifest updated (${manifest.entries.length} total for ${label})`);
-    } catch (err) {
-      const error = err instanceof Error ? err.message : String(err);
-      console.error(`  ✗ Failed: ${event.title} — ${error}`);
-      failures.push({ eventId: event.id, title: event.title, error });
+  let body = '';
+  if (hasFeed && thursdayPrepare) {
+    body = thursdayPrepare.caption;
+    if (hasStories) {
+      body += '\n\n' + buildStoryEmailLines(storyMeta);
     }
-    if (i < prepared.length - 1) {
-      await sleep(STORY_PUBLISH_DELAY_MS);
-    }
+  } else if (hasStories) {
+    const paste = `CE SOIR — ${storyMeta[0]?.event.city ?? 'SBK'}. #LatinGo`;
+    body = buildStoryEmailLines(storyMeta, paste);
   }
 
-  const totalPublished = manifest.entries.length;
-  console.log(`\n📊 This run: ${successCount}/${prepared.length} published. Day total: ${totalPublished}/${events.length}.`);
-
-  if (failures.length > 0) {
-    console.error('\n❌ Failed events (re-run will resume these only):');
-    failures.forEach((f) => console.error(`   • ${f.title} (${f.eventId})`));
-    process.exit(1);
+  const sections: { subfolder: string; pngPaths: string[] }[] = [];
+  if (hasStories) sections.push({ subfolder: 'stories', pngPaths: storyPngs });
+  if (hasFeed && thursdayPrepare) {
+    sections.push({ subfolder: 'feed', pngPaths: thursdayPrepare.feedPaths });
   }
 
-  console.log(`\n✅ Published ${successCount} story/stories.`);
+  const dayFolder = isThursday ? `${label}-jeudi` : `${label}-stories`;
+  const subject = isThursday
+    ? `LatinGo · jeudi ${label} · ${hasStories && hasFeed ? 'stories + feed' : hasFeed ? 'feed' : 'stories'}`
+    : `LatinGo · CE SOIR · ${label} · ${storyPngs.length} image(s)`;
+
+  const result = await deliverPack({
+    dayFolderName: dayFolder,
+    subject,
+    captionBody: body,
+    sections,
+  });
+
+  if (thursdayPrepare) {
+    await finishThursdayCycle(thursdayPrepare, reference, result.sent === true);
+  }
 }
 
 main().catch((err) => {

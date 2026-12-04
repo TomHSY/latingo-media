@@ -9,7 +9,7 @@ GTM and marketing strategy source of truth: **latingo-app** `docs/strategy/` (CO
 - Visual iteration: logo, TLS, image cropping, layout
 - Working render pipeline with real API data
 - Weekly digest carousel (Template 1)
-- Ce Soir story template (Template 2)
+- Ce Soir story template (Template 2) + closing story (*ENCORE !*, leftover polaroids; cap 3 events — publish wiring pending)
 - Template extraction into `src/templates/weekly-digest/` and `src/templates/ce-soir/`
 - Publisher scaffold: Instagram Graph, Facebook, R2 upload, Google Drive, captions
 - Marketing landing page at www.latingo.fr (Aug 2026 overhaul: both-store CTAs, local proof, live events preview)
@@ -48,6 +48,7 @@ Aligned with Instagram calendar ([CONTEXT.md](CONTEXT.md)): Thursday lens cycle 
 - [x] Template 4 — **Area focus** (four areas, replaces city-focus)
 - [x] Template 7 — Weekly stats + **Salsa vs Bachata duel** variant
 - [x] Template 9 — Cross-border as **area-slot variant**
+- [x] **Party visuals** — `thursday-lens/` (dance/area/autres covers + 3 flyers + closing; spicy standalone; radar/duel/cross-border)
 - [x] **Review workflow** — Wed preview render (DRY_RUN) + manual `workflow_dispatch` publish Thu
 - **Rentrée / seasonal** — Template 8; replaces a feed slot when warranted (manual)
 - New event alert — Template 6 — **not** a daily IG habit; rare teaser only
@@ -69,6 +70,7 @@ Instagram Graph publish is **live**. Remaining:
 - **Reels / video** — no automated pipeline. IRL footage banked manually; publish via Instagram app or separate tooling.
 - **Cancelled-event story styling** — documented in PRD; `ce-soir` template may still need ANNULÉE UI (see IMPLEMENTATION-REMAINING.md — partially stale)
 - **Story link stickers** — deferred until official Graph API support
+- **Landing SEO pages** — shipped (www style/event HTML + sitemap). Remaining: apex teaser `noindex`/canonical + Search Console (see [LANDING.md](../LANDING.md) § Outside this repo).
 
 ## Future ideas
 

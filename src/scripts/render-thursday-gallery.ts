@@ -5,8 +5,9 @@
 import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
+import { activeEventsOnly, fetchThursdayWindowEvents } from '../api/client';
 import { buildThursdayExcludeIds } from '../config/thursday-exclusions';
-import { buildThursdayCaption } from '../publisher/caption';
+import { generateFeedCaption } from '../publisher/caption';
 import { closeBrowser } from '../renderer/render';
 import { getParisDateLabel, getParisThuSunBounds } from '../utils/paris-time';
 import { buildThursdayGallerySelections } from '../utils/thursday-selector';
@@ -22,8 +23,8 @@ const OUTPUT_DIR = path.resolve(__dirname, '..', '..', 'output', 'thursday-galle
 /** Tuesday carousel IDs for gallery selection (local preview — no extra API fetch). */
 function getGalleryTuesdayIds(events: MediaEvent[]): string[] {
   const state = loadThursdayState();
-  if (state.lastTuesdayCarouselEventIds.length > 0) {
-    return state.lastTuesdayCarouselEventIds;
+  if (state.lastMondayCarouselEventIds.length > 0) {
+    return state.lastMondayCarouselEventIds;
   }
   // Gallery preview: derive excludes from Thu–Sun pool (no second API call).
   const { selected } = selectSpicyEvents(events, 4);
@@ -104,7 +105,11 @@ async function main() {
 
     fs.mkdirSync(variantDir, { recursive: true });
     const imagePaths = await renderThursdaySelection(entry.selection, variantDir, events);
-    const caption = buildThursdayCaption(entry.selection);
+    const caption = await generateFeedCaption({
+      kind: 'thursday',
+      selection: entry.selection,
+      referenceDate: new Date(),
+    });
 
     manifestVariants.push({
       variant: entry.variant,

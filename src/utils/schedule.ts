@@ -1,16 +1,27 @@
 import { getParisDateTime } from './paris-time';
 
-/** Tuesday 16:00–20:00 Europe/Paris — weekly carousel (target 18:00; window tolerates delays) */
+/** Monday 15:00–18:00 Europe/Paris — weekly carousel (target 16:00) */
 export function shouldRunCarousel(reference = new Date()): boolean {
   const { weekday, hour } = getParisDateTime(reference);
-  return weekday === 'Tue' && hour >= 16 && hour <= 20;
+  return weekday === 'Mon' && hour >= 15 && hour <= 18;
 }
 
-/** Stories window: weekdays 16:00–19:00 (target 17:00), weekend 10:00–14:00 (target 12:00) */
+/** CE SOIR stories: Thu/Fri 15:00–18:00 (target 16:00), Sat 10:00–14:00 (target 12:00) */
 export function shouldRunStories(reference = new Date()): boolean {
   const { weekday, hour } = getParisDateTime(reference);
-  const weekend = weekday === 'Sat' || weekday === 'Sun';
-  return weekend ? hour >= 10 && hour <= 14 : hour >= 16 && hour <= 19;
+  if (weekday === 'Thu' || weekday === 'Fri') {
+    return hour >= 15 && hour <= 18;
+  }
+  if (weekday === 'Sat') {
+    return hour >= 10 && hour <= 14;
+  }
+  return false;
+}
+
+/** Same window as Thursday stories — combined pack includes the feed lens */
+export function shouldRunThursdayPack(reference = new Date()): boolean {
+  const { weekday, hour } = getParisDateTime(reference);
+  return weekday === 'Thu' && hour >= 15 && hour <= 18;
 }
 
 /** Wednesday 18:00–22:00 Europe/Paris — Thursday lens preview render only */

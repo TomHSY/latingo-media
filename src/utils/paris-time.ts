@@ -146,6 +146,24 @@ function addParisCalendarDays(label: string, deltaDays: number): string {
   return getParisDateLabel(new Date(anchor.getTime() + deltaDays * 86400000));
 }
 
+/** Monday 00:00 → Sunday 23:59:59.999 Europe/Paris as UTC ISO strings (calendar week containing reference) */
+export function getParisWeekBounds(reference = new Date()): { from: string; to: string } {
+  const todayLabel = getParisDateLabel(reference);
+  const day = getParisWeekdayIndex(reference);
+  const daysSinceMonday = day === 0 ? 6 : day - 1;
+  const mondayLabel = addParisCalendarDays(todayLabel, -daysSinceMonday);
+  const sundayLabel = addParisCalendarDays(mondayLabel, 6);
+
+  const [my, mm, md] = mondayLabel.split('-').map(Number);
+  const [sy, sm, sd] = sundayLabel.split('-').map(Number);
+
+  const from = findUtcForParisLocal(my, mm, md, 0, 0, 0);
+  const sundayNoon = findUtcForParisLocal(sy, sm, sd, 12, 0, 0);
+  const { to } = getParisDayBounds(sundayNoon);
+
+  return { from: from.toISOString(), to: to };
+}
+
 /** Friday 00:00 → Sunday 23:59:59.999 Europe/Paris as UTC ISO strings */
 export function getParisWeekendBounds(reference = new Date()): { from: string; to: string } {
   const todayLabel = getParisDateLabel(reference);

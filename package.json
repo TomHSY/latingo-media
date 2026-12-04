@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "preview": "tsx src/server/preview.ts",
+    "preview": "node scripts/run-tsx.mjs src/server/preview.ts",
     "render:test": "node scripts/run-tsx.mjs src/scripts/test-render.ts",
     "render:real": "node scripts/run-tsx.mjs src/scripts/render-real.ts",
     "render:week": "node scripts/run-tsx.mjs src/scripts/render-week.ts",

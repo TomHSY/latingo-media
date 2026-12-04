@@ -150,6 +150,63 @@ export interface SelectionResult {
   droppedDuplicates: { kept: string; dropped: string }[];
 }
 
+function needleKey(value: string): string {
+  return normalize(value).replace(/['’`]/g, '');
+}
+
+/** Match an event by id, or by a case-insensitive substring of title + city. */
+export function findEventByNeedle(events: MediaEvent[], needle: string): MediaEvent | undefined {
+  const raw = needle.trim();
+  if (!raw) return undefined;
+  const byId = events.find((event) => event.id === raw);
+  if (byId) return byId;
+  const key = needleKey(raw);
+  return events.find((event) => needleKey(`${event.title} ${event.city ?? ''}`).includes(key));
+}
+
+/**
+ * Rebuild a carousel set: optional pinned first slide, then locked titles/ids in order.
+ * Used for founder overrides (e.g. official events get the first slot).
+ */
+export function pinAndLockSelection(
+  pool: MediaEvent[],
+  selected: MediaEvent[],
+  pinFirst?: string,
+  lockNeedles?: string[]
+): MediaEvent[] {
+  if (!pinFirst && (!lockNeedles || lockNeedles.length === 0)) {
+    return selected;
+  }
+
+  const ordered: MediaEvent[] = [];
+  const used = new Set<string>();
+
+  const push = (event: MediaEvent) => {
+    if (used.has(event.id)) return;
+    used.add(event.id);
+    ordered.push(event);
+  };
+
+  if (pinFirst) {
+    const pinned = findEventByNeedle(pool, pinFirst);
+    if (!pinned) {
+      throw new Error(`PIN_FIRST did not match any event: ${pinFirst}`);
+    }
+    push(pinned);
+  }
+
+  const restNeedles = lockNeedles?.length ? lockNeedles : selected.map((event) => event.id);
+  for (const needle of restNeedles) {
+    const found = findEventByNeedle(pool, needle);
+    if (!found) {
+      throw new Error(`LOCK_EVENTS did not match any event: ${needle}`);
+    }
+    push(found);
+  }
+
+  return ordered;
+}
+
 /**
  * Pick a spicy carousel set with diversity bonuses and recurring down-rank.
  */

@@ -16,15 +16,19 @@ on:
           - thursday-preview
           - thursday
           - thursday-gallery
-      event_id:
-        description: Optional event UUID — republish one story only (with job=stories)
-        required: false
-        type: string
       republish:
-        description: Re-post the carousel even if one was already published today
+        description: Re-send carousel pack even if SENT.txt exists
         required: false
         type: boolean
         default: false
+      pin_first:
+        description: Optional event id or title to pin as the first carousel slide
+        required: false
+        type: string
+      lock_events:
+        description: Optional pipe-separated event ids/titles to keep after the pin
+        required: false
+        type: string
 
 concurrency:
   group: publish-instagram
@@ -32,7 +36,6 @@ concurrency:
 
 jobs:
   publish:
-    # Playwright 1.60 has no Chromium build for Ubuntu 26.04 (ubuntu-latest as of Oct 2026).
     runs-on: ubuntu-24.04
     env:
       TZ: Europe/Paris
@@ -58,69 +61,59 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install chromium --with-deps
 
-      - name: Publish carousel (manual or Cloudflare cron)
+      - name: Deliver week carousel (manual or Cloudflare cron)
         if: github.event.inputs.job == 'carousel' || github.event.action == 'instagram-carousel'
         env:
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
-          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
-          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           DRY_RUN: ${{ secrets.DRY_RUN }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
           FORCE_PUBLISH: ${{ github.event.action == 'instagram-carousel' && 'carousel' || github.event.inputs.job == 'carousel' && 'carousel' || '' }}
           REPUBLISH: ${{ github.event.inputs.republish == 'true' && 'true' || '' }}
+          PIN_FIRST: ${{ github.event.inputs.pin_first }}
+          LOCK_EVENTS: ${{ github.event.inputs.lock_events }}
         run: npm run publish:carousel-if-scheduled
 
-      - name: Publish stories (manual only — daily cron uses Publish Stories Daily)
+      - name: Deliver stories (manual)
         if: github.event.inputs.job == 'stories'
         env:
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
-          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
-          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           DRY_RUN: ${{ secrets.DRY_RUN }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
           FORCE_PUBLISH: ${{ github.event.inputs.job == 'stories' && 'stories' || '' }}
-          STORY_EVENT_ID: ${{ github.event.inputs.event_id }}
         run: npm run publish:stories-if-scheduled
 
-      - name: Thursday preview (manual only — archived from cron)
+      - name: Thursday preview (local render only)
         if: github.event.inputs.job == 'thursday-preview'
         env:
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
-          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
           DRY_RUN: 'true'
-          FORCE_PUBLISH: ${{ github.event.inputs.job == 'thursday-preview' && 'thursday-preview' || '' }}
-        run: npm run render:thursday-preview-if-scheduled
+        run: npm run render:thursday-preview
 
-      - name: Thursday publish (manual only — founder approved)
+      - name: Thursday deliver (manual)
         if: github.event.inputs.job == 'thursday'
         env:
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
-          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
-          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           DRY_RUN: ${{ secrets.DRY_RUN }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
           FORCE_PUBLISH: thursday
         run: npm run publish:thursday-if-scheduled
 

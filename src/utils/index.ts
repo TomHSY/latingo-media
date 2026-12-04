@@ -1,5 +1,5 @@
 export { formatDateFrench, formatTimeFrench, formatTimeRange, formatDateRange, shortDay, fullDay } from './dates';
-export { selectSpicyEvents } from './carousel-selection';
+export { selectSpicyEvents, findEventByNeedle, pinAndLockSelection } from './carousel-selection';
 export {
   selectThursdayLens,
   validateThursdaySelection,
