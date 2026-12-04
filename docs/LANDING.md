@@ -30,7 +30,7 @@ Navbar → Hero → Problem → Features → LocalProof → EventsPreview → Sc
 | `Features.tsx` | — | Filters, map, Radar |
 | `LocalProof.tsx` | — | Cities, venues, “100+ danseurs”, API stats |
 | `EventsPreview.tsx` | — | Up to 4 cards + store CTAs |
-| `Screenshots.tsx` | — | 5-slide phone carousel |
+| `Screenshots.tsx` | — | 6-slide phone carousel |
 | `Organizers.tsx` | `#organisateurs` | Organizer recruitment |
 | `FAQ.tsx` | `#faq` | Accordion |
 | `Footer.tsx` | — | Social, email, store links |

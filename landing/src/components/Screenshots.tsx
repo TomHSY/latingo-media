@@ -8,13 +8,18 @@ const slides = [
     caption: 'Toutes les soirées, triées par date',
   },
   {
+    src: '/images/screenshot-classes.jpg',
+    alt: 'Cours de danse filtrés par ville, style et niveau',
+    caption: 'Les cours autour de toi, par école et niveau',
+  },
+  {
     src: '/images/screenshot-map.jpg',
     alt: 'Carte interactive des événements',
     caption: 'Des dizaines de soirées sur la carte',
   },
   {
     src: '/images/screenshot-agenda.jpg',
-    alt: 'Ton agenda danse',
+    alt: 'Mon agenda',
     caption: "Tes soirées favorites en un coup d'œil",
   },
   {
@@ -46,7 +51,7 @@ export default function Screenshots() {
       >
         <h2 className="text-2xl md:text-3xl font-bold mb-3 text-center">L'app en action</h2>
         <p className="text-secondary-text text-center mb-10">
-          De vraies soirées, de vrais lieux, dans ta région.
+          De vraies soirées, de vrais cours, dans ta région.
         </p>
 
         <div className="relative flex flex-col items-center">
