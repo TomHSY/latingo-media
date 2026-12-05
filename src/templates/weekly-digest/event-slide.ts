@@ -6,13 +6,15 @@ import { formatDateFrench, formatTimeFrench } from '../../utils/dates';
 import { parseEventStartDatetime } from '../../utils/paris-time';
 import { cacheBustUrl } from '../../utils/urls';
 import type { MediaEvent } from '../../types';
+import { officialSealForEvent, type OfficialSealLook } from '../../components/party/official-seal';
 
 export interface EventSlideProps {
   event: MediaEvent;
   pinBase64: string;
+  officialSeal?: OfficialSealLook;
 }
 
-export function EventSlide({ event }: EventSlideProps) {
+export function EventSlide({ event, officialSeal }: EventSlideProps) {
   const startDt = parseEventStartDatetime(event.start_datetime);
   const imageSrc = event.image_url ? cacheBustUrl(event.image_url) : null;
   const city = event.city || 'Lieu à confirmer';
@@ -69,6 +71,7 @@ export function EventSlide({ event }: EventSlideProps) {
           footerCapsule: capsule,
           danceTypes: event.dance_types,
           showStar: true,
+          officialSeal: officialSealForEvent(event, officialSeal),
         })
       )
     )

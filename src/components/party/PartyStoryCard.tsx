@@ -11,15 +11,18 @@ import { PartyFlyerPhoto } from './PartyFlyerPhoto';
 import { PaperclipDecor, ScribbleUnderline, paperSheetStyle } from './decor';
 import { partyAssetUris } from './assets';
 import { shortCancellationReason, storyTimeCityLayout, storyTitleFontSize } from './story-time-city';
+import { OfficialSealCorner, type OfficialSealLook } from './official-seal';
 
 export interface PartyStoryCardProps {
   event: MediaEvent;
   pinBase64: string;
   variant?: 'default' | 'cancelled';
+  officialSeal?: OfficialSealLook;
 }
 
-export function PartyStoryCard({ event, variant = 'default' }: PartyStoryCardProps) {
+export function PartyStoryCard({ event, variant = 'default', officialSeal }: PartyStoryCardProps) {
   const cancelled = variant === 'cancelled' || event.status === 'cancelled';
+  const showSeal = officialSeal && !cancelled;
   const storyDate = parseEventStartDatetime(event.start_datetime);
   const imageSrc = event.image_url ? cacheBustUrl(event.image_url) : null;
   const timeCity = storyTimeCityLayout(formatTimeFrench(storyDate), event.city);
@@ -64,7 +67,7 @@ export function PartyStoryCard({ event, variant = 'default' }: PartyStoryCardPro
             flexDirection: 'column',
             alignItems: 'stretch',
             padding: '16px 20px 14px',
-            overflow: 'hidden',
+            overflow: 'visible',
             ...paperSheetStyle(),
           },
         },
@@ -127,6 +130,10 @@ export function PartyStoryCard({ event, variant = 'default' }: PartyStoryCardPro
                 fillAvailable: true,
                 cancelled,
                 shadow: '0 8px 22px rgba(0,0,0,0.22)',
+                cornerOverlay:
+                  showSeal && officialSeal
+                    ? React.createElement(OfficialSealCorner, { look: officialSeal, size: 'story' })
+                    : undefined,
               })
             : null
         ),

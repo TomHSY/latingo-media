@@ -25,4 +25,8 @@ export const partyAssetUris = {
   notes: toDataUri('notes.png'),
   stars: toDataUri('stars.png'),
   drum: toDataUri('drum.png'),
+  sealWax1: toDataUri('seal-wax-1.png'),
+  sealWax2: toDataUri('seal-wax-2.png'),
+  sealWax3: toDataUri('seal-wax-3.png'),
+  sealWax4: toDataUri('seal-wax-4.png'),
 } as const;

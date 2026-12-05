@@ -9,6 +9,8 @@ interface PartyFlyerPhotoProps {
   fillAvailable?: boolean;
   cancelled?: boolean;
   shadow?: string;
+  /** Stacked on the flyer image (e.g. Officiel seal). */
+  cornerOverlay?: React.ReactNode;
 }
 
 /**
@@ -20,6 +22,7 @@ export function PartyFlyerPhoto({
   fillAvailable,
   cancelled,
   shadow = '0 8px 20px rgba(0,0,0,0.2)',
+  cornerOverlay,
 }: PartyFlyerPhotoProps) {
   const imgStyle: React.CSSProperties = {
     gridArea: '1 / 1',
@@ -58,6 +61,7 @@ export function PartyFlyerPhoto({
           display: 'grid',
           gridTemplateColumns: 'max-content',
           gridTemplateRows: 'max-content',
+          overflow: 'visible',
         },
       },
       React.createElement(WashiTape),
@@ -68,7 +72,8 @@ export function PartyFlyerPhoto({
         loading: 'eager',
         style: imgStyle,
       }),
-      cancelled ? React.createElement(CancelledCrossOverlay) : null
+      cancelled ? React.createElement(CancelledCrossOverlay) : null,
+      cornerOverlay ?? null
     )
   );
 }

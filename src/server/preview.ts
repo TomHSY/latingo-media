@@ -21,6 +21,7 @@ import { getParisCalendarWeekCover } from '../utils/paris-time';
 import { DANCE_TYPES } from '../tokens/dance-types';
 import { DIMENSIONS } from '../types';
 import type { EventDanceType, MediaEvent } from '../types';
+import { WAX_PNG_LOOKS, type OfficialSealLook } from '../components/party/official-seal';
 
 const app = express();
 const PORT = 3456;
@@ -90,6 +91,39 @@ function thursdayEvent(index = 0): MediaEvent {
   const events = previewEvents();
   const event = events[index] ?? events[0] ?? MOCK_EVENTS[0];
   return event.image_url ? event : { ...event, image_url: MOCK_FLYER };
+}
+
+function officialGalleryEvent(index = 0): MediaEvent {
+  return { ...thursdayEvent(index), is_official: true };
+}
+
+type OfficielSurface = 'story' | 'carousel' | 'thursday-flyer' | 'spicy';
+
+const OFFICIEL_SURFACE_LABELS: Record<OfficielSurface, string> = {
+  story: 'CE SOIR story',
+  carousel: 'Carousel event slide',
+  'thursday-flyer': 'Thursday flyer',
+  spicy: 'Soirée spicy',
+};
+
+function officielElement(surface: OfficielSurface, look: OfficialSealLook, eventIndex = 0) {
+  const event = officialGalleryEvent(eventIndex);
+  switch (surface) {
+    case 'story':
+      return React.createElement(EventStory, { event, pinBase64, officialSeal: look });
+    case 'carousel':
+      return React.createElement(EventSlide, { event, pinBase64, officialSeal: look });
+    case 'thursday-flyer':
+      return React.createElement(ThursdayFlyerCard, { event, index: 0, total: 3, officialSeal: look });
+    case 'spicy':
+      return React.createElement(ThursdayEventCard, {
+        event,
+        index: 0,
+        total: 1,
+        regionSpotlight: true,
+        officialSeal: look,
+      });
+  }
 }
 
 function sendSlide(res: express.Response, element: React.ReactElement) {
@@ -165,6 +199,8 @@ app.get('/', (_req, res) => {
         <a href="/preview/thursday/radar">Radar danse</a>
         <a href="/preview/thursday/duel">Salsa vs Bachata</a>
         <a href="/preview/thursday/cross-border">Cross-border</a>
+        <h2>Officiel seal</h2>
+        <a href="/preview/officiel">Wax PNG stamps on four flyers</a>
       </body>
     </html>
   `);
@@ -235,6 +271,62 @@ app.get('/preview/story/event/:index', (req, res) => {
     rawPath: `/preview/raw/story/event/${req.params.index}`,
     format: 'story',
   });
+});
+
+function officielFrame(surface: OfficielSurface, look: OfficialSealLook, eventIndex: number): string {
+  const format = surface === 'story' ? 'story' : 'carousel';
+  const { width, height } = DIMENSIONS[format];
+  const scale = surface === 'story' ? 0.28 : 0.36;
+  const frameW = Math.round(width * scale);
+  const frameH = Math.round(height * scale);
+  const rawPath = `/preview/raw/officiel/${surface}/${look}?event=${eventIndex}`;
+  const event = officialGalleryEvent(eventIndex);
+  return `<figure class="cell">
+    <figcaption>${look} · ${event.title}</figcaption>
+    <div class="frame" style="width:${frameW}px;height:${frameH}px">
+      <iframe src="${rawPath}" title="${surface} ${look}"
+        style="width:${width}px;height:${height}px;border:0;transform:scale(${scale});transform-origin:top left"></iframe>
+    </div>
+  </figure>`;
+}
+
+app.get('/preview/officiel', (_req, res) => {
+  const cells = WAX_PNG_LOOKS.map((look, i) => officielFrame('story', look, i)).join('');
+  res.send(`<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Officiel seal — wax PNGs</title>
+    <style>
+      body { font-family: system-ui; margin: 0; padding: 20px 24px 40px; background: #0B0B0B; color: #eee; }
+      a { color: #FF3E34; }
+      h2 { margin: 12px 0 8px; font-size: 1.35rem; }
+      .sub { color: #B8B8B8; font-size: 0.9rem; margin-bottom: 20px; max-width: 48rem; }
+      .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+      figure { margin: 0; }
+      figcaption { font-size: 0.85rem; font-weight: 600; color: #FC5F68; margin-bottom: 8px; }
+      .frame { overflow: hidden; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); background: #161616; }
+      .frame iframe { display: block; }
+    </style>
+  </head>
+  <body>
+    <a href="/">← Preview index</a>
+    <h2>Officiel seal — four generated wax stamps</h2>
+    <p class="sub">Each crop on a different CE SOIR flyer. Blue #2563EB with transparent grain — check if the stamp still reads on the photo.</p>
+    <div class="row">${cells}</div>
+  </body>
+</html>`);
+});
+
+app.get('/preview/raw/officiel/:surface/:look', (req, res) => {
+  const surface = req.params.surface as OfficielSurface;
+  const look = req.params.look as OfficialSealLook;
+  const eventIndex = Math.max(0, parseInt(String(req.query.event ?? '0'), 10) || 0);
+  if (!OFFICIEL_SURFACE_LABELS[surface] || !WAX_PNG_LOOKS.includes(look)) {
+    res.status(404).send('Unknown surface or look');
+    return;
+  }
+  sendSlide(res, officielElement(surface, look, eventIndex));
 });
 
 app.get('/preview/raw/story/event/:index', (req, res) => {

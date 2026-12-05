@@ -4,6 +4,11 @@ import { partyColors, partyTypography } from '../../tokens/party';
 import { formatDateFrench, formatTimeFrench } from '../../utils/dates';
 import { parseEventStartDatetime } from '../../utils/paris-time';
 import type { MediaEvent } from '../../types';
+import {
+  OfficialSealCorner,
+  officialSealForEvent,
+  type OfficialSealLook,
+} from '../../components/party/official-seal';
 import { funtastic, PolaroidShot, Sticker, ThursdayNight } from './stage';
 
 export interface ThursdayFlyerCardProps {
@@ -12,10 +17,12 @@ export interface ThursdayFlyerCardProps {
   total?: number;
   highlightDanceSlug?: string;
   regionSpotlight?: boolean;
+  officialSeal?: OfficialSealLook;
 }
 
 /** Carousel flyer slide — cover → flyers → closing. Teaser only. */
-export function ThursdayFlyerCard({ event, index = 0 }: ThursdayFlyerCardProps) {
+export function ThursdayFlyerCard({ event, index = 0, officialSeal: officialSealOverride }: ThursdayFlyerCardProps) {
+  const officialSeal = officialSealForEvent(event, officialSealOverride);
   const startDt = parseEventStartDatetime(event.start_datetime);
   const city = event.city || 'Lieu à confirmer';
   const titleLen = event.title.length;
@@ -58,6 +65,9 @@ export function ThursdayFlyerCard({ event, index = 0 }: ThursdayFlyerCardProps) 
         width: 680,
         height: 700,
         rotate: tilt,
+        cornerOverlay: officialSeal
+          ? React.createElement(OfficialSealCorner, { look: officialSeal, size: 'thursday' })
+          : undefined,
       })
     ),
     React.createElement(

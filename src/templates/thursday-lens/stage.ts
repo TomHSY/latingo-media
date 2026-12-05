@@ -163,6 +163,7 @@ export function PolaroidShot({
   caption,
   tape = true,
   style,
+  cornerOverlay,
 }: {
   src: string | null;
   width: number;
@@ -171,6 +172,7 @@ export function PolaroidShot({
   caption?: string;
   tape?: boolean;
   style?: React.CSSProperties;
+  cornerOverlay?: React.ReactNode;
 }) {
   const img = src ? cacheBustUrl(src) : null;
   return React.createElement(
@@ -180,16 +182,24 @@ export function PolaroidShot({
         position: 'relative',
         width,
         transform: `rotate(${rotate}deg)`,
-        filter: 'drop-shadow(0 18px 28px rgba(0,0,0,0.55))',
         flexShrink: 0,
         ...style,
       },
     },
-    tape ? React.createElement(WashiTape) : null,
     React.createElement(
       'div',
       {
         style: {
+          position: 'relative',
+          filter: 'drop-shadow(0 18px 28px rgba(0,0,0,0.55))',
+        },
+      },
+      tape ? React.createElement(WashiTape) : null,
+    React.createElement(
+      'div',
+      {
+        style: {
+          position: 'relative',
           background: '#FFFEF8',
           padding: caption ? '14px 14px 52px' : '14px 14px 22px',
         },
@@ -232,6 +242,8 @@ export function PolaroidShot({
           )
         : null
     )
+    ),
+    cornerOverlay ?? null
   );
 }
 

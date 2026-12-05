@@ -5,6 +5,11 @@ import { formatDateFrench, formatTimeFrench } from '../../utils/dates';
 import { parseEventStartDatetime } from '../../utils/paris-time';
 import type { MediaEvent } from '../../types';
 import { partyAssetUris } from '../../components/party/assets';
+import {
+  OfficialSealCorner,
+  officialSealForEvent,
+  type OfficialSealLook,
+} from '../../components/party/official-seal';
 import { funtastic, PolaroidShot, ThursdayNight } from './stage';
 
 export interface ThursdayEventCardProps {
@@ -13,9 +18,11 @@ export interface ThursdayEventCardProps {
   total: number;
   highlightDanceSlug?: string;
   regionSpotlight?: boolean;
+  officialSeal?: OfficialSealLook;
 }
 
-export function ThursdayEventCard({ event }: ThursdayEventCardProps) {
+export function ThursdayEventCard({ event, officialSeal: officialSealOverride }: ThursdayEventCardProps) {
+  const officialSeal = officialSealForEvent(event, officialSealOverride);
   const startDt = parseEventStartDatetime(event.start_datetime);
   const city = event.city || 'Lieu à confirmer';
   const titleLen = event.title.length;
@@ -78,6 +85,13 @@ export function ThursdayEventCard({ event }: ThursdayEventCardProps) {
         width: 620,
         height: 620,
         rotate: -2,
+        cornerOverlay: officialSeal
+          ? React.createElement(OfficialSealCorner, {
+              look: officialSeal,
+              size: 'thursday',
+              darkCanvas: true,
+            })
+          : undefined,
       })
     ),
     React.createElement(

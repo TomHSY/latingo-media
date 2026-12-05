@@ -6,6 +6,7 @@ import { CAROUSEL_FLYER_SLOT } from './flyer-slot';
 import { PartyFlyerPhoto } from './PartyFlyerPhoto';
 import { CoupleCarouselBadge, StarBadge, paperSheetStyle } from './decor';
 import { titleFontSize } from './story-time-city';
+import { OfficialSealCorner, type OfficialSealLook } from './official-seal';
 
 /** TRIAL: set true to restore star + white couple badge */
 const CAROUSEL_USE_STAR_BADGE = false;
@@ -19,6 +20,7 @@ interface PartyCarouselSheetProps {
   footerCapsule?: React.ReactNode;
   danceTypes: EventDanceType[];
   showStar?: boolean;
+  officialSeal?: OfficialSealLook;
 }
 
 export function PartyCarouselSheet({
@@ -30,6 +32,7 @@ export function PartyCarouselSheet({
   footerCapsule,
   danceTypes,
   showStar = true,
+  officialSeal,
 }: PartyCarouselSheetProps) {
   const titleStyle = titleFontSize(title);
 
@@ -102,7 +105,14 @@ export function PartyCarouselSheet({
           },
         },
         imageSrc
-          ? React.createElement(PartyFlyerPhoto, { src: imageSrc, slot: CAROUSEL_FLYER_SLOT, fillAvailable: true })
+          ? React.createElement(PartyFlyerPhoto, {
+              src: imageSrc,
+              slot: CAROUSEL_FLYER_SLOT,
+              fillAvailable: true,
+              cornerOverlay: officialSeal
+                ? React.createElement(OfficialSealCorner, { look: officialSeal, size: 'carousel' })
+                : undefined,
+            })
           : null,
         imageOverlay
       ),
