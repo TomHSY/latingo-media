@@ -29,6 +29,7 @@ npx playwright install chromium
 | `npm run publish:thursday-if-approved` | Publish Thursday lens after founder review |
 | `npm run render:test` | Mock-data render |
 | `npm run render:brand-board` | Internal brand boards (still Noche PNGs, 1920×1080) |
+| `npm run render:facebook-cover` | Facebook Page cover (1640×720; cream/ink/salmon + overlay; Ink is the upload) |
 | `npm run test:api` | API diagnostic |
 | `npm run preview` | Preview server at localhost:3456 |
 | `npm run typecheck` | TypeScript check |

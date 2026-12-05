@@ -41,7 +41,8 @@ export type MediaFormat =
   | 'landscape'
   | 'store-apple'
   | 'store-play'
-  | 'store-feature';
+  | 'store-feature'
+  | 'facebook-cover';
 
 export interface MediaDimensions {
   width: number;
@@ -56,4 +57,5 @@ export const DIMENSIONS: Record<MediaFormat, MediaDimensions> = {
   'store-apple': { width: 1320, height: 2868 },
   'store-play': { width: 1080, height: 1920 },
   'store-feature': { width: 1024, height: 500 },
+  'facebook-cover': { width: 1640, height: 720 },
 };
