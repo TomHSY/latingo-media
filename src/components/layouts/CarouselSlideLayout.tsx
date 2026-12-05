@@ -2,8 +2,9 @@ import React from 'react';
 import type { LayoutTheme } from '../../tokens/party';
 import { BaseLayout } from './BaseLayout';
 
-interface CarouselSlideLayoutProps {
-  children: React.ReactNode;
+export interface CarouselSlideLayoutProps {
+  /** Optional in the type so React.createElement(Layout, props, ...children) typechecks under React 19. */
+  children?: React.ReactNode;
   showWatermark?: boolean;
   theme?: LayoutTheme;
 }

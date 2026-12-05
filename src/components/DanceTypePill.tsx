@@ -48,6 +48,12 @@ export function DanceTypePill({ danceType, size = 'md' }: DanceTypePillProps) {
 
 interface DanceTypePillsProps {
   danceTypes: EventDanceType[];
+  size?: NochePillSize;
+  gap?: string;
+}
+
+interface PartyDanceTypePillsProps {
+  danceTypes: EventDanceType[];
   size?: PartyPillSize;
   gap?: string;
   /** One row, auto-shrink size, expand when ≤3 pills */
@@ -113,7 +119,7 @@ export function PartyFilledDanceTypePills({
   size = 'lg',
   gap = '10px',
   layout = 'row',
-}: DanceTypePillsProps) {
+}: PartyDanceTypePillsProps) {
   const ordered = sortDanceTypes(danceTypes);
   const singleRow = layout === 'row';
   const count = ordered.length;

@@ -6,11 +6,9 @@
 
 Media tokens: `src/tokens/party.ts` (aligned with `latingo-app/frontend/src/theme/colors.ts` `Party`). Scrapbook components: `src/components/party/`. Layouts pass `theme="party"` on `StoryLayout` / `CarouselSlideLayout`.
 
-**Noche** (`src/tokens/noche.ts`, DM Sans) is leftover. Only `src/templates/thursday-concepts/` (exploration gallery) and `npm run render:brand-board` still use it. Production Thursday lens, Tuesday carousel, and stories use Party. Do not use Noche for new landing, teaser, or social work.
+**Noche** (`src/tokens/noche.ts`, DM Sans) is leftover. Production Thursday lens, the Tuesday carousel, and stories use Party. Noche remains on `src/templates/thursday-concepts/` and on the default layout theme plus a few non-production scripts (`test-render`, `compare-layouts`, `render-story-d`). There is no `render:brand-board` script in this repo. Do not use Noche for new landing, teaser, or social work.
 
-Dance-type chip colors stay off-brand (`src/tokens/dance-types.ts`) — same as the app. App-only UI extras: `src/tokens/app-ui.ts` (keep in sync with `latingo-app/frontend/src/theme/`).
-
-**Internal brand boards (PNG):** `npm run render:brand-board` → `output/brand-board/noche-identite.png` and `noche-ui.png` (still Noche). Preview: `npm run preview` → `/preview/brand-board` and `/preview/brand-board/ui`.
+Dance-type chip colors stay off-brand (`src/tokens/dance-types.ts`) — same as the app. App UI tokens live in latingo-app, not in this repo.
 
 ### Colors (Party)
 

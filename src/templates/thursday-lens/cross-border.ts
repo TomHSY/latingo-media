@@ -46,7 +46,7 @@ export function CrossBorderC3PollSplit({
 
   return React.createElement(
     ThursdayNight,
-    { backdropUrl: frenchImage ?? frPile[0] ?? euskadiImage ?? null, dimmer: 0.16 },
+    { backdropUrl: frenchImage ?? frPile[0] ?? euskadiImage ?? null },
     React.createElement(FlagSticker, { country: 'fr', size: 176, top: 36, left: 16, rotate: -12 }),
     React.createElement(FlagSticker, { country: 'es', size: 176, top: 40, right: 16, rotate: 10 }),
     React.createElement(

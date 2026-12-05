@@ -65,13 +65,13 @@ All times **Europe/Paris**. Locked Aug 2026 — see [DECISIONS.md](DECISIONS.md)
 |----------|--------|---------|--------|
 | Mon 16:00 | Story (1) | *Le top 3 LatinGo* / *du week-end dernier* — prev Fri–Sun | Drive + email — [DEPLOYMENT.md](../DEPLOYMENT.md) |
 | Thu/Fri 16:00, Sat 12:00 | Story (≤3 + closer) | CE SOIR; Thursday email also includes feed pack | Drive + email — [DEPLOYMENT.md](../DEPLOYMENT.md) |
-| As needed | Story | ANNULÉE when that day has cancelled events | Spec’d; optional with daily batch |
+| As needed | Story | ANNULÉE on qualifying cancelled events, plus an immediate pack when a popular event is cancelled | Drive + email |
 
 ### Feed (~3 posts/week)
 
 | Day | Format | Content | Who |
 |-----|--------|---------|-----|
-| **Tue 16:00** | Carousel (4:5) | "Où danser cette semaine?" — 4 of N (Tue–Sun) | Automated (email) |
+| **Tue 16:00** | Carousel (4:5) | "Où danser cette semaine?" — Tuesday week carousel, 4 of N | Automated (email) |
 | **Wed** | Feed / Reel | App functionality, guide, or demo **or** founder thoughts (rotate; skip if thin) | Manual |
 | **Thu 16:00** | Stories + Feed (lens) | Rotation or soirée spicy — see below | Email pack |
 | **Fri–Sun** | — | No fixed feed post; stories carry the weekend | Optional one-off Reel only if strong IRL/product clip |
@@ -135,7 +135,7 @@ Create/claim in the app must stay two-taps; the story can create intent, the app
 - **Bio:** "Toutes les soirées SBK près de chez toi 💃🕺\n📍 Pays Basque · Landes · Béarn\n👇 Télécharge l'app"
 - **Link in bio:** App store link (or Linktree with app + website)
 - **Highlights:** "Salsa", "Bachata", "Kizomba", "App", "À propos"
-- **Profile type:** Business/Creator for Meta API access later
+- **Profile type:** Business/Creator. The founder posts the Drive JPEGs from the phone.
 
 ## Landing page
 

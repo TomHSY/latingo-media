@@ -7,7 +7,7 @@
  *   - weekend-podium:     Monday 16:00
  *   - instagram-carousel: Tuesday 16:00
  *
- * Thursday lens (preview + publish) archived — manual via Actions when resumed.
+ * A separate Thursday preview is not scheduled. Thursday's stories job includes the feed pack.
  *
  * Manual test: POST /trigger with Authorization: Bearer <DISPATCH_SECRET>
  *   body: { "event_type": "stories-daily" }

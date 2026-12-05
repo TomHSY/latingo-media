@@ -1,6 +1,6 @@
 # Roadmap
 
-GTM and marketing strategy source of truth: **latingo-app** `docs/strategy/` (CONTEXT, ROADMAP, IDEAS, DECISIONS). This repo implements content *production* and Meta publishing.
+GTM and marketing strategy source of truth: **latingo-app** `docs/strategy/` (CONTEXT, ROADMAP, IDEAS, DECISIONS). This repo renders the assets and delivers them by Google Drive + Gmail.
 
 ## Shipped (Phase 0–1)
 
@@ -9,11 +9,11 @@ GTM and marketing strategy source of truth: **latingo-app** `docs/strategy/` (CO
 - Visual iteration: logo, TLS, image cropping, layout
 - Working render pipeline with real API data
 - Weekly digest carousel (Template 1)
-- Ce Soir story template (Template 2) + closing story (*ENCORE !*, leftover polaroids; cap 3 events — publish wiring pending)
+- Ce Soir story template (Template 2) + closing story (*ENCORE !*, leftover polaroids; cap 3 events, wired in `publish-stories-today`)
 - Template extraction into `src/templates/weekly-digest/` and `src/templates/ce-soir/`
-- Publisher scaffold: Instagram Graph, Facebook, R2 upload, Google Drive, captions
+- Publisher: Google Drive + Gmail, captions. Optional R2 upload only when `R2_PUBLIC_URL` is set.
 - Marketing landing page at www.latingo.fr (Aug 2026 overhaul: both-store CTAs, local proof, live events preview)
-- **Instagram auto-publish** — carousel (Tue) + daily CE SOIR stories via GitHub Actions cron
+- **Scheduled delivery** — Monday podium story, Tuesday week carousel, and CE SOIR stories via GitHub Actions (Drive + Gmail)
 
 ## Phase 2.5 — API hygiene (current)
 
@@ -49,31 +49,26 @@ Aligned with Instagram calendar ([CONTEXT.md](CONTEXT.md)): Thursday lens cycle 
 - [x] Template 7 — Weekly stats + **Salsa vs Bachata duel** variant
 - [x] Template 9 — Cross-border as **area-slot variant**
 - [x] **Party visuals** — `thursday-lens/` (dance/area/autres covers + 3 flyers + closing; spicy standalone; radar/duel/cross-border)
-- [x] **Review workflow** — Wed preview render (DRY_RUN) + manual `workflow_dispatch` publish Thu
+- [x] **Review workflow** — local/manual preview (`render:thursday-preview`). Cloudflare cron does not dispatch a Wednesday preview. Thursday's stories email includes the feed pack. `job=thursday` is a separate manual deliver.
 - **Rentrée / seasonal** — Template 8; replaces a feed slot when warranted (manual)
 - New event alert — Template 6 — **not** a daily IG habit; rare teaser only
 - Map digest — Template 5 (future)
 
-**Autonomous publish:** Mon weekend podium story + Tue carousel + daily CE SOIR stories only. **Thursday always requires founder template review before publish.**
+**Autonomous delivery:** Monday weekend podium story, Tuesday week carousel, and Thu/Fri/Sat CE SOIR stories. The Thursday stories email also includes the feed pack. A separate manual Actions job (`job=thursday`) can deliver a founder-approved lens pack.
 
-## Phase 5 — Meta publishing (enable + extend)
+## Still open
 
-Instagram Graph publish is **live**. Remaining:
-
-- [ ] **Facebook Page publish** — enable (`src/publisher/facebook.ts`; tokens in DEPLOYMENT.md)
-- [ ] **Organizer `@`-tagging in captions** — read `ig_handle` from latingo-app playbook CSV or future API field; wire into `src/publisher/caption.ts`
+- [ ] **Organizer `@`-tagging in captions** — read `ig_handle` from a future API field or the latingo-app playbook; `caption.ts` still leaves a manual placeholder
 - [ ] Reliable error alerting (optional — founder monitors Actions today)
 - [ ] Map digest template (future)
 
 ## Known gaps
 
 - **Reels / video** — no automated pipeline. IRL footage banked manually; publish via Instagram app or separate tooling.
-- **Cancelled-event story styling** — documented in PRD; `ce-soir` template may still need ANNULÉE UI (see IMPLEMENTATION-REMAINING.md — partially stale)
-- **Story link stickers** — deferred until official Graph API support
+- **Story link stickers** — PNGs have no ticket link or sticker. The founder posts the JPEG by hand.
 - **Landing SEO pages** — shipped (www style/event HTML + sitemap). Remaining: apex teaser `noindex`/canonical + Search Console (see [LANDING.md](../LANDING.md) § Outside this repo).
 
 ## Future ideas
 
-- **Soirée annulée story:** dedicated template when a previously featured event gets cancelled
-- Extract duplicated `selectDiverseEvents` into shared util
+- Extract duplicated `selectDiverseEvents` into a shared util if a second caller appears
 - Event rotation seed / anti-repeat logic for carousel selection

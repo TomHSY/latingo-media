@@ -36,7 +36,7 @@ function renderStoryD(event: MediaEvent) {
   return React.createElement(
     StoryLayout,
     { showWatermark: false },
-    makeBackdrop(event.image_url),
+    makeBackdrop(event.image_url ?? null),
     React.createElement(
       'div',
       { style: { position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '60px 48px', textAlign: 'center' } },

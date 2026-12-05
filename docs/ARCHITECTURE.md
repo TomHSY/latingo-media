@@ -16,7 +16,8 @@ See [LANDING.md](LANDING.md) for the landing subproject.
 - **Language:** TypeScript
 - **Rendering:** React SSR (`renderToStaticMarkup`) → HTML → Playwright screenshot → PNG
 - **Runtime:** Node.js with `--use-system-ca` (TLS for api.latingo.fr)
-- **Orchestration:** n8n (future); currently manual via npm scripts
+- **Delivery:** Google Drive folder + Gmail (caption in the body, JPEGs attached)
+- **Orchestration:** Cloudflare Worker cron → GitHub Actions. n8n is not wired.
 
 ## Render pipeline
 
@@ -25,7 +26,7 @@ API fetch → activeEventsOnly (carousels only) → select events → React SSR 
   → Playwright page.setContent → screenshot → PNG in output/
 ```
 
-Story scripts may include cancelled events; `EventStory` applies visual "ANNULÉE" styling.
+Story scripts may include cancelled events. Qualifying rows use `CancelledStory` or the CE SOIR card's ANNULÉE treatment. A popular cancellation can also send an immediate pack (`publish:cancelled-story`).
 
 ## Event selection (carousel)
 
@@ -36,7 +37,7 @@ Story scripts may include cancelled events; `EventStory` applies visual "ANNULÉ
 5. Select top 4 with **city diversity** and **dance diversity** bonuses
 6. Closing slide: total active events minus 4
 
-Story publication remains image-only with current Instagram Graph API integration. Clickable link stickers are deferred until official API support is available.
+The Tuesday job is one week carousel. Selection uses `fetchTueSunWeekEvents` (events from Tuesday through Sunday). Packs are JPEGs for the founder to post. The PNGs do not include ticket links or link stickers.
 
 ## Image handling
 
@@ -56,10 +57,11 @@ latingo-media-engine/
 │   │   ├── weekend-podium/  # Mon story: top 3 prev Fri–Sun
 │   │   ├── ce-soir/         # EventStory + ClosingStory (max 3 events, then closer)
 │   │   ├── thursday-lens/   # Production Thursday (Party): dance/area/autres covers, flyer, spicy, closing, radar, duel, cross-border
+│   │   ├── annulee/         # ANNULÉE story
 │   │   └── thursday-concepts/  # Noche exploration gallery (not production)
 │   ├── renderer/            # render.ts (Playwright)
 │   ├── api/                 # client.ts — auth, fetch, activeEventsOnly
-│   ├── publisher/           # Instagram, Facebook, Drive, R2 upload, captions
+│   ├── publisher/           # Drive, Gmail, captions; optional R2 upload for Thursday preview URLs
 │   ├── scripts/             # render-real, render-week, publish-real, test-api, …
 │   ├── mock/                # Fake events for offline render
 │   ├── utils/               # dates.ts (French formatting)
@@ -80,7 +82,7 @@ latingo-media-engine/
 |--------|------|---------|
 | `render:real` | `render-real.ts` | Weekend carousel + stories from live API |
 | `render:week` | `render-week.ts` | Week-scoped carousel; optional Drive upload |
-| `publish:real` | `publish-real.ts` | Render → R2 upload → Instagram/Facebook |
+| `publish:real` | `publish-real.ts` | Tuesday week carousel → Drive + Gmail |
 | `render:test` | `test-render.ts` | Offline render from mock data |
 | `test:api` | `test-api.ts` | API diagnostic + image analysis |
 | `preview` | `preview.ts` | Local preview server |
@@ -91,8 +93,7 @@ Additional one-off scripts: `render-week-stories.ts`, `render-story-d.ts`, `rere
 
 `src/publisher/` handles post-render delivery:
 
-- `upload.ts` — R2/S3 image hosting for Meta APIs
-- `instagram.ts` — Instagram Graph API carousel/story publish
-- `facebook.ts` — Facebook album publish
-- `gdrive.ts` — Google Drive upload (used by `render:week --upload`)
-- `caption.ts` — French carousel caption generation
+- `deliver.ts` — JPEG conversion, Drive upload, Gmail, `SENT.txt`
+- `gdrive.ts` — Drive + Gmail client
+- `caption.ts` — French captions (carousel, Thursday feed, story email lines)
+- `upload.ts` / `r2.ts` — optional public URLs when `R2_PUBLIC_URL` is set (Thursday preview). Not the delivery path.

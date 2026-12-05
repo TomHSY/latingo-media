@@ -6,7 +6,7 @@
 |------|---------|
 | [CONTEXT.md](CONTEXT.md) | Brand voice, 5-pillar framework, Instagram rules, positioning |
 | [DECISIONS.md](DECISIONS.md) | Locked technical and product choices |
-| [ROADMAP.md](ROADMAP.md) | Phases, templates, Meta publishing extensions |
+| [ROADMAP.md](ROADMAP.md) | Phases, templates, and gaps still open |
 | [THURSDAY-LENS.md](THURSDAY-LENS.md) | Thursday rotation spec: thresholds, areas, variants, Party visuals, review workflow |
 
 Build contract for templates and rendering: [../PRD.md](../PRD.md)

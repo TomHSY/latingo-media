@@ -4,9 +4,8 @@
 
 | Format | Size | Use |
 |--------|------|-----|
-| Carousel | 1080×1350 (4:5) | Weekly digest |
-| Story | 1080×1920 (9:16) | Ce soir, cancellation alerts |
-| Square | 1080×1080 (1:1) | Facebook |
+| Carousel | 1080×1350 (4:5) | Tuesday week carousel |
+| Story | 1080×1920 (9:16) | CE SOIR, weekend podium, cancellation alerts |
 
 ## Instagram rules
 
@@ -17,7 +16,7 @@ Instagram is a **teaser**, not the product. See [strategy/CONTEXT.md](strategy/C
 3. Show image + title + city + dance type only — no address, ticket link, or full description
 4. **Carousels:** never include cancelled events
 5. **Stories:** cancelled events appear with "ANNULÉE" mark so users are informed
-6. **Stories links:** the current Graph API flow is image-only; clickable link stickers are deferred until official API support
+6. **Stories links:** packs are images for a manual post. PNGs do not include ticket links or link stickers.
 
 ## Content calendar
 
@@ -26,18 +25,18 @@ All times **Europe/Paris**. Full editorial rules: [strategy/CONTEXT.md](strategy
 | Schedule | Format | Content |
 |----------|--------|---------|
 | Mon 16:00 | Story (9:16) | *Le top 3 LatinGo* / *du week-end dernier* — prev Fri–Sun (engagement rank) |
-| Tue 16:00 | Carousel (4:5) | "Où danser cette semaine?" — 4 events Tue–Sun (officiels pinned) |
+| Tue 16:00 | Carousel (4:5) | "Où danser cette semaine?" — Tuesday week carousel, 4 events (officiels pinned) |
 | Thu 16:00 | Stories + feed | CE SOIR ≤3 + closing; Thursday lens or soirée spicy |
 | Fri 16:00 | Story (≤3 + closer) | CE SOIR |
 | Sat 12:00 | Story (≤3 + closer) | CE SOIR |
 
-Delivery is **Drive + email** (Meta paused) — see [DEPLOYMENT.md](DEPLOYMENT.md). Thursday rotation: [strategy/THURSDAY-LENS.md](strategy/THURSDAY-LENS.md).
+Delivery is **Google Drive + Gmail**. See [DEPLOYMENT.md](DEPLOYMENT.md). Thursday rotation: [strategy/THURSDAY-LENS.md](strategy/THURSDAY-LENS.md).
 
 ## Templates
 
 ### Template 1: Weekly digest carousel — SHIPPED
 
-- **Slide 1 — Cover:** "Où danser ce week-end?" + date range + count
+- **Slide 1 — Cover:** "Où danser cette semaine ?" + date range + count
 - **Slides 2–5 — Events:** Event image + date/time badge + title + city + dance type pills
 - **Slide 6 — Closing:** "+X autres soirées sur l'app" + CTA + app store badges
 
@@ -51,7 +50,7 @@ Implementation: `src/templates/weekly-digest/`
 
 **Cap:** max **3** event stories. If today has more, story 4 is the closer (`remaining = N − 3`, leftover flyers). If N ≤ 3, skip the closer.
 
-Implementation: `src/templates/ce-soir/`. Preview: `/preview/story/closing`. Publish scripts still post one story per event until the cap is wired in `publish-stories-today`.
+Implementation: `src/templates/ce-soir/`. Preview: `/preview/story/closing`. `publish-stories-today` renders at most 3 event stories, then `ClosingStory` when more than 3 active events remain that day.
 
 ### Template 2b: Weekend podium story — SHIPPED
 
@@ -61,7 +60,7 @@ Implementation: `src/templates/weekend-podium/`. Scripts: `publish:weekend-podiu
 
 ### Templates 3–9 — Phase 4 (Thursday lens)
 
-Party scrapbook (cream / ink / polaroids) — **not** a Tuesday carousel clone. Implementation: `src/templates/thursday-lens/` (thin re-exports under `dance-spotlight/`, `area-focus/`, `weekly-stats/`, `cross-border/`).
+Party scrapbook (cream / ink / polaroids) — **not** a Tuesday carousel clone. Implementation: `src/templates/thursday-lens/`.
 
 | # | Name | Description |
 |---|------|-------------|
@@ -79,11 +78,7 @@ Party scrapbook (cream / ink / polaroids) — **not** a Tuesday carousel clone. 
 
 | Item | Status | Notes |
 |------|--------|-------|
-| **Organizer `@`-tagging** | Planned | Caption append from latingo-app playbook `ig_handle` or future API; not in `caption.ts` yet |
+| **Organizer `@`-tagging** | Planned | Caption leaves a manual `@` placeholder. No `ig_handle` field is read yet. |
 | **Landing SEO pages** | Shipped | www style + event HTML, sitemap, robots; cards → `/evenements/…/`; teaser on event page only. See [LANDING.md](LANDING.md). |
 | **Reels / video** | Gap | No video pipeline; IRL footage published manually |
-| **Facebook Page** | Code shipped | Enable when `FB_PAGE_ACCESS_TOKEN` + `FB_PAGE_ID` set — see DEPLOYMENT.md |
-
-### Future: Soirée annulée story
-
-Dedicated story when a previously featured event gets cancelled. Aligns with LatinGo trust positioning. See [strategy/ROADMAP.md](strategy/ROADMAP.md).
+| **ANNULÉE story** | Shipped | CE SOIR may show ANNULÉE. `publish:cancelled-story` sends an immediate pack when a popular event is cancelled. |

@@ -34,7 +34,7 @@ export interface MediaEvent {
   is_official?: boolean;
 }
 
-export type MediaFormat = 'carousel' | 'story' | 'square' | 'landscape';
+export type MediaFormat = 'carousel' | 'story';
 
 export interface MediaDimensions {
   width: number;
@@ -44,6 +44,4 @@ export interface MediaDimensions {
 export const DIMENSIONS: Record<MediaFormat, MediaDimensions> = {
   carousel: { width: 1080, height: 1350 },
   story: { width: 1080, height: 1920 },
-  square: { width: 1080, height: 1080 },
-  landscape: { width: 1920, height: 1080 },
 };

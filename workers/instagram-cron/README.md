@@ -1,6 +1,6 @@
 # LatinGo Instagram cron worker
 
-Reliable schedule trigger for GitHub Actions Instagram pipelines. Replaces GitHub's best-effort `schedule` cron.
+Reliable schedule trigger for the Drive + Gmail GitHub Actions workflows. Replaces GitHub's best-effort `schedule` cron. Workflow files are still named `publish-instagram`.
 
 ## What it triggers (Europe/Paris)
 
@@ -10,7 +10,7 @@ Reliable schedule trigger for GitHub Actions Instagram pipelines. Replaces GitHu
 | `instagram-carousel` | Tuesday **16:00** | Publish Instagram (carousel step) |
 | `stories-daily` | Thu/Fri **16:00**, Sat **12:00** | Publish Stories Daily |
 
-Thursday lens is **not** on cron — manual via Actions when you resume.
+A separate Thursday preview is **not** on this cron. Thursday's stories run includes the feed pack. A manual Actions job can still deliver an extra lens pack.
 
 ## One-time setup
 

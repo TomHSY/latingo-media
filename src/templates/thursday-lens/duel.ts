@@ -49,7 +49,7 @@ export function DuelD1FloorSplit({
 
   return React.createElement(
     ThursdayNight,
-    { backdropUrl: salsaImage ?? salsaPile[0] ?? bachataImage ?? null, dimmer: 0.16 },
+    { backdropUrl: salsaImage ?? salsaPile[0] ?? bachataImage ?? null },
     React.createElement(Sticker, { name: 'heartSalsa', size: 210, top: 36, left: 48, rotate: -10 }),
     React.createElement(Sticker, { name: 'heartBachata', size: 210, top: 40, right: 48, rotate: 12 }),
     React.createElement(

@@ -67,7 +67,8 @@ export function ThursdayNight({
   tone?: 'light' | 'dark';
   gradient?: 'none' | 'top' | 'bottom';
   atmosphere?: 'none' | 'ember';
-  children: React.ReactNode;
+  /** Optional in the type so React.createElement(ThursdayNight, props, ...children) typechecks under React 19. */
+  children?: React.ReactNode;
 }) {
   const backdrop = backdropUrl ? cacheBustUrl(backdropUrl) : null;
   const isDark = tone === 'dark';

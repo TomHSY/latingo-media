@@ -20,7 +20,7 @@ npx playwright install chromium
 |--------|---------|
 | `npm run render:real` | Carousel + stories from live API |
 | `npm run render:week [date] [--upload]` | Week-scoped render + optional Drive upload |
-| `npm run publish:real` | Tue–Sun week carousel → Drive + Gmail (caption in body) |
+| `npm run publish:real` | Tuesday week carousel → Drive + Gmail (caption in body) |
 | `npm run publish:weekend-podium` | Mon weekend top-3 story → Drive + Gmail |
 | `npm run publish:stories-today` | CE SOIR stories (max 3 + closing story); Thu adds feed pack |
 | `npm run publish:podium-if-scheduled` | Mon 16:00 Paris → weekend podium (GitHub Actions) |
@@ -30,7 +30,6 @@ npx playwright install chromium
 | `npm run render:thursday-gallery` | All 6 Thursday variants for template inspection |
 | `npm run publish:thursday-if-approved` | Publish Thursday lens after founder review |
 | `npm run render:test` | Mock-data render |
-| `npm run render:brand-board` | Internal brand boards (still Noche PNGs, 1920×1080) |
 | `npm run test:api` | API diagnostic |
 | `npm run preview` | Preview server at localhost:3456 |
 | `npm run typecheck` | TypeScript check |
@@ -51,7 +50,7 @@ Deployed to GitHub Pages at `www.latingo.fr` on push to `main`.
 
 | Doc | Purpose |
 |-----|---------|
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Instagram automation setup + GitHub Actions |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Drive + Gmail delivery and GitHub Actions |
 | [docs/PRD.md](docs/PRD.md) | Templates, Instagram rules, shipped/planned |
 | [docs/API.md](docs/API.md) | LatinGo API consumer contract — update when main repo API changes |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Render pipeline, project layout |

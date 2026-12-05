@@ -105,7 +105,7 @@ Shipped in main app (June 2026). Organizers/admins soft-cancel events; they stay
 
 1. **Carousels / weekly digest:** exclude cancelled events before RSVP sort and city-diversity selection. Closing slide count uses active events only.
 2. **Stories:** include cancelled events with an "ANNULÉE" visual mark (and `cancellation_reason` when present). Users need to know when a soirée is off.
-3. **Future:** dedicated "Soirée annulée" story template for previously featured events — see [strategy/ROADMAP.md](strategy/ROADMAP.md).
+3. **ANNULÉE packs:** day stories may include a cancelled event (`selectStoryEventsForDay`). A popular cancellation also has `publish:cancelled-story` (`src/templates/annulee/`).
 
 Recurring events:
 
