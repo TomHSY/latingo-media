@@ -164,6 +164,99 @@ export function getParisWeekBounds(reference = new Date()): { from: string; to: 
   return { from: from.toISOString(), to: to };
 }
 
+/**
+ * Most recent completed Fri–Sun before reference (Paris).
+ * On Mon–Thu includes last weekend; Fri–Sun still points at the weekend that just ended.
+ */
+export function getParisPreviousWeekendBounds(reference = new Date()): {
+  from: string;
+  to: string;
+  fridayLabel: string;
+  sundayLabel: string;
+} {
+  const todayLabel = getParisDateLabel(reference);
+  const day = getParisWeekdayIndex(reference);
+
+  let fridayLabel: string;
+  if (day === 0) {
+    fridayLabel = addParisCalendarDays(todayLabel, -2);
+  } else if (day === 1) {
+    fridayLabel = addParisCalendarDays(todayLabel, -3);
+  } else if (day === 2) {
+    fridayLabel = addParisCalendarDays(todayLabel, -4);
+  } else if (day === 3) {
+    fridayLabel = addParisCalendarDays(todayLabel, -5);
+  } else if (day === 4) {
+    fridayLabel = addParisCalendarDays(todayLabel, -6);
+  } else if (day === 5) {
+    fridayLabel = addParisCalendarDays(todayLabel, -7);
+  } else {
+    fridayLabel = addParisCalendarDays(todayLabel, -1);
+  }
+
+  const sundayLabel = addParisCalendarDays(fridayLabel, 2);
+  const [fy, fm, fd] = fridayLabel.split('-').map(Number);
+  const [sy, sm, sd] = sundayLabel.split('-').map(Number);
+
+  const from = findUtcForParisLocal(fy, fm, fd, 0, 0, 0);
+  const sundayNoon = findUtcForParisLocal(sy, sm, sd, 12, 0, 0);
+  const { to } = getParisDayBounds(sundayNoon);
+
+  return { from: from.toISOString(), to: to, fridayLabel, sundayLabel };
+}
+
+/** Tuesday 00:00 → Sunday 23:59:59.999 Europe/Paris (carousel window when published Tue). */
+export function getParisTueSunBounds(reference = new Date()): {
+  from: string;
+  to: string;
+  tuesdayLabel: string;
+  sundayLabel: string;
+} {
+  const todayLabel = getParisDateLabel(reference);
+  const day = getParisWeekdayIndex(reference);
+
+  let tuesdayLabel: string;
+  if (day === 0) {
+    tuesdayLabel = addParisCalendarDays(todayLabel, -5);
+  } else if (day === 1) {
+    tuesdayLabel = addParisCalendarDays(todayLabel, -6);
+  } else if (day >= 2) {
+    tuesdayLabel = addParisCalendarDays(todayLabel, 2 - day);
+  } else {
+    tuesdayLabel = todayLabel;
+  }
+
+  const sundayLabel = addParisCalendarDays(tuesdayLabel, 5);
+  const [ty, tm, td] = tuesdayLabel.split('-').map(Number);
+  const [sy, sm, sd] = sundayLabel.split('-').map(Number);
+
+  const from = findUtcForParisLocal(ty, tm, td, 0, 0, 0);
+  const sundayNoon = findUtcForParisLocal(sy, sm, sd, 12, 0, 0);
+  const { to } = getParisDayBounds(sundayNoon);
+
+  return { from: from.toISOString(), to: to, tuesdayLabel, sundayLabel };
+}
+
+/** Tue–Sun cover dates for the scheduled week carousel (when reference is in the publish window). */
+export function getParisTueSunCover(reference = new Date()): {
+  startDay: number;
+  endDay: number;
+  monthNameUpper: string;
+} {
+  const { tuesdayLabel, sundayLabel } = getParisTueSunBounds(reference);
+  const [, , tueDay] = tuesdayLabel.split('-').map(Number);
+  const [sy, sm, sd] = sundayLabel.split('-').map(Number);
+  const sundayNoon = findUtcForParisLocal(sy, sm, sd, 12, 0, 0);
+  const monthNameUpper = new Intl.DateTimeFormat('fr-FR', {
+    timeZone: PARIS_TZ,
+    month: 'long',
+  })
+    .format(sundayNoon)
+    .toUpperCase();
+
+  return { startDay: tueDay, endDay: sd, monthNameUpper };
+}
+
 /** Friday 00:00 → Sunday 23:59:59.999 Europe/Paris as UTC ISO strings */
 export function getParisWeekendBounds(reference = new Date()): { from: string; to: string } {
   const todayLabel = getParisDateLabel(reference);

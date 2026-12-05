@@ -10,7 +10,7 @@ export interface ThursdayState {
   lastFeaturedDances: string[];
   lastFeaturedAreas: string[];
   lastVariants: string[];
-  /** Monday week carousel event ids (legacy key: lastTuesdayCarouselEventIds) */
+  /** Latest Tue–Sun week carousel ids (Drive key lastMondayCarouselEventIds; legacy lastTuesdayCarouselEventIds) */
   lastMondayCarouselEventIds: string[];
   cooldowns: {
     dance: Record<string, string>;

@@ -4,7 +4,9 @@ Locked technical and product choices. Add new rows when making irreversible deci
 
 | Date | Decision | Reasoning |
 |------|----------|-----------|
-| 2026-12-04 | Drive + Gmail replaces Meta publish | LatinGo Media Engine app restricted; founder posts from phone. Pack in Drive `1e6S2ipDo4luoYBwPe1h9PFoM66IjkDlW`, caption in email body. Captions: gpt-4o, `#LatinGo` `#sbk` + 3 contextual tags. Supersedes 2026-09-04 publish times → Mon carousel 16:00, Thu/Fri stories 16:00, Sat 12:00. |
+| 2026-12-05 | Weekend podium does not boost officiel into the ranking | Top 3 score stays `views + 4×RSVPs` on last Fri–Sun. Officiel, carousel pin, and Thursday spicy are dancer teasers — they must not add ranking points. Pitch is reclaim/control of an already-listed night, not “join to buy the podium.” Conversion happens in WhatsApp + mention tags the morning the story goes up, not on the PNG. |
+| 2026-12-05 | Mon podium + Tue carousel | **Monday 16:00** — one story *Le top 3 LatinGo / du week-end dernier* (prev Fri–Sun top 3). **Tuesday 16:00** — week carousel window **Tue–Sun**. Aligns with in-app weekend recap. Supersedes Mon 16:00 carousel. Cloudflare cron: `weekend-podium` + `instagram-carousel`. |
+| 2026-12-04 | Drive + Gmail replaces Meta publish | LatinGo Media Engine app restricted; founder posts from phone. Pack in Drive `1e6S2ipDo4luoYBwPe1h9PFoM66IjkDlW`, caption in email body. Captions: gpt-4o, `#LatinGo` `#sbk` + 3 contextual tags. Supersedes 2026-09-04 publish times → Thu/Fri stories 16:00, Sat 12:00. |
 | 2026-12-04 | Thursday cycle six steps | `dance → rest → area → rest → stats → rest`; advance every Thursday. Spicy officiel replaces feed that week. |
 | — | Playwright over Puppeteer | Better DX, reliable font loading |
 | — | Base64 logo embedding | Relative URLs don't resolve in `about:blank` |

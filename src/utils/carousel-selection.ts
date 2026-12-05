@@ -82,7 +82,7 @@ function buildRecurringSignature(event: MediaEvent): string {
   return [title, city, hostKey].join('|');
 }
 
-function isLikelyRecurring(event: MediaEvent): boolean {
+export function isLikelyRecurring(event: MediaEvent): boolean {
   const title = normalize(event.title);
   const source = normalize(event.source_url);
   if (hasRecurringKeyword(title)) {

@@ -6,7 +6,7 @@ import path from 'path';
 import {
   activeEventsOnly,
   fetchThursdayWindowEvents,
-  fetchWeekEvents,
+  fetchTueSunWeekEvents,
 } from '../api/client';
 import { type AreaSlug, getAreaForEvent } from '../config/areas';
 import { buildThursdayExcludeIds } from '../config/thursday-exclusions';
@@ -123,7 +123,7 @@ export async function getTuesdayCarouselIds(): Promise<string[]> {
   }
 
   try {
-    const events = activeEventsOnly(await fetchWeekEvents());
+    const events = activeEventsOnly(await fetchTueSunWeekEvents());
     const { selected } = selectWeekCarouselEvents(events);
     return selected.map((e) => e.id);
   } catch {

@@ -1,7 +1,13 @@
 import { getParisDateTime } from './paris-time';
 
-/** Monday 15:00–18:00 Europe/Paris — weekly carousel (target 16:00) */
+/** Tuesday 15:00–18:00 Europe/Paris — weekly carousel (target 16:00) */
 export function shouldRunCarousel(reference = new Date()): boolean {
+  const { weekday, hour } = getParisDateTime(reference);
+  return weekday === 'Tue' && hour >= 15 && hour <= 18;
+}
+
+/** Monday 15:00–18:00 Europe/Paris — weekend podium story (target 16:00) */
+export function shouldRunWeekendPodium(reference = new Date()): boolean {
   const { weekday, hour } = getParisDateTime(reference);
   return weekday === 'Mon' && hour >= 15 && hour <= 18;
 }

@@ -2,7 +2,7 @@
 
 ## Design system — Party (active)
 
-**Party** is the live graphic charter: Instagram (Tuesday carousel, daily stories, **Thursday lens**), the marketing site (`landing/`), and the mobile app (`ACTIVE_THEME = 'party'` in latingo-app).
+**Party** is the live graphic charter: Instagram (Monday weekend podium story, Tuesday carousel, daily stories, **Thursday lens**), the marketing site (`landing/`), and the mobile app (`ACTIVE_THEME = 'party'` in latingo-app).
 
 Media tokens: `src/tokens/party.ts` (aligned with `latingo-app/frontend/src/theme/colors.ts` `Party`). Scrapbook components: `src/components/party/`. Layouts pass `theme="party"` on `StoryLayout` / `CarouselSlideLayout`.
 
@@ -66,6 +66,10 @@ Production: `src/templates/ce-soir/`. Same pin + cream paper + paperclip as the 
 | Closing (`ClosingStory`) | After at most 3 event stories, only if remaining > 0. *ENCORE !*, leftover polaroids with reverse cards on top, large *N autres soirées ce soir* + *t'attendent sur l'app*, Funtastic *LatinGo*, *Lien en bio*. |
 
 Local preview: `npm run preview` → http://localhost:3456/preview/story/closing
+
+### Weekend podium story (1080×1920)
+
+Production: `src/templates/weekend-podium/`. Cream shine + Pack1 stars, Vecteezy-style gold/silver/bronze podium, medal stickers, no washi tape on flyers. Headline *Le top 3 LatinGo* / *du week-end dernier*. Preview: `/preview/story/weekend-podium`.
 
 ### Thursday lens canvases
 

@@ -1,6 +1,12 @@
 import 'dotenv/config';
 import type { MediaEvent } from '../types';
-import { getParisWeekendBounds, getParisThuSunBounds, getParisWeekBounds } from '../utils/paris-time';
+import {
+  getParisWeekendBounds,
+  getParisThuSunBounds,
+  getParisWeekBounds,
+  getParisPreviousWeekendBounds,
+  getParisTueSunBounds,
+} from '../utils/paris-time';
 
 const API_BASE = 'https://api.latingo.fr';
 const API_RETRY_ATTEMPTS = 4;
@@ -159,6 +165,26 @@ export async function fetchWeekendEvents(): Promise<MediaEvent[]> {
 /** Monday–Sunday calendar week (Europe/Paris). */
 export async function fetchWeekEvents(reference = new Date()): Promise<MediaEvent[]> {
   const { from, to } = getParisWeekBounds(reference);
+  return fetchEvents({
+    date_from: from,
+    date_to: to,
+    sort_by: 'date_asc',
+  });
+}
+
+/** Previous completed Friday–Sunday (Europe/Paris) — Monday podium pool. */
+export async function fetchPreviousWeekendEvents(reference = new Date()): Promise<MediaEvent[]> {
+  const { from, to } = getParisPreviousWeekendBounds(reference);
+  return fetchEvents({
+    date_from: from,
+    date_to: to,
+    sort_by: 'date_asc',
+  });
+}
+
+/** Tuesday–Sunday window for the scheduled week carousel. */
+export async function fetchTueSunWeekEvents(reference = new Date()): Promise<MediaEvent[]> {
+  const { from, to } = getParisTueSunBounds(reference);
   return fetchEvents({
     date_from: from,
     date_to: to,

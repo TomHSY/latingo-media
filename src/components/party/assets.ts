@@ -29,4 +29,8 @@ export const partyAssetUris = {
   sealWax2: toDataUri('seal-wax-2.png'),
   sealWax3: toDataUri('seal-wax-3.png'),
   sealWax4: toDataUri('seal-wax-4.png'),
+  medalGold: toDataUri('medal-gold.png'),
+  medalSilver: toDataUri('medal-silver.png'),
+  medalBronze: toDataUri('medal-bronze.png'),
+  podiumSteps: toDataUri('podium-steps.png'),
 } as const;

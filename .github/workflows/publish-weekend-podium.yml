@@ -1,0 +1,56 @@
+name: Publish Weekend Podium
+
+on:
+  repository_dispatch:
+    types: [weekend-podium]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Force run (bypass schedule guard)
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: publish-weekend-podium
+  cancel-in-progress: false
+
+jobs:
+  podium:
+    runs-on: ubuntu-24.04
+    env:
+      TZ: Europe/Paris
+    steps:
+      - name: Verify dispatch secret
+        if: github.event_name == 'repository_dispatch'
+        run: |
+          if [ "${{ github.event.client_payload.dispatch_secret }}" != "${{ secrets.DISPATCH_SECRET }}" ]; then
+            echo "::error::Invalid or missing dispatch_secret in client_payload"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+
+      - name: Deliver weekend podium story
+        env:
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          DRY_RUN: ${{ secrets.DRY_RUN }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+          FORCE_PUBLISH: ${{ github.event_name == 'repository_dispatch' && 'podium' || (github.event.inputs.force == true && 'podium') || '' }}
+        run: npm run publish:podium-if-scheduled

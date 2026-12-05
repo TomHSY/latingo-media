@@ -6,10 +6,11 @@ Reliable schedule trigger for GitHub Actions Instagram pipelines. Replaces GitHu
 
 | Event type | When | GitHub workflow |
 |------------|------|-----------------|
-| `stories-daily` | Mon–Fri **17:00**, Sat–Sun **12:00** | Publish Stories Daily |
-| `instagram-carousel` | Tuesday **18:00** | Publish Instagram (carousel step) |
+| `weekend-podium` | Monday **16:00** | Publish Weekend Podium |
+| `instagram-carousel` | Tuesday **16:00** | Publish Instagram (carousel step) |
+| `stories-daily` | Thu/Fri **16:00**, Sat **12:00** | Publish Stories Daily |
 
-Thursday lens is **archived** from cron (manual via Actions when you resume).
+Thursday lens is **not** on cron — manual via Actions when you resume.
 
 ## One-time setup
 
@@ -39,32 +40,17 @@ npx wrangler secret put DISPATCH_SECRET # same as GitHub secret
 npm run deploy
 ```
 
-### 4. Verify
+`GITHUB_REPO` is set in `wrangler.toml` (default `tom-h/latingo-media`).
+
+### Manual test
 
 ```bash
-curl https://latingo-instagram-cron.<your-subdomain>.workers.dev/
-# → JSON with current Paris time and jobs_due_now
-
-# Manual trigger (e.g. test stories workflow):
-curl -X POST https://latingo-instagram-cron.<subdomain>.workers.dev/trigger \
-  -H "Authorization: Bearer YOUR_DISPATCH_SECRET" \
+curl -X POST "https://<worker>.workers.dev/trigger" \
+  -H "Authorization: Bearer $DISPATCH_SECRET" \
   -H "Content-Type: application/json" \
-  -d '{"event_type":"stories-daily"}'
+  -d '{"event_type":"weekend-podium"}'
 ```
 
-Check **Actions** tab — a run should start within seconds.
+Valid `event_type` values: `weekend-podium`, `instagram-carousel`, `stories-daily`.
 
-## Local dev
-
-```bash
-npm run dev
-# POST http://localhost:8787/trigger with secrets in .dev.vars (see .dev.vars.example)
-```
-
-Create `.dev.vars` (gitignored):
-
-```
-GITHUB_TOKEN=ghp_...
-DISPATCH_SECRET=...
-GITHUB_REPO=TomHSY/latingo-media
-```
+GET `/` returns current Paris clock and which jobs would fire now.

@@ -2,7 +2,7 @@
 
 Meta Content Publishing is **paused** (app restricted). Scheduled jobs render Party templates, upload JPEGs to Google Drive folder `GOOGLE_DRIVE_FOLDER_ID`, and email `NOTIFY_EMAIL` with the **caption as the plain-text body** plus JPEG attachments and the folder link.
 
-**Schedule (Europe/Paris):** Monday 16:00 week carousel · Thursday 16:00 CE SOIR stories + Thursday feed · Friday 16:00 stories · Saturday 12:00 stories.
+**Schedule (Europe/Paris):** Monday 16:00 weekend podium story · Tuesday 16:00 week carousel (Tue–Sun) · Thursday 16:00 CE SOIR stories + Thursday feed · Friday 16:00 stories · Saturday 12:00 stories.
 
 Orchestration: [Cloudflare Worker cron](../workers/instagram-cron/) → `repository_dispatch` → [GitHub Actions](../.github/workflows/).
 
@@ -12,14 +12,16 @@ See [PRD.md](PRD.md), [strategy/CONTEXT.md](strategy/CONTEXT.md), [strategy/THUR
 
 | Workflow job | When (automatic) | Output |
 |--------------|------------------|--------|
-| **carousel** | Monday 16:00 Paris | Week carousel (4 events, Mon–Sun window), Drive + email |
+| **weekend-podium** | Monday 16:00 Paris | Single story — top 3 soirées from previous Fri–Sun, Drive + email |
+| **carousel** | Tuesday 16:00 Paris | Week carousel (4 events, Tue–Sun window), Drive + email |
 | **stories** | Thu/Fri 16:00, Sat 12:00 Paris | ≤3 CE SOIR + closing story when >3 events; **Thursday** includes feed (rotation or soirée spicy) in the same email |
 | **thursday** | Manual `workflow_dispatch` | Optional manual feed pack |
 | **thursday-gallery** | Manual | Local render artifact only |
 
 Important distinctions:
 
-- **Carousel** = “Où danser cette semaine?” — 4 events from **Monday–Sunday** (`fetchWeekEvents`). Officiel events pinned first.
+- **Weekend podium** = previous **Friday–Sunday** top 3 by engagement (`views + 4×RSVPs`). Skipped when pool &lt; 8 or ranks are too thin. No organizer CTA on the PNG.
+- **Carousel** = “Où danser cette semaine?” — 4 events from **Tuesday–Sunday** (`fetchTueSunWeekEvents`). Officiel events pinned first.
 - **Stories** = today only; officiel → qualifying cancelled → rank; **4+ active** nights add `ClosingStory`.
 - **Thursday feed** = six-step cycle `dance → rest → area → rest → stats → rest` (ledger in Drive `thursday-state.json`). Upcoming Thu–Sun **officiel** replaces that week’s feed with soirée spicy.
 - Cancelled **immediate** hook: only when `is_popular` (see `publish-cancelled-story`).
@@ -125,6 +127,7 @@ npm run test:stories-today
 SEARCH="Soleil" npm run test:stories-today
 
 # Same entry points as GitHub Actions (with force override)
+FORCE_PUBLISH=podium DRY_RUN=true npm run publish:podium-if-scheduled
 FORCE_PUBLISH=carousel DRY_RUN=true npm run publish:carousel-if-scheduled
 FORCE_PUBLISH=stories DRY_RUN=true npm run publish:stories-if-scheduled
 ```
@@ -137,8 +140,10 @@ Open printed R2 URLs in a browser before going live.
 |--------|---------|
 | `publish:real` | Full carousel pipeline (+ stories unless `CAROUSEL_ONLY=true`) |
 | `publish:stories-today` | Today's CE SOIR stories (Europe/Paris). Spec: ≤3 + closing — cap not wired yet |
-| `publish:carousel-if-scheduled` | Tue 18:00 Paris → carousel only |
-| `publish:stories-if-scheduled` | Mon–Fri 17:00 / Sat–Sun 12:00 Paris → stories |
+| `publish:weekend-podium` | Previous Fri–Sun top-3 story (manual) |
+| `publish:podium-if-scheduled` | Mon 16:00 Paris → weekend podium |
+| `publish:carousel-if-scheduled` | Tue 16:00 Paris → carousel only |
+| `publish:stories-if-scheduled` | Thu/Fri 16:00 / Sat 12:00 Paris → stories |
 | `render:thursday-preview` | Render Thursday lens PNGs (local / CI preview) |
 | `render:thursday-gallery` | Render all 6 Thursday variants + manifest (inspection) |
 | `render:thursday-preview-if-scheduled` | Wed ~20:00 Paris → preview render only |
@@ -151,9 +156,9 @@ GitHub's `schedule` cron is best-effort and often misses morning slots. A [Cloud
 
 | Paris time | Event type | Workflow |
 |------------|------------|----------|
-| Mon–Fri **17:00** | `stories-daily` | [Publish Stories Daily](../.github/workflows/publish-stories-daily.yml) |
-| Sat–Sun **12:00** | `stories-daily` | Same — earlier so daytime weekend events are not already over |
-| **Tuesday 18:00** | `instagram-carousel` | [Publish Instagram](../.github/workflows/publish-instagram.yml) (carousel) |
+| Monday **16:00** | `weekend-podium` | [Publish Weekend Podium](../.github/workflows/publish-weekend-podium.yml) |
+| Tuesday **16:00** | `instagram-carousel` | [Publish Instagram](../.github/workflows/publish-instagram.yml) (carousel) |
+| Thu/Fri **16:00**, Sat **12:00** | `stories-daily` | [Publish Stories Daily](../.github/workflows/publish-stories-daily.yml) |
 
 **Not scheduled:** Thursday lens (preview + publish) is archived from cron — still available manually via Actions if you resume it.
 
@@ -224,7 +229,7 @@ FORCE_PUBLISH=thursday-preview DRY_RUN=true npm run render:thursday-preview-if-s
 FORCE_PUBLISH=thursday DRY_RUN=false npm run publish:thursday-if-approved
 ```
 
-**Contrast:** Tuesday carousel and daily stories may run fully autonomous once validated. Thursday always keeps human approval until explicitly changed in [DECISIONS.md](strategy/DECISIONS.md).
+**Contrast:** Monday podium, Tuesday carousel, and CE SOIR stories may run fully autonomous once validated. Thursday always keeps human approval until explicitly changed in [DECISIONS.md](strategy/DECISIONS.md).
 
 ## Thursday gallery (all variants — dry-run artifact)
 

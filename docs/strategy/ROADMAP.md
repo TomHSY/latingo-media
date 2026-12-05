@@ -27,11 +27,11 @@ GTM and marketing strategy source of truth: **latingo-app** `docs/strategy/` (CO
 
 | Pillar | This engine | Manual / other |
 |--------|-------------|----------------|
-| **1. Ce week-end** | **Automated** — weekly carousel + event count on cover | — |
+| **1. Ce week-end** | **Automated** — Mon top-3 story + Tue carousel | — |
 | **2. Ancrage local / FOMO** | **Partial** — CE SOIR stories; hero picks via `selectSpicyEvents()` | Venue-specific spotlight posts; organizer tags (pending) |
 | **3. Produit** | — | Screen-record reels (Radar, map, filters) — no video pipeline here |
 | **4. Fondateur / communauté** | — | Founder posts, IRL content bank (latingo-app ROADMAP) |
-| **5. Organisateurs** | — | Spotlight + `@` tags in captions — **planned** (needs `ig_handle` data) |
+| **5. Organisateurs** | Monday podium story (peer FOMO) | Same-morning WhatsApp + `@` tags; claim/create in app |
 
 ## Phase 3 — n8n orchestration (optional)
 
@@ -54,7 +54,7 @@ Aligned with Instagram calendar ([CONTEXT.md](CONTEXT.md)): Thursday lens cycle 
 - New event alert — Template 6 — **not** a daily IG habit; rare teaser only
 - Map digest — Template 5 (future)
 
-**Autonomous publish:** Tue carousel + daily CE SOIR stories only. **Thursday always requires founder template review before publish.**
+**Autonomous publish:** Mon weekend podium story + Tue carousel + daily CE SOIR stories only. **Thursday always requires founder template review before publish.**
 
 ## Phase 5 — Meta publishing (enable + extend)
 

@@ -25,7 +25,8 @@ All times **Europe/Paris**. Full editorial rules: [strategy/CONTEXT.md](strategy
 
 | Schedule | Format | Content |
 |----------|--------|---------|
-| Mon 16:00 | Carousel (4:5) | "Où danser cette semaine?" — 4 events (officiels pinned) |
+| Mon 16:00 | Story (9:16) | *Le top 3 LatinGo* / *du week-end dernier* — prev Fri–Sun (engagement rank) |
+| Tue 16:00 | Carousel (4:5) | "Où danser cette semaine?" — 4 events Tue–Sun (officiels pinned) |
 | Thu 16:00 | Stories + feed | CE SOIR ≤3 + closing; Thursday lens or soirée spicy |
 | Fri 16:00 | Story (≤3 + closer) | CE SOIR |
 | Sat 12:00 | Story (≤3 + closer) | CE SOIR |
@@ -51,6 +52,12 @@ Implementation: `src/templates/weekly-digest/`
 **Cap:** max **3** event stories. If today has more, story 4 is the closer (`remaining = N − 3`, leftover flyers). If N ≤ 3, skip the closer.
 
 Implementation: `src/templates/ce-soir/`. Preview: `/preview/story/closing`. Publish scripts still post one story per event until the cap is wired in `publish-stories-today`.
+
+### Template 2b: Weekend podium story — SHIPPED
+
+**Single story** (`WeekendPodiumStory`): cream Party canvas, gold/silver/bronze podium, headline *Le top 3 LatinGo* / *du week-end dernier*, three flyers with medals (no washi tape, no day/city caption on the PNG). Rank = `view_count + 4 × rsvp_count` on **previous Fri–Sun**; one seat per distinct non-generic `source_url`; recurring socials only as backfill. Skip if pool &lt; 8. No view counts, no organizer CTA on the PNG. Email body lists ranks for manual `@` tags. Officiel does **not** add ranking points — see [CONTEXT.md](strategy/CONTEXT.md#weekend-podium--organizer-fomo).
+
+Implementation: `src/templates/weekend-podium/`. Scripts: `publish:weekend-podium`, `publish:podium-if-scheduled`. Preview: `/preview/story/weekend-podium`.
 
 ### Templates 3–9 — Phase 4 (Thursday lens)
 

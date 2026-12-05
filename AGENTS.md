@@ -20,9 +20,11 @@ npx playwright install chromium
 |--------|---------|
 | `npm run render:real` | Carousel + stories from live API |
 | `npm run render:week [date] [--upload]` | Week-scoped render + optional Drive upload |
-| `npm run publish:real` | Mon week carousel → Drive + Gmail (caption in body) |
+| `npm run publish:real` | Tue–Sun week carousel → Drive + Gmail (caption in body) |
+| `npm run publish:weekend-podium` | Mon weekend top-3 story → Drive + Gmail |
 | `npm run publish:stories-today` | CE SOIR stories (max 3 + closing story); Thu adds feed pack |
-| `npm run publish:carousel-if-scheduled` | Mon 16:00 Paris → carousel (GitHub Actions) |
+| `npm run publish:podium-if-scheduled` | Mon 16:00 Paris → weekend podium (GitHub Actions) |
+| `npm run publish:carousel-if-scheduled` | Tue 16:00 Paris → carousel (GitHub Actions) |
 | `npm run publish:stories-if-scheduled` | Thu/Fri 16:00, Sat 12:00 Paris → stories (+ Thu feed) |
 | `npm run render:thursday-preview` | Thursday lens preview (local, DRY_RUN) |
 | `npm run render:thursday-gallery` | All 6 Thursday variants for template inspection |

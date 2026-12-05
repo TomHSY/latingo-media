@@ -1,5 +1,5 @@
 /**
- * Runs publish:real when schedule matches (Monday ~16:00 Europe/Paris)
+ * Runs publish:real when schedule matches (Tuesday ~16:00 Europe/Paris)
  * or when FORCE_PUBLISH=carousel.
  */
 import { spawnSync } from 'child_process';
@@ -17,12 +17,12 @@ const force = process.env.FORCE_PUBLISH === 'carousel';
 if (!force && !shouldRunCarousel()) {
   const paris = getParisDateTime();
   console.log(
-    `⏭ Skipping carousel — Paris time is ${paris.weekday} ${paris.hour}:00 (need Mon 16:00). Set FORCE_PUBLISH=carousel to override.`
+    `⏭ Skipping carousel — Paris time is ${paris.weekday} ${paris.hour}:00 (need Tue 16:00). Set FORCE_PUBLISH=carousel to override.`
   );
   process.exit(0);
 }
 
-console.log(force ? '🚀 Force-running carousel publish...\n' : '🚀 Scheduled carousel publish (Mon 16:00 Paris)...\n');
+console.log(force ? '🚀 Force-running carousel publish...\n' : '🚀 Scheduled carousel publish (Tue 16:00 Paris)...\n');
 
 const result = spawnSync(
   process.execPath,

@@ -4,7 +4,8 @@
  *
  * Scheduled jobs (Paris time):
  *   - stories-daily:      Thu/Fri 16:00, Sat 12:00
- *   - instagram-carousel: Monday 16:00
+ *   - weekend-podium:     Monday 16:00
+ *   - instagram-carousel: Tuesday 16:00
  *
  * Thursday lens (preview + publish) archived — manual via Actions when resumed.
  *
@@ -23,6 +24,7 @@ export interface Env {
 /** GitHub repository_dispatch event types — must match workflow `on.repository_dispatch.types`. */
 export const EVENT_TYPES = {
   STORIES: 'stories-daily',
+  PODIUM: 'weekend-podium',
   CAROUSEL: 'instagram-carousel',
 } as const;
 
@@ -70,6 +72,9 @@ export function jobsDueAt(clock: ParisClock): DispatchEventType[] {
     jobs.push(EVENT_TYPES.STORIES);
   }
   if (clock.weekday === 'Mon' && clock.hour === 16) {
+    jobs.push(EVENT_TYPES.PODIUM);
+  }
+  if (clock.weekday === 'Tue' && clock.hour === 16) {
     jobs.push(EVENT_TYPES.CAROUSEL);
   }
 

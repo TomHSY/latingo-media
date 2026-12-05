@@ -53,6 +53,7 @@ latingo-media-engine/
 │   ├── components/          # party/ scrapbook, DanceTypePill, EventImage, layouts/
 │   ├── templates/
 │   │   ├── weekly-digest/   # Tue carousel: Cover, EventSlide, ClosingSlide
+│   │   ├── weekend-podium/  # Mon story: top 3 prev Fri–Sun
 │   │   ├── ce-soir/         # EventStory + ClosingStory (max 3 events, then closer)
 │   │   ├── thursday-lens/   # Production Thursday (Party): dance/area/autres covers, flyer, spicy, closing, radar, duel, cross-border
 │   │   └── thursday-concepts/  # Noche exploration gallery (not production)

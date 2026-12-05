@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import { MOCK_EVENTS } from '../mock/events';
 import { ClosingStory, EventStory } from '../templates/ce-soir';
+import { WeekendPodiumStory } from '../templates/weekend-podium';
+import { heatScore } from '../utils/podium-selection';
 import { CoverSlide, EventSlide, ClosingSlide } from '../templates/weekly-digest';
 import {
   CoverA2Magazine,
@@ -189,6 +191,7 @@ app.get('/', (_req, res) => {
         <h2>Stories (1080×1920)</h2>
         <a href="/preview/story/event/0">CE SOIR</a>
         <a href="/preview/story/closing">Closing story</a>
+        <a href="/preview/story/weekend-podium">Week-end podium</a>
         <h2>Thursday lens (1080×1350)</h2>
         <a href="/preview/thursday/cover-dance">Cover — dance spotlight</a>
         <a href="/preview/thursday/cover-area">Cover — zone</a>
@@ -360,6 +363,29 @@ app.get('/preview/raw/story/closing', (_req, res) => {
       imageUrls,
     })
   );
+});
+
+function podiumPreviewTriple(): [MediaEvent, MediaEvent, MediaEvent] {
+  const pool = previewEvents()
+    .map((e) => ({ e, heat: heatScore(e) }))
+    .sort((a, b) => b.heat - a.heat);
+  const top = pool.slice(0, 3).map((row) => row.e);
+  while (top.length < 3) {
+    top.push({ ...MOCK_EVENTS[0], id: `pad-${top.length}` });
+  }
+  return [top[0], top[1], top[2]];
+}
+
+app.get('/preview/story/weekend-podium', (_req, res) => {
+  sendViewer(res, {
+    title: 'Week-end podium',
+    rawPath: '/preview/raw/story/weekend-podium',
+    format: 'story',
+  });
+});
+
+app.get('/preview/raw/story/weekend-podium', (_req, res) => {
+  sendSlide(res, React.createElement(WeekendPodiumStory, { events: podiumPreviewTriple() }));
 });
 
 function thursdayViewer(path: string, title: string) {

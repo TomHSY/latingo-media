@@ -1,17 +1,17 @@
 /**
- * Monday week carousel: render → Drive + email.
+ * Tuesday week carousel (Tue–Sun window): render → Drive + email.
  */
 import React from 'react';
 import path from 'path';
 import fs from 'fs';
 import 'dotenv/config';
 import { renderToImage, closeBrowser } from '../renderer/render';
-import { fetchWeekEvents, activeEventsOnly } from '../api/client';
+import { fetchTueSunWeekEvents, activeEventsOnly } from '../api/client';
 import { CoverSlide, EventSlide, ClosingSlide } from '../templates/weekly-digest';
 import { generateFeedCaption } from '../publisher/caption';
 import { deliverPack } from '../publisher/deliver';
 import { loadThursdayStateFromDrive, saveThursdayStateToDrive } from '../publisher/thursday-ledger-drive';
-import { getParisCalendarWeekCover, getParisDateLabel } from '../utils/paris-time';
+import { getParisTueSunCover, getParisDateLabel } from '../utils/paris-time';
 import { pinAndLockSelection } from '../utils';
 import { selectWeekCarouselEvents } from '../utils/carousel-week-selection';
 
@@ -25,7 +25,7 @@ async function main() {
   const label = getParisDateLabel();
   const folderName = `${label}-carousel`;
 
-  let events = await fetchWeekEvents();
+  let events = await fetchTueSunWeekEvents();
   console.log(`  Found ${events.length} events\n`);
 
   if (events.length === 0) {
@@ -42,7 +42,7 @@ async function main() {
     selected = pinAndLockSelection(activeEvents, selected, pinFirst, lockEvents);
   }
 
-  const weekCover = getParisCalendarWeekCover();
+  const weekCover = getParisTueSunCover();
 
   console.log(`  Selected ${selected.length} events:`);
   selected.forEach((e) => console.log(`    • ${e.title} (${e.city})${e.is_official ? ' [officiel]' : ''}`));

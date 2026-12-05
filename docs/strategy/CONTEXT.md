@@ -29,11 +29,11 @@ From latingo-app strategy session 2026-08-21. Rotate ~3 feed posts/week + storie
 
 | Pillar | Job | This engine |
 |--------|-----|-------------|
-| **1. Ce week-end** | Prove completeness | **Automated** — Tue carousel, daily CE SOIR stories |
+| **1. Ce week-end** | Prove completeness | **Automated** — Mon weekend podium story, Tue carousel, daily CE SOIR stories |
 | **2. Ancrage local / FOMO** | Locality + hero event | Partial — spicy selection, CE SOIR; organizer/venue tags pending |
 | **3. Produit** | Teach app features | Manual reels — not this repo |
 | **4. Fondateur** | Trust, community | Manual — founder |
-| **5. Organisateurs** | Co-marketing, Phase 2 seed | Planned — `@` tags from playbook `ig_handle` |
+| **5. Organisateurs** | Co-marketing, Phase 2 seed | Monday top-3 story (peer FOMO) + manual `@` tags / WhatsApp — see [Weekend podium](#weekend-podium--organizer-fomo) |
 
 ## Instagram = billboard / teaser
 
@@ -63,6 +63,7 @@ All times **Europe/Paris**. Locked Aug 2026 — see [DECISIONS.md](DECISIONS.md)
 
 | Schedule | Format | Content | Status |
 |----------|--------|---------|--------|
+| Mon 16:00 | Story (1) | *Le top 3 LatinGo* / *du week-end dernier* — prev Fri–Sun | Drive + email — [DEPLOYMENT.md](../DEPLOYMENT.md) |
 | Thu/Fri 16:00, Sat 12:00 | Story (≤3 + closer) | CE SOIR; Thursday email also includes feed pack | Drive + email — [DEPLOYMENT.md](../DEPLOYMENT.md) |
 | As needed | Story | ANNULÉE when that day has cancelled events | Spec’d; optional with daily batch |
 
@@ -70,7 +71,7 @@ All times **Europe/Paris**. Locked Aug 2026 — see [DECISIONS.md](DECISIONS.md)
 
 | Day | Format | Content | Who |
 |-----|--------|---------|-----|
-| **Mon 16:00** | Carousel (4:5) | "Où danser cette semaine?" — 4 of N | Automated (email) |
+| **Tue 16:00** | Carousel (4:5) | "Où danser cette semaine?" — 4 of N (Tue–Sun) | Automated (email) |
 | **Wed** | Feed / Reel | App functionality, guide, or demo **or** founder thoughts (rotate; skip if thin) | Manual |
 | **Thu 16:00** | Stories + Feed (lens) | Rotation or soirée spicy — see below | Email pack |
 | **Fri–Sun** | — | No fixed feed post; stories carry the weekend | Optional one-off Reel only if strong IRL/product clip |
@@ -107,7 +108,26 @@ Visuals (Party): dance / area / autres danses = cover + 3 flyer slides + closing
 
 **Pre-publish review (required):** Wednesday ~20:00 Paris — engine renders preview PNGs to R2 (`DRY_RUN=true`). Founder reviews URLs in GitHub Actions summary. Thursday — founder triggers manual publish via Actions (`job=thursday`). **No autonomous Thursday publish.**
 
-**Scarcity:** do not reuse the same events on Monday’s carousel and Thursday’s lens the same week. Seasonal / thematic posts replace a feed slot when the calendar warrants (rentrée, festivals) — they are not a fixed Monday.
+**Scarcity:** do not reuse the same events on Tuesday’s carousel and Thursday’s lens the same week. Seasonal / thematic posts replace a feed slot when the calendar warrants (rentrée, festivals) — they are not a fixed Monday.
+
+## Weekend podium — organizer FOMO
+
+Monday 16:00 story. One 9:16 Party frame: gold/silver/bronze podium, three flyers, medals, headline **Le top 3 LatinGo** / **du week-end dernier**. Preview: `/preview/story/weekend-podium`.
+
+**Job for dancers:** proof the agenda is alive (same headspace as in-app *Ça a dansé ce weekend*).  
+**Job for organizers:** peer comparison — the race already ran without them. No “ajoute ta soirée” on the PNG. Verdict, not a poll (no `?` on the image).
+
+**Score (must stay dancer-driven):** `heat = view_count + 4 × rsvp_count` on the **previous Friday–Sunday**. Same ingredients as the in-app Populaire badge; `is_popular` is not an input (those nights have already ended). Cancelled out. Recurring socials only as backfill. One seat per distinct non-generic `source_url`. Skip the email if the weekend pool is under 8 or three seats cannot be filled. Do not print raw view counts.
+
+**Officiel is not a ranking cheat.** Carousel pin and Thursday spicy are dancer teasers. They may *indirectly* add app opens later; they must not add points to this score. If officiel events start occupying the podium because of extra IG surface, the scoreboard becomes a closed club and FOMO dies.
+
+**Conversion at 0 organizers publishing:** the PNG is seen by dancers who follow @latingo, not by organizers. The action is reclaim/control of an already-listed night:
+
+1. Founder tags the three handles when posting from the phone (email pack lists ranks + titles).
+2. Same morning, WhatsApp the three (usually scraped) and 1–2 who missed: *Tes soirées sont déjà sur LatinGo. Celle-là a fini 2e ce week-end. Tu veux la corriger toi-même ? C’est gratuit.*
+3. Pitch = listing control + Officiel badge + truthful unique-viewer screenshot if you have one. Not “join to win next week’s top 3.”
+
+Create/claim in the app must stay two-taps; the story can create intent, the app has to catch it.
 
 ## Instagram account setup
 

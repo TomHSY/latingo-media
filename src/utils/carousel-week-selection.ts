@@ -4,7 +4,7 @@ import { selectSpicyEvents } from './carousel-selection';
 
 const CAROUSEL_EVENT_COUNT = 4;
 
-/** Monday carousel: officiels first (soonest), then spicy fill to 4. */
+/** Week carousel (Tue–Sun): officiels first (soonest), then spicy fill to 4. */
 export function selectWeekCarouselEvents(activeEvents: MediaEvent[]): {
   selected: MediaEvent[];
   extraOfficialCount: number;
