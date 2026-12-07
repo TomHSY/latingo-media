@@ -14,10 +14,10 @@ export default function App() {
     <>
       <Navbar />
       <Hero />
+      <EventsPreview />
       <Problem />
       <Features />
       <LocalProof />
-      <EventsPreview />
       <Screenshots />
       <Organizers />
       <FAQ />

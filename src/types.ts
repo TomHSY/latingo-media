@@ -34,7 +34,15 @@ export interface MediaEvent {
   is_official?: boolean;
 }
 
-export type MediaFormat = 'carousel' | 'story';
+export type MediaFormat =
+  | 'carousel'
+  | 'story'
+  | 'square'
+  | 'landscape'
+  | 'store-apple'
+  | 'store-play'
+  | 'store-feature'
+  | 'facebook-cover';
 
 export interface MediaDimensions {
   width: number;
@@ -44,4 +52,10 @@ export interface MediaDimensions {
 export const DIMENSIONS: Record<MediaFormat, MediaDimensions> = {
   carousel: { width: 1080, height: 1350 },
   story: { width: 1080, height: 1920 },
+  square: { width: 1080, height: 1080 },
+  landscape: { width: 1920, height: 1080 },
+  'store-apple': { width: 1320, height: 2868 },
+  'store-play': { width: 1080, height: 1920 },
+  'store-feature': { width: 1024, height: 500 },
+  'facebook-cover': { width: 1640, height: 720 },
 };

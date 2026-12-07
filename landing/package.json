@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "vite",
     "fetch-events": "node ../scripts/run-tsx.mjs landing/scripts/fetch-events.ts",
-    "build": "npm run fetch-events && tsc && vite build",
-    "build:site": "tsc && vite build",
+    "generate-seo": "node ../scripts/run-tsx.mjs landing/scripts/generate-seo-pages.ts",
+    "write-manifest": "node ../scripts/run-tsx.mjs landing/scripts/write-seo-manifest.ts",
+    "build": "npm run fetch-events && tsc && vite build && npm run generate-seo",
+    "build:site": "tsc && npm run write-manifest && vite build && npm run generate-seo",
     "preview": "vite preview"
   },
   "dependencies": {

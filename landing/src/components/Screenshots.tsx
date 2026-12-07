@@ -8,14 +8,19 @@ const slides = [
     caption: 'Toutes les soirées, triées par date',
   },
   {
+    src: '/images/screenshot-classes.jpg',
+    alt: 'Cours de danse filtrés par ville, style et niveau',
+    caption: 'Les cours autour de toi, par école et niveau',
+  },
+  {
     src: '/images/screenshot-map.jpg',
     alt: 'Carte interactive des événements',
     caption: 'Des dizaines de soirées sur la carte',
   },
   {
     src: '/images/screenshot-agenda.jpg',
-    alt: 'Ton agenda danse',
-    caption: 'Tes soirées favorites en un coup d\'œil',
+    alt: 'Mon agenda',
+    caption: "Tes soirées favorites en un coup d'œil",
   },
   {
     src: '/images/screenshot-radar.jpg',
@@ -24,7 +29,7 @@ const slides = [
   },
   {
     src: '/images/screenshot-event.jpg',
-    alt: 'Détail d\'un événement',
+    alt: "Détail d'un événement",
     caption: 'Toutes les infos sur chaque soirée',
   },
 ]
@@ -37,26 +42,24 @@ export default function Screenshots() {
   const next = () => setActive((i) => (i === slides.length - 1 ? 0 : i + 1))
 
   return (
-    <section className="bg-surface py-14 md:py-20 overflow-hidden">
+    <section className="bg-punch-wash py-14 md:py-20 overflow-hidden border-y border-border">
       <div
         ref={ref}
         className={`max-w-4xl mx-auto px-4 transition-all duration-700 ${
           inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
         }`}
       >
-        <h2 className="text-2xl md:text-3xl font-bold mb-3 text-center">
-          L'app en action
-        </h2>
+        <h2 className="text-2xl md:text-3xl font-bold mb-3 text-center">L'app en action</h2>
         <p className="text-secondary-text text-center mb-10">
-          De vraies soirées, de vrais lieux, dans ta région.
+          De vraies soirées, de vrais cours, dans ta région.
         </p>
 
         <div className="relative flex flex-col items-center">
           <div className="relative w-[320px] md:w-[360px]">
-            <div className="absolute inset-0 rounded-[2.5rem] bg-coral/15 blur-3xl scale-110" />
-            <div className="relative rounded-[2.5rem] border-[6px] border-[#2a2a35] bg-[#0a0a0e] shadow-2xl overflow-hidden">
-              <div className="absolute top-0 inset-x-0 h-6 bg-[#0a0a0e] z-10 flex items-center justify-center">
-                <div className="w-16 h-1 rounded-full bg-[#2a2a35]" />
+            <div className="absolute inset-0 rounded-[2.5rem] bg-hot/20 blur-3xl scale-110" />
+            <div className="relative rounded-[2.5rem] border-[6px] border-border bg-background shadow-2xl overflow-hidden">
+              <div className="absolute top-0 inset-x-0 h-6 bg-background z-10 flex items-center justify-center">
+                <div className="w-16 h-1 rounded-full bg-border" />
               </div>
               <img
                 src={slides[active].src}
@@ -76,7 +79,7 @@ export default function Screenshots() {
               type="button"
               onClick={prev}
               aria-label="Capture précédente"
-              className="w-14 h-14 rounded-full bg-coral/20 border-2 border-coral text-primary-text text-xl font-bold hover:bg-coral hover:text-white transition-colors shadow-lg"
+              className="w-12 h-12 rounded-full bg-background border-2 border-hot text-primary-text text-lg font-bold hover:bg-hot hover:text-background transition-colors"
             >
               ←
             </button>
@@ -89,7 +92,7 @@ export default function Screenshots() {
                   onClick={() => setActive(i)}
                   aria-label={`Capture ${i + 1}`}
                   className={`w-2.5 h-2.5 rounded-full transition-colors ${
-                    i === active ? 'bg-coral' : 'bg-[#2a2a35]'
+                    i === active ? 'bg-hot' : 'bg-border'
                   }`}
                 />
               ))}
@@ -99,7 +102,7 @@ export default function Screenshots() {
               type="button"
               onClick={next}
               aria-label="Capture suivante"
-              className="w-14 h-14 rounded-full bg-coral/20 border-2 border-coral text-primary-text text-xl font-bold hover:bg-coral hover:text-white transition-colors shadow-lg"
+              className="w-12 h-12 rounded-full bg-background border-2 border-hot text-primary-text text-lg font-bold hover:bg-hot hover:text-background transition-colors"
             >
               →
             </button>

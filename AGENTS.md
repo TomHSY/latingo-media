@@ -30,6 +30,8 @@ npx playwright install chromium
 | `npm run render:thursday-gallery` | All 6 Thursday variants for template inspection |
 | `npm run publish:thursday-if-approved` | Publish Thursday lens after founder review |
 | `npm run render:test` | Mock-data render |
+| `npm run render:store` | App Store & Play Store screenshot set + Play feature graphic |
+| `npm run render:facebook-cover` | Facebook Page cover (1640×720; cream/ink/salmon + overlay; Ink is the upload) |
 | `npm run test:api` | API diagnostic |
 | `npm run preview` | Preview server at localhost:3456 |
 | `npm run typecheck` | TypeScript check |
