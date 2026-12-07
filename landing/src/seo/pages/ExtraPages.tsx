@@ -2,25 +2,42 @@ import React from 'react'
 
 void React.createElement
 
-import type { RegionalStagesModel, SeriesPageModel, WeekendPageModel } from '../build-model'
+import type {
+  RegionalStagesModel,
+  SeoNavModel,
+  SeriesPageModel,
+  WeekendPageModel,
+} from '../build-model'
 import { MysteryDownloadCard, SeoEventCard } from '../components/SeoCards'
 import { SeoFooterNav } from '../components/SeoFooterNav'
 import { SeoHeader, SeoShell } from '../components/SeoShell'
 import { SITE_ORIGIN } from '../config'
 import { formatParisDateTime } from '../text'
 
-type Base = { updatedAt: string; cssHref: string }
+const WEEKDAY_FR = [
+  'dimanche',
+  'lundi',
+  'mardi',
+  'mercredi',
+  'jeudi',
+  'vendredi',
+  'samedi',
+] as const
+
+type Base = { updatedAt: string; cssHref: string; nav: SeoNavModel }
 
 export function RegionalStagesPage({
   model,
   updatedAt,
   cssHref,
+  nav,
 }: Base & { model: RegionalStagesModel }) {
   const title = 'Stages salsa, bachata et kizomba du Sud-Ouest'
   const canonical = `${SITE_ORIGIN}${model.path}`
   const description =
     'Stages et festivals SBK à venir dans le Pays Basque, les Landes et le Béarn — LatinGo.'
-  const remainder = model.total - model.events.length
+  const stageRemainder = model.stageTotal - model.stageEvents.length
+  const allListed = [...model.stageEvents, ...model.festivalEvents]
 
   return (
     <SeoShell
@@ -33,8 +50,8 @@ export function RegionalStagesPage({
         '@context': 'https://schema.org',
         '@type': 'ItemList',
         name: title,
-        numberOfItems: model.events.length,
-        itemListElement: model.events.map((e, i) => ({
+        numberOfItems: allListed.length,
+        itemListElement: allListed.map((e, i) => ({
           '@type': 'ListItem',
           position: i + 1,
           name: e.title.trim(),
@@ -47,26 +64,42 @@ export function RegionalStagesPage({
           cityName="Sud-Ouest"
           title={title}
           intro="LatinGo recense les stages et festivals salsa, bachata et kizomba du Sud-Ouest. Dates à venir ci-dessous."
-          stats={`${model.total} stage${model.total > 1 ? 's' : ''} à venir.`}
+          stats={`${model.stageTotal + model.festivalTotal} événement${model.stageTotal + model.festivalTotal > 1 ? 's' : ''} à venir.`}
           updatedAt={updatedAt}
         />
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {model.events.map((e) => (
-            <SeoEventCard
-              key={e.id}
-              event={e}
-              town={e.assignment.listedCity.name}
-            />
-          ))}
-          <MysteryDownloadCard count={remainder} label="stages" />
-        </div>
-        <SeoFooterNav />
+        {model.stageEvents.length > 0 ? (
+          <section className="mb-10">
+            <h2 className="text-lg font-bold mb-4">Stages</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {model.stageEvents.map((e) => (
+                <SeoEventCard key={e.id} event={e} town={e.assignment.listedCity.name} />
+              ))}
+              <MysteryDownloadCard count={stageRemainder} label="stages" />
+            </div>
+          </section>
+        ) : null}
+        {model.festivalEvents.length > 0 ? (
+          <section>
+            <h2 className="text-lg font-bold mb-4">Festivals</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {model.festivalEvents.map((e) => (
+                <SeoEventCard key={e.id} event={e} town={e.assignment.listedCity.name} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+        <SeoFooterNav style="salsa" citySlug="" cityName="Sud-Ouest" nav={nav} />
       </main>
     </SeoShell>
   )
 }
 
-export function WeekendPage({ page, updatedAt, cssHref }: Base & { page: WeekendPageModel }) {
+export function WeekendPage({
+  page,
+  updatedAt,
+  cssHref,
+  nav,
+}: Base & { page: WeekendPageModel }) {
   const isRegional = page.cityName == null
   const title = isRegional
     ? 'Agenda SBK ce week-end — Sud-Ouest'
@@ -75,6 +108,8 @@ export function WeekendPage({ page, updatedAt, cssHref }: Base & { page: Weekend
   const description = isRegional
     ? 'Soirées salsa, bachata et kizomba ce week-end dans le Sud-Ouest — LatinGo.'
     : `Où danser ce week-end à ${page.cityName} ? Soirées SBK sur LatinGo.`
+  const citySlug = page.citySlug ?? ''
+  const cityName = page.cityName ?? 'Sud-Ouest'
 
   return (
     <SeoShell
@@ -98,7 +133,7 @@ export function WeekendPage({ page, updatedAt, cssHref }: Base & { page: Weekend
     >
       <main className="max-w-6xl mx-auto px-4 py-10">
         <SeoHeader
-          cityName={page.cityName ?? 'Sud-Ouest'}
+          cityName={cityName}
           title={title}
           intro={
             isRegional
@@ -113,24 +148,31 @@ export function WeekendPage({ page, updatedAt, cssHref }: Base & { page: Weekend
             <SeoEventCard key={e.id} event={e} town={e.assignment.listedCity.name} />
           ))}
         </div>
-        <SeoFooterNav />
+        <SeoFooterNav style="salsa" citySlug={citySlug} cityName={cityName} nav={nav} />
       </main>
     </SeoShell>
   )
 }
 
-export function SeriesPage({ page, updatedAt, cssHref }: Base & { page: SeriesPageModel }) {
+export function SeriesPage({
+  page,
+  updatedAt,
+  cssHref,
+  nav,
+}: Base & { page: SeriesPageModel }) {
   const title = page.title
   const canonical = `${SITE_ORIGIN}${page.path}`
-  const upcoming = page.events.filter((e) => !e.isPast)
+  const upcoming = page.events.filter((e) => !e.isPast && e.status !== 'cancelled')
   const past = page.events.filter((e) => e.isPast)
+  const wd = WEEKDAY_FR[page.weekday] ?? 'jour'
+  const cadence = page.cadence === 'weekly' ? 'chaque semaine' : 'chaque mois'
 
   return (
     <SeoShell
       style="salsa"
       cssHref={cssHref}
       title={`${title} — ${page.cityName}`}
-      description={`Série d'événements ${title} à ${page.cityName} — calendrier LatinGo.`}
+      description={`Soirée récurrente ${title} à ${page.placeLabel}, ${page.cityName} — ${wd}, ${cadence}. Calendrier LatinGo.`}
       canonical={canonical}
       jsonLd={{
         '@context': 'https://schema.org',
@@ -149,7 +191,7 @@ export function SeriesPage({ page, updatedAt, cssHref }: Base & { page: SeriesPa
         <SeoHeader
           cityName={page.cityName}
           title={title}
-          intro="Soirée récurrente référencée sur LatinGo — prochaines dates et historique."
+          intro={`Soirée récurrente les ${wd}s à ${page.placeLabel} (${cadence}). Prochaines dates et historique sur LatinGo.`}
           stats={`${page.events.length} dates référencées.`}
           updatedAt={updatedAt}
         />
@@ -190,7 +232,12 @@ export function SeriesPage({ page, updatedAt, cssHref }: Base & { page: SeriesPa
         >
           Télécharger LatinGo
         </a>
-        <SeoFooterNav />
+        <SeoFooterNav
+          style="salsa"
+          citySlug={page.citySlug}
+          cityName={page.cityName}
+          nav={nav}
+        />
       </main>
     </SeoShell>
   )

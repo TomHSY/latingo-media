@@ -16,6 +16,7 @@ LatinGo has a solid **SSG SEO foundation** (city×style hubs, `/cours/`, `/soire
 | Outbound links | **None** on SEO pages (no ticket/FB/official links). Trust = data richness (address, prof, level). CTA = Télécharger LatinGo. |
 | Stages | **Hybrid:** `/stages/` regional hub always; `/{style}/{city}/stages/` only if ≥3 upcoming stages; inline block on `/soirees/`. |
 | Cours | Enrich `/cours/` (weekly grid, schools section, teacher/level/time). Dedicated school pages when `actor_id` KG is public (latingo-app). |
+| Series | Detect recurring soirées by venue + title similarity (`series.ts`); pages `/series/…` + block on city soirées. |
 | Index host | `www.latingo.fr`; apex 301 → www. |
 
 See [DECISIONS.md](DECISIONS.md) for dated rows.

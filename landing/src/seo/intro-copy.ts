@@ -1,15 +1,16 @@
 import { STYLE_LABELS, type DanceStyle, type SeoSlice } from './config'
 
-export function stylePageSummary(classTotal: number, soireeTotal: number, soireeHasStages = false): string {
+export function stylePageSummary(
+  classTotal: number,
+  soireeTotal: number,
+  _hasCombo = false,
+): string {
   const parts: string[] = []
   if (classTotal > 0) {
     parts.push(`${classTotal} cours régulier${classTotal > 1 ? 's' : ''}`)
   }
   if (soireeTotal > 0) {
-    const label = soireeHasStages
-      ? `${soireeTotal} soirée${soireeTotal > 1 ? 's' : ''} et stages sur les 30 prochains jours`
-      : `${soireeTotal} soirée${soireeTotal > 1 ? 's' : ''} sur les 30 prochains jours`
-    parts.push(label)
+    parts.push(`${soireeTotal} soirée${soireeTotal > 1 ? 's' : ''} sur les 30 prochains jours`)
   }
   return parts.length > 0 ? `${parts.join(', ')}.` : ''
 }
@@ -25,17 +26,16 @@ export function slicePageIntro(
   kind: SeoSlice,
   style: DanceStyle,
   cityName: string,
-  soireeSliceHasStages: boolean,
+  _hasCombo: boolean,
 ): string {
   const s = styleLower(style)
   if (kind === 'cours') {
     return `Tu cherches un cours de ${s} à ${cityName} ? LatinGo recense les cours réguliers des écoles du Sud-Ouest (horaires, profs, niveaux). Planning ci-dessous — alertes dans l'app.`
   }
   if (kind === 'stages') {
-    return `Tu cherches un stage de ${s} à ${cityName} ? LatinGo liste les stages et festivals SBK à venir dans le Sud-Ouest. Dates et lieux ci-dessous.`
+    return `Tu cherches un stage de ${s} à ${cityName} ? LatinGo liste les stages à venir dans le Sud-Ouest. Dates et lieux ci-dessous.`
   }
-  const noun = soireeSliceHasStages ? 'soirées et stages' : 'soirées'
-  return `Tu cherches une soirée ${s} à ${cityName} ? LatinGo regroupe les ${noun} à venir autour de ${cityName} et des villes proches. Calendrier SBK du Sud-Ouest, gratuit sur Android et iOS.`
+  return `Tu cherches une soirée ${s} à ${cityName} ? LatinGo regroupe les soirées à venir autour de ${cityName} et des villes proches. Calendrier SBK du Sud-Ouest, gratuit sur Android et iOS.`
 }
 
 const LEVEL_FR: Record<string, string> = {

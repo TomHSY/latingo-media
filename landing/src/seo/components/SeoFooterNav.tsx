@@ -2,41 +2,86 @@ import React from 'react'
 
 void React.createElement
 
-import { DANCE_STYLES, LISTED_CITIES, STYLE_LABELS, styleSlicePath } from '../config'
+import type { SeoNavModel } from '../build-model'
+import { DANCE_STYLES, STYLE_LABELS, regionalWeekendPath, type DanceStyle } from '../config'
 
-export function SeoFooterNav() {
+type Props = {
+  style: DanceStyle
+  citySlug: string
+  cityName: string
+  nav: SeoNavModel
+}
+
+export function SeoFooterNav({ style, citySlug, cityName, nav }: Props) {
+  const otherCities = nav.soireesLinksByStyle[style].filter((c) => c.slug !== citySlug)
+  const otherStyles = DANCE_STYLES.filter((s) => s !== style)
+  const siblingStyleLinks = otherStyles
+    .map((s) => {
+      const path = nav.soireesLinksByStyle[s].find((c) => c.slug === citySlug)?.path
+      return path ? { style: s, path } : null
+    })
+    .filter((x): x is { style: DanceStyle; path: string } => x != null)
+
+  if (otherCities.length === 0 && siblingStyleLinks.length === 0 && !nav.showRegionalStages && !nav.showRegionalWeekend) {
+    return null
+  }
+
   return (
-    <footer className="mt-12 pt-8 border-t border-border/60">
-      <h2 className="text-lg font-bold mb-4">Où danser dans le Sud-Ouest</h2>
-      <div className="space-y-6 text-sm">
-        {DANCE_STYLES.map((style) => (
-          <div key={style}>
-            <p className="text-butter font-semibold mb-2">{STYLE_LABELS[style]}</p>
-            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-secondary-text">
-              {LISTED_CITIES.map((city) => (
-                <li key={city.slug}>
-                  <a href={styleSlicePath(style, city.slug, 'soirees')} className="hover:text-hot">
-                    {city.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
+    <footer className="mt-12 pt-8 border-t border-border/60 text-sm">
+      {otherCities.length > 0 ? (
+        <section className="mb-6">
+          <h2 className="text-base font-bold mb-3">
+            Soirées {STYLE_LABELS[style].toLowerCase()} dans d&apos;autres villes
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {otherCities.map((c) => (
+              <a
+                key={c.slug}
+                href={c.path}
+                className="px-3 py-1.5 rounded-full border border-border text-secondary-text hover:border-hot hover:text-primary-text"
+              >
+                {c.name}
+              </a>
+            ))}
           </div>
-        ))}
-        <p className="text-muted text-xs">
-          <a href="/stages/" className="hover:text-hot">
-            Stages SBK
-          </a>
-          {' · '}
-          <a href="/agenda/ce-week-end/" className="hover:text-hot">
-            Ce week-end
-          </a>
-          {' · '}
-          <a href="/" className="hover:text-hot">
-            Accueil LatinGo
-          </a>
+        </section>
+      ) : null}
+
+      {siblingStyleLinks.length > 0 ? (
+        <p className="text-secondary-text mb-4">
+          Aussi :{' '}
+          {siblingStyleLinks.map((l, i) => (
+            <React.Fragment key={l.style}>
+              {i > 0 ? ' · ' : ''}
+              <a href={l.path} className="text-hot hover:underline">
+                {STYLE_LABELS[l.style]} à {cityName}
+              </a>
+            </React.Fragment>
+          ))}
         </p>
-      </div>
+      ) : null}
+
+      <p className="text-muted text-xs">
+        {nav.showRegionalStages ? (
+          <>
+            <a href="/stages/" className="hover:text-hot">
+              Stages SBK
+            </a>
+            {' · '}
+          </>
+        ) : null}
+        {nav.showRegionalWeekend ? (
+          <>
+            <a href={regionalWeekendPath()} className="hover:text-hot">
+              Ce week-end
+            </a>
+            {' · '}
+          </>
+        ) : null}
+        <a href="/" className="hover:text-hot">
+          Accueil LatinGo
+        </a>
+      </p>
     </footer>
   )
 }

@@ -1,6 +1,7 @@
 import type { AssignedEvent } from './build-model'
 import type { CatalogClass } from '../types/catalog'
-import { placeNameFromAddress } from './place'
+import type { DetectedSeries } from './series'
+import { venueNameFromAddress } from './place'
 
 const WEEKDAY_FR = [
   'dimanche',
@@ -16,6 +17,14 @@ export type RecurringNight = {
   weekday: string
   title: string
   place: string
+  cadence: string
+  seriesPath: string
+}
+
+export type VenueStat = {
+  label: string
+  town: string
+  count: number
 }
 
 export type SchoolSummary = {
@@ -24,35 +33,44 @@ export type SchoolSummary = {
   address: string | null
 }
 
-/** Recurring-looking nights from upcoming events (same title on a weekday). */
-export function recurringNights(events: AssignedEvent[], _cityName: string, limit = 8): RecurringNight[] {
-  const seen = new Set<string>()
+export function recurringNightsFromSeries(series: DetectedSeries[], reference = new Date()): RecurringNight[] {
   const out: RecurringNight[] = []
-  for (const e of events) {
-    const d = new Date(e.startDatetime)
-    const wd = WEEKDAY_FR[d.getDay()]
-    const key = `${wd}:${e.title.trim().toLowerCase()}`
-    if (seen.has(key)) continue
-    seen.add(key)
-    const place = placeNameFromAddress(e.address, e.assignment.listedCity.name)
-    out.push({ weekday: wd.charAt(0).toUpperCase() + wd.slice(1), title: e.title.trim(), place })
-    if (out.length >= limit) break
+  for (const s of series) {
+    const hasUpcoming = s.events.some((e) => {
+      if (e.status === 'cancelled') return false
+      const end = e.endDatetime ? new Date(e.endDatetime) : new Date(e.startDatetime)
+      return end.getTime() >= reference.getTime()
+    })
+    if (!hasUpcoming) continue
+    const wd = WEEKDAY_FR[s.weekday] ?? 'jour'
+    const cadence = s.cadence === 'weekly' ? 'chaque semaine' : 'chaque mois'
+    out.push({
+      weekday: wd.charAt(0).toUpperCase() + wd.slice(1),
+      title: s.title,
+      place: s.placeLabel,
+      cadence,
+      seriesPath: s.path,
+    })
+    if (out.length >= 8) break
   }
   return out
 }
 
-export function venueLabels(events: AssignedEvent[], cityName: string, limit = 10): string[] {
-  const seen = new Set<string>()
-  const out: string[] = []
+export function venueStats(events: AssignedEvent[], cityName: string, limit = 10): VenueStat[] {
+  const counts = new Map<string, { label: string; town: string; n: number }>()
   for (const e of events) {
-    const label = placeNameFromAddress(e.address, cityName)
-    const key = label.toLowerCase()
-    if (seen.has(key)) continue
-    seen.add(key)
-    out.push(label)
-    if (out.length >= limit) break
+    const venue = venueNameFromAddress(e.address, cityName)
+    if (!venue) continue
+    const town = e.assignment.actualTown ?? e.assignment.listedCity.name
+    const key = `${venue.toLowerCase()}|${town.toLowerCase()}`
+    const prev = counts.get(key)
+    if (prev) prev.n += 1
+    else counts.set(key, { label: venue, town, n: 1 })
   }
-  return out
+  return [...counts.values()]
+    .sort((a, b) => b.n - a.n)
+    .slice(0, limit)
+    .map((v) => ({ label: v.label, town: v.town, count: v.n }))
 }
 
 export function schoolSummaries(classes: CatalogClass[], limit = 12): SchoolSummary[] {
@@ -67,6 +85,3 @@ export function schoolSummaries(classes: CatalogClass[], limit = 12): SchoolSumm
   }
   return [...bySchool.values()].slice(0, limit)
 }
-
-export const FESTIVAL_COPY =
-  'Festivals et séjours SBK du Sud-Ouest : consulte l’app LatinGo pour les dates à venir (Landes, Pays Basque, Béarn).'

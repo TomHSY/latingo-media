@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -63,6 +63,51 @@ ${body}
   writeFileSync(join(DIST, 'sitemap.xml'), xml, 'utf8')
 }
 
+function collectHtmlFiles(dir: string, base = dir): string[] {
+  const out: string[] = []
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name)
+    if (statSync(full).isDirectory()) out.push(...collectHtmlFiles(full, base))
+    else if (name === 'index.html') out.push(full)
+  }
+  return out
+}
+
+function verifyInternalLinks(sitemapPaths: Set<string>) {
+  const hrefRe = /href="(\/[^"#?]*\/?)"/g
+  const missing = new Set<string>()
+  for (const file of collectHtmlFiles(DIST)) {
+    const html = readFileSync(file, 'utf8')
+    let m: RegExpExecArray | null
+    while ((m = hrefRe.exec(html))) {
+      let href = m[1]
+      if (href.endsWith('/') && href.length > 1) {
+        /* ok */
+      } else if (!href.endsWith('/')) {
+        href = `${href}/`
+      }
+      if (
+        href.startsWith('/assets/') ||
+        href.startsWith('/images/') ||
+        href.startsWith('/js/') ||
+        href.startsWith('/favicon')
+      ) {
+        continue
+      }
+      if (href === '/#') continue
+      if (!sitemapPaths.has(href) && href !== '/' && !existsSync(join(DIST, href.replace(/^\//, '').replace(/\/$/, ''), 'index.html'))) {
+        missing.add(href)
+      }
+    }
+  }
+  if (missing.size > 0) {
+    console.warn(
+      `Internal link check: ${missing.size} href(s) without generated page (sample):`,
+      [...missing].slice(0, 8).join(', '),
+    )
+  }
+}
+
 function main() {
   const catalog = loadCatalog()
   const model = buildSeoModel(catalog)
@@ -70,18 +115,23 @@ function main() {
   const updatedAt = formatUpdated(catalog.fetchedAt)
   const defaultLastMod = catalog.fetchedAt.slice(0, 10)
   const sitemapPaths = new Set<string>(['/'])
+  const nav = model.nav
 
   const lastMods: Record<string, string> = { ...model.sitemapLastMod }
 
   for (const page of model.hubPages) {
-    const html = renderToStaticMarkup(createElement(HubPage, { page, updatedAt, cssHref }))
+    const html = renderToStaticMarkup(
+      createElement(HubPage, { page, updatedAt, cssHref, nav }),
+    )
     writePage(page.path.replace(/^\//, '').replace(/\/$/, ''), html)
     sitemapPaths.add(page.path)
     lastMods[page.path] = defaultLastMod
   }
 
   for (const page of model.slicePages) {
-    const html = renderToStaticMarkup(createElement(SlicePage, { page, updatedAt, cssHref }))
+    const html = renderToStaticMarkup(
+      createElement(SlicePage, { page, updatedAt, cssHref, nav }),
+    )
     writePage(page.path.replace(/^\//, '').replace(/\/$/, ''), html)
     sitemapPaths.add(page.path)
     lastMods[page.path] = defaultLastMod
@@ -98,7 +148,7 @@ function main() {
 
   if (model.regionalStages) {
     const html = renderToStaticMarkup(
-      createElement(RegionalStagesPage, { model: model.regionalStages, updatedAt, cssHref }),
+      createElement(RegionalStagesPage, { model: model.regionalStages, updatedAt, cssHref, nav }),
     )
     writePage('stages', html)
     sitemapPaths.add(model.regionalStages.path)
@@ -106,7 +156,7 @@ function main() {
   }
 
   for (const page of model.weekendPages) {
-    const html = renderToStaticMarkup(createElement(WeekendPage, { page, updatedAt, cssHref }))
+    const html = renderToStaticMarkup(createElement(WeekendPage, { page, updatedAt, cssHref, nav }))
     const rel = page.path.replace(/^\//, '').replace(/\/$/, '')
     writePage(rel, html)
     sitemapPaths.add(page.path)
@@ -114,7 +164,7 @@ function main() {
   }
 
   for (const page of model.seriesPages) {
-    const html = renderToStaticMarkup(createElement(SeriesPage, { page, updatedAt, cssHref }))
+    const html = renderToStaticMarkup(createElement(SeriesPage, { page, updatedAt, cssHref, nav }))
     const rel = page.path.replace(/^\//, '').replace(/\/$/, '')
     writePage(rel, html)
     sitemapPaths.add(page.path)
@@ -123,6 +173,7 @@ function main() {
 
   writeSitemap([...sitemapPaths].sort(), lastMods, defaultLastMod)
   writeFileSync(join(DIST, 'llms.txt'), renderLlmsTxt(model.manifest), 'utf8')
+  verifyInternalLinks(sitemapPaths)
   console.log(
     `Wrote ${model.hubPages.length} hubs, ${model.slicePages.length} slice pages, ${model.assignedEvents.length} event pages, ${model.weekendPages.length} weekend, ${model.seriesPages.length} series, sitemap (${sitemapPaths.size} URLs), llms.txt`,
   )

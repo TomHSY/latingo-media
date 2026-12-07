@@ -2,14 +2,14 @@ import React from 'react'
 
 void React.createElement
 
-import type { HubPageModel, SlicePageModel } from '../build-model'
+import type { HubPageModel, SeoNavModel, SlicePageModel } from '../build-model'
 import { ClassTimetable } from '../components/ClassTimetable'
 import { MysteryDownloadCard, SeoEventCard } from '../components/SeoCards'
 import { SeoFooterNav } from '../components/SeoFooterNav'
 import { SeoHyperlocalBlocks } from '../components/SeoHyperlocal'
 import { SeoHeader, SeoShell } from '../components/SeoShell'
 import { SITE_ORIGIN, STYLE_LABELS, type DanceStyle } from '../config'
-import { schemaDateTime } from '../text'
+import { schemaDateTime, formatParisDateTime } from '../text'
 import { styleSwitcherActiveClass, styleSwitcherIdleClass } from '../../utils/style-chips'
 import { hubPageIntro, metaDescriptionFromIntro, slicePageIntro, stylePageSummary } from '../intro-copy'
 
@@ -17,6 +17,7 @@ type SliceProps = {
   page: SlicePageModel
   updatedAt: string
   cssHref: string
+  nav: SeoNavModel
 }
 
 function siblingLabel(kind: SlicePageModel['kind'], target: 'sibling'): string {
@@ -86,27 +87,50 @@ function nearbyNav(page: SlicePageModel) {
   )
 }
 
-export function SlicePage({ page, updatedAt, cssHref }: SliceProps) {
+function pastSoireesBlock(page: SlicePageModel) {
+  if (page.kind !== 'soirees' || page.pastSoirees.length === 0) return null
+  return (
+    <details className="mt-10 text-sm">
+      <summary className="cursor-pointer font-bold text-secondary-text">
+        Soirées passées à {page.cityName} ({page.pastSoirees.length})
+      </summary>
+      <ul className="mt-3 space-y-2 text-muted">
+        {page.pastSoirees.map((e) => (
+          <li key={e.id}>
+            <a href={e.wwwPath} className="hover:text-hot">
+              {formatParisDateTime(e.startDatetime)} — {e.title.trim()}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+export function SlicePage({ page, updatedAt, cssHref, nav }: SliceProps) {
   const noun =
-    page.kind === 'cours'
-      ? 'Cours'
-      : page.kind === 'stages'
-        ? 'Stages'
-        : page.soireeSliceHasStages
-          ? 'Soirées et stages'
-          : 'Soirées'
+    page.kind === 'cours' ? 'Cours' : page.kind === 'stages' ? 'Stages' : 'Soirées'
   const place =
     page.kind === 'soirees' || page.kind === 'stages'
       ? `autour de ${page.cityName}`
       : `à ${page.cityName}`
   const title = `${noun} ${STYLE_LABELS[page.style].toLowerCase()} ${place}`
   const canonical = `${SITE_ORIGIN}${page.path}`
-  const intro = slicePageIntro(page.kind, page.style, page.cityName, page.soireeSliceHasStages)
+  const intro = slicePageIntro(page.kind, page.style, page.cityName, page.hasCombo)
   const stats =
     page.kind === 'cours'
       ? stylePageSummary(page.classTotal, 0)
-      : stylePageSummary(0, page.soireeTotal, page.soireeSliceHasStages || page.kind === 'stages')
+      : page.kind === 'stages'
+        ? stylePageSummary(0, page.soireeTotal)
+        : stylePageSummary(0, page.soireeTotal, page.hasCombo)
   const metaDescription = metaDescriptionFromIntro(intro)
+
+  const eventListForSchema =
+    page.kind === 'cours'
+      ? null
+      : page.kind === 'stages'
+        ? page.stageEvents
+        : page.soirees
 
   const itemListItems =
     page.kind === 'cours'
@@ -126,7 +150,7 @@ export function SlicePage({ page, updatedAt, cssHref }: SliceProps) {
             },
           },
         }))
-      : (page.kind === 'stages' ? page.stageEvents : page.soirees).map((e, i) => ({
+      : (eventListForSchema ?? []).map((e, i) => ({
           '@type': 'ListItem' as const,
           position: i + 1,
           item: {
@@ -157,11 +181,15 @@ export function SlicePage({ page, updatedAt, cssHref }: SliceProps) {
   }
 
   const soireeRemainder = page.soireeTotal - page.soirees.length
-  const stageRemainder = page.soireeTotal - page.stageEvents.length
+  const stageRemainder = page.stageTotal - page.stageEvents.length
   const eventsToShow = page.kind === 'stages' ? page.stageEvents : page.soirees
-  const remainder = page.kind === 'stages' ? stageRemainder : soireeRemainder
-  const mysteryLabel =
-    page.kind === 'stages' ? 'stages' : page.soireeSliceHasStages ? 'soirées et stages' : 'soirées'
+  const remainder =
+    page.kind === 'stages'
+      ? page.soireeTotal - page.stageEvents.length
+      : soireeRemainder
+  const mysteryLabel = page.kind === 'stages' ? 'stages' : 'soirées'
+
+  const stagesOnly = page.stageEvents
 
   return (
     <SeoShell
@@ -187,8 +215,9 @@ export function SlicePage({ page, updatedAt, cssHref }: SliceProps) {
             <ClassTimetable classes={page.allClasses} classTotal={page.classTotal} />
             <SeoHyperlocalBlocks
               cityName={page.cityName}
-              futureSoirees={[]}
+              hyperlocalPool={[]}
               classes={page.allClasses}
+              citySeries={[]}
             />
           </>
         ) : (
@@ -203,27 +232,52 @@ export function SlicePage({ page, updatedAt, cssHref }: SliceProps) {
               })}
               <MysteryDownloadCard count={remainder} label={mysteryLabel} />
             </div>
-            {page.kind === 'soirees' && page.stageEvents.length > 0 ? (
+            {page.kind === 'soirees' && stagesOnly.length > 0 ? (
               <section className="mt-10">
                 <h2 className="text-lg font-bold mb-4">Stages à venir</h2>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  {page.stageEvents.map((e) => (
+                  {stagesOnly.map((e) => (
+                    <SeoEventCard key={e.id} event={e} town={page.cityName} />
+                  ))}
+                  {stageRemainder > 0 ? (
+                    <MysteryDownloadCard count={stageRemainder} label="stages" />
+                  ) : null}
+                </div>
+              </section>
+            ) : null}
+            {page.kind === 'soirees' && page.festivalEvents.length > 0 ? (
+              <section className="mt-10">
+                <h2 className="text-lg font-bold mb-4">Festivals à venir</h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {page.festivalEvents.map((e) => (
                     <SeoEventCard key={e.id} event={e} town={page.cityName} />
                   ))}
                 </div>
               </section>
             ) : null}
-            {(page.kind === 'soirees' || page.kind === 'stages') && page.soireePool.length > 0 ? (
+            {page.kind === 'stages' && page.festivalEvents.length > 0 ? (
+              <section className="mt-10">
+                <h2 className="text-lg font-bold mb-4">Festivals à venir</h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {page.festivalEvents.map((e) => (
+                    <SeoEventCard key={e.id} event={e} town={page.cityName} />
+                  ))}
+                </div>
+              </section>
+            ) : null}
+            {(page.kind === 'soirees' || page.kind === 'stages') && page.hyperlocalPool.length > 0 ? (
               <SeoHyperlocalBlocks
                 cityName={page.cityName}
-                futureSoirees={page.soireePool}
+                hyperlocalPool={page.hyperlocalPool}
                 classes={[]}
+                citySeries={page.citySeries}
               />
             ) : null}
+            {pastSoireesBlock(page)}
           </>
         )}
         {nearbyNav(page)}
-        <SeoFooterNav />
+        <SeoFooterNav style={page.style} citySlug={page.citySlug} cityName={page.cityName} nav={nav} />
       </main>
     </SeoShell>
   )
@@ -233,10 +287,12 @@ export function HubPage({
   page,
   updatedAt,
   cssHref,
+  nav,
 }: {
   page: HubPageModel
   updatedAt: string
   cssHref: string
+  nav: SeoNavModel
 }) {
   const title = `${STYLE_LABELS[page.style]} à ${page.cityName}`
   const canonical = `${SITE_ORIGIN}${page.path}`
@@ -292,7 +348,12 @@ export function HubPage({
             </a>
           ) : null}
         </div>
-        <SeoFooterNav />
+        <SeoFooterNav
+          style={page.style}
+          citySlug={page.citySlug}
+          cityName={page.cityName}
+          nav={nav}
+        />
       </main>
     </SeoShell>
   )

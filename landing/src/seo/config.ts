@@ -160,9 +160,11 @@ export function regionalWeekendPath(): string {
   return '/agenda/ce-week-end/'
 }
 
-export function seriesPagePath(seriesId: string): string {
-  const id8 = seriesId.replace(/-/g, '').slice(0, 8)
-  return `/series/${id8}/`
+export function seriesPagePath(citySlug: string, titleSlug: string, hash4: string): string {
+  const city = citySlug.replace(/[^a-z0-9-]/g, '')
+  const title = titleSlug.replace(/[^a-z0-9-]/g, '').slice(0, 48) || 'serie'
+  const h = hash4.replace(/[^a-f0-9]/gi, '').slice(0, 4) || '0000'
+  return `/series/${city}-${title}-${h}/`
 }
 
 export function neighborCities(citySlug: string, max = 5): ListedCity[] {

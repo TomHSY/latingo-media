@@ -68,7 +68,7 @@ Event stats, preview cards, class catalog, and SEO pages are fetched from `api.l
 
 **Stats window:** next 30 days, non-cancelled events. Venue count deduped by coordinates or city.
 
-**`event_type`:** mapped from `GET /events` onto homepage cards and SEO event cards (`landing/src/utils/event-types.ts`). Chips: **Stage**, **Festival**, **Soirée + stage**. Default soirée has no extra chip. Stages stay on `/soirees/` city pages (same feed as the app) — never mixed into `/cours/`.
+**`event_type`:** mapped from `GET /events` onto homepage cards and SEO event cards (`landing/src/utils/event-types.ts`). Chips: **Stage**, **Festival**, **Soirée + stage**. On SEO city pages: **soirées** grid = soirées + combos only; **stages** and **festivals** are separate subsections (no duplicates). Pure stages never appear in the main soirées grid.
 
 **Refresh schedule:**
 
@@ -127,12 +127,12 @@ Built by `landing/scripts/generate-seo-pages.ts` from `GET /events` + `GET /clas
 |---------|---------|
 | `/{salsa\|bachata\|kizomba}/{city}/` | Hub |
 | `…/cours/` | Weekly classes (schools, timetable by day, teacher, level) |
-| `…/soirees/` | Upcoming soirées + inline **stages à venir** block |
-| `…/stages/` | City stages slice (generated only if ≥3 upcoming stages for that style×city) |
-| `/stages/` | Regional stages hub (Sud-Ouest) |
+| `…/soirees/` | Upcoming soirées; subsections **stages** / **festivals** when data exists; hyperlocal blocks; collapsed **soirées passées** (10 links) |
+| `…/stages/` | City pure-stage slice (≥3 upcoming) |
+| `/stages/` | Regional hub: stages + combos, then festivals |
 | `/{city}/ce-week-end/` | This weekend (all styles) for listed city |
 | `/agenda/ce-week-end/` | Regional weekend agenda |
-| `/series/{id8}/` | Recurring series (when `series_id` has multiple dates) |
+| `/series/{city}-{slug}-{hash}/` | Detected recurring nights (`landing/src/seo/series.ts`: same venue + title similarity + cadence; `series_id` when API provides it) |
 | `/evenements/{date}-{city}-{id8}/` | Event teaser (past + future; street public; **no outbound** ticket/social links) |
 
 **Conversion:** single CTA `Télécharger LatinGo` on SEO pages (`seo-download.js`). Trust = rich on-page data (address, prof, level, horaires), not external links.

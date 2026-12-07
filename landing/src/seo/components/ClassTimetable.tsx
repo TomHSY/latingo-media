@@ -50,17 +50,27 @@ export function ClassTimetable({ classes, classTotal }: Props) {
           <h2 className="text-base font-bold text-butter mb-2 capitalize">{day}</h2>
           <ul className="rounded-2xl border border-border bg-background/80 divide-y divide-border overflow-hidden">
             {(grouped.get(day) ?? []).map((c) => (
-              <li key={c.id} className="px-4 py-4">
-                <p className="font-bold">{c.title}</p>
-                {c.schoolName ? <p className="text-butter text-sm mt-0.5">{c.schoolName}</p> : null}
-                <p className="text-secondary-text text-sm mt-1">
-                  {[timeRange(c), levelLabelFr(c.level), c.teacher ? `avec ${c.teacher}` : null]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-                <p className="text-secondary-text text-sm">
-                  {[c.locationLabel, c.address, c.city].filter(Boolean).join(' · ')}
-                </p>
+              <li key={c.id} className="px-4 py-4 flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-bold">{c.title}</p>
+                  {c.schoolName ? <p className="text-butter text-sm mt-0.5">{c.schoolName}</p> : null}
+                  <p className="text-secondary-text text-sm mt-1">
+                    {[timeRange(c), levelLabelFr(c.level), c.teacher ? `avec ${c.teacher}` : null]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                  <p className="text-secondary-text text-sm">
+                    {[c.locationLabel, c.address, c.city].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                <a
+                  href="#"
+                  data-download
+                  className="text-hot text-sm font-semibold hover:underline shrink-0"
+                  aria-label={`Plus d'infos sur ${c.title}`}
+                >
+                  Plus d&apos;infos
+                </a>
               </li>
             ))}
           </ul>

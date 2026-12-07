@@ -42,18 +42,41 @@ export function eventTypeChipClass(types: string[] | null | undefined): string {
   }
 }
 
-export function soireesBucketHasStages(events: { eventType?: string[] | null }[]): boolean {
-  return events.some((e) => {
-    const b = eventTypeBucket(e.eventType)
-    return b === 'stage' || b === 'combo' || b === 'festival'
-  })
+/** Soirées grid: soirée, null/unknown, concert, combo — not pure stage or festival. */
+export function isSoireeListing(event: { eventType?: string[] | null }): boolean {
+  const b = eventTypeBucket(event.eventType)
+  return b === 'soiree' || b === 'combo'
 }
 
-export function soireesSliceNoun(events: { eventType?: string[] | null }[]): string {
-  return soireesBucketHasStages(events) ? 'Soirées et stages' : 'Soirées'
+export function isPureStage(event: { eventType?: string[] | null }): boolean {
+  return eventTypeBucket(event.eventType) === 'stage'
 }
 
-export function isStageLikeEvent(event: { eventType?: string[] | null }): boolean {
+export function isFestival(event: { eventType?: string[] | null }): boolean {
+  return eventTypeBucket(event.eventType) === 'festival'
+}
+
+export function hasComboEvents(events: { eventType?: string[] | null }[]): boolean {
+  return events.some((e) => eventTypeBucket(e.eventType) === 'combo')
+}
+
+/** Regional /stages/ hub: stages + combos + festivals (dated learning events). */
+export function isStageHubListing(event: { eventType?: string[] | null }): boolean {
   const b = eventTypeBucket(event.eventType)
   return b === 'stage' || b === 'combo' || b === 'festival'
+}
+
+/** @deprecated Use isStageHubListing or isPureStage explicitly. */
+export function isStageLikeEvent(event: { eventType?: string[] | null }): boolean {
+  return isStageHubListing(event)
+}
+
+/** @deprecated Use hasComboEvents */
+export function soireesBucketHasStages(events: { eventType?: string[] | null }[]): boolean {
+  return hasComboEvents(events)
+}
+
+/** @deprecated */
+export function soireesSliceNoun(events: { eventType?: string[] | null }[]): string {
+  return hasComboEvents(events) ? 'Soirées et stages' : 'Soirées'
 }
