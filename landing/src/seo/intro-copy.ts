@@ -28,17 +28,24 @@ export function levelLabelFr(level: string | null | undefined): string | null {
   return LEVEL_MAP[key] ?? level.trim()
 }
 
+/** Extra line under slice intro (hub uses cards instead — no summary line). */
 export function stylePageSummary(
-  classTotal: number,
-  soireeTotal: number,
+  _classTotal: number,
+  _soireeTotal: number,
   hasCombo?: boolean,
 ): string {
-  const pills: string[] = []
-  if (soireeTotal > 0) pills.push(`${soireeTotal} soirée${soireeTotal > 1 ? 's' : ''}`)
-  if (classTotal > 0) pills.push(`${classTotal} cours`)
-  if (pills.length === 0) return ''
-  const base = pills.join(' · ') + ' · 30 jours'
-  return hasCombo ? `${base} · soirées SBK` : base
+  return hasCombo ? 'Dont soirées SBK dans la liste.' : ''
+}
+
+/** Append catalogue stats to intro as one paragraph (no separate chips). */
+export function introWithStats(intro: string, statsLine: string): string {
+  const base = intro.trim()
+  const stats = statsLine.trim()
+  if (!stats) return base
+  if (!base) return stats.endsWith('.') ? stats : `${stats}.`
+  const joiner = base.endsWith('.') ? ' ' : '. '
+  const tail = stats.endsWith('.') ? stats : `${stats}.`
+  return `${base}${joiner}${tail}`
 }
 
 export function metaDescriptionFromIntro(intro: string): string {

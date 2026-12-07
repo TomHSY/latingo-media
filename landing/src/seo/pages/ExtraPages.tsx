@@ -12,6 +12,7 @@ import { MysteryDownloadCard, SeoEventCard } from '../components/SeoCards'
 import { SeoFooterNav } from '../components/SeoFooterNav'
 import { SeoPageHero, SeoShell, SeoUpdatedFootnote } from '../components/SeoShell'
 import { SITE_ORIGIN } from '../config'
+import { introWithStats } from '../intro-copy'
 import { displayTitle, formatParisDateTime } from '../text'
 
 const WEEKDAY_FR = [
@@ -63,8 +64,10 @@ export function RegionalStagesPage({
         <SeoPageHero
           cityName="Sud-Ouest"
           title={title}
-          intro="LatinGo recense les stages et festivals salsa, bachata et kizomba du Sud-Ouest. Dates à venir ci-dessous."
-          statPills={[`${model.stageTotal + model.festivalTotal} événements · 30 jours`]}
+          intro={introWithStats(
+            'LatinGo recense les stages et festivals salsa, bachata et kizomba du Sud-Ouest. Dates à venir ci-dessous.',
+            `${model.stageTotal + model.festivalTotal} événements listés`,
+          )}
         />
         {model.stageEvents.length > 0 ? (
           <section className="mb-10">
@@ -135,12 +138,12 @@ export function WeekendPage({
         <SeoPageHero
           cityName={cityName}
           title={title}
-          intro={
+          intro={introWithStats(
             isRegional
               ? 'Les soirées et stages SBK prévus ce week-end dans la région LatinGo.'
-              : `Les soirées et stages à ${page.cityName} pour ce week-end.`
-          }
-          statPills={[`${page.events.length} événements`]}
+              : `Les soirées et stages à ${page.cityName} pour ce week-end.`,
+            `${page.events.length} événements listés`,
+          )}
         />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {page.events.map((e) => (
@@ -191,8 +194,10 @@ export function SeriesPage({
         <SeoPageHero
           cityName={page.cityName}
           title={title}
-          intro={`Soirée récurrente les ${wd}s à ${page.placeLabel} (${cadence}). Prochaines dates et historique sur LatinGo.`}
-          statPills={[`${page.events.length} dates référencées`]}
+          intro={introWithStats(
+            `Série à ${page.placeLabel} : prochaines dates et historique sur LatinGo.`,
+            `${page.events.length} dates référencées`,
+          )}
         />
         {upcoming.length > 0 ? (
           <section className="mb-8">

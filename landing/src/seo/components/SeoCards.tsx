@@ -4,7 +4,7 @@ void React.createElement
 
 import type { AssignedEvent } from '../build-model'
 import type { CatalogClass } from '../../types/catalog'
-import { DANCE_STYLES } from '../config'
+import { DANCE_STYLES, STYLE_LABELS, type DanceStyle } from '../config'
 import { displayTitle, formatEventWhenLabel, formatParisDayMonth } from '../text'
 type MysteryProps = {
   count: number
@@ -31,6 +31,14 @@ const STYLE_DOT: Record<string, string> = {
   salsa: 'bg-coral',
   bachata: 'bg-[#FFB830]',
   kizomba: 'bg-purple-400',
+}
+
+/** SBK only when all three styles; otherwise list style names (e.g. Salsa · Bachata). */
+export function styleLineForEvent(styles: DanceStyle[]): string {
+  const ordered = DANCE_STYLES.filter((s) => styles.includes(s))
+  if (ordered.length === 0) return 'Soirée'
+  if (ordered.length >= 3) return 'SBK'
+  return ordered.map((s) => STYLE_LABELS[s]).join(' · ')
 }
 
 export function SeoEventCard({
@@ -75,13 +83,7 @@ export function SeoEventCard({
         <p className="text-secondary-text text-xs md:text-sm mt-1 line-clamp-1">{town}</p>
         <div className="flex items-center gap-1.5 mt-2">
           <span className={`h-2 w-2 rounded-full shrink-0 ${dotClass}`} aria-hidden />
-          <span className="text-xs text-muted">
-            {event.styles.length > 1
-              ? 'SBK'
-              : primaryStyle
-                ? primaryStyle.charAt(0).toUpperCase() + primaryStyle.slice(1)
-                : 'Soirée'}
-          </span>
+          <span className="text-xs text-muted">{styleLineForEvent(event.styles)}</span>
         </div>
       </div>
     </a>

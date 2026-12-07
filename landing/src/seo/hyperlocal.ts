@@ -17,6 +17,7 @@ export const WEEKDAY_SHORT = ['D', 'L', 'M', 'M', 'J', 'V', 'S'] as const
 export type RecurringNight = {
   weekday: string
   weekdayIndex: number
+  occurrenceCount: number
   title: string
   place: string
   timeLabel: string
@@ -92,6 +93,7 @@ export function recurringNightsFromSeries(series: DetectedSeries[], reference = 
     out.push({
       weekday: wd.charAt(0).toUpperCase() + wd.slice(1),
       weekdayIndex: s.weekday,
+      occurrenceCount: live.length,
       title: displayTitle(s.title),
       place: s.placeLabel,
       timeLabel,

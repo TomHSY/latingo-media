@@ -11,7 +11,13 @@ import { SeoPageHero, SeoShell, SeoUpdatedFootnote } from '../components/SeoShel
 import { SITE_ORIGIN, STYLE_LABELS, type DanceStyle } from '../config'
 import { schemaDateTime, displayTitle, formatParisDateTime } from '../text'
 import { styleSwitcherActiveClass, styleSwitcherIdleClass } from '../../utils/style-chips'
-import { hubPageIntro, metaDescriptionFromIntro, slicePageIntro, stylePageSummary } from '../intro-copy'
+import {
+  hubPageIntro,
+  introWithStats,
+  metaDescriptionFromIntro,
+  slicePageIntro,
+  stylePageSummary,
+} from '../intro-copy'
 
 type SliceProps = {
   page: SlicePageModel
@@ -40,14 +46,17 @@ function sliceNav(page: SlicePageModel) {
   if (tabs.length <= 1 && page.otherStyles.length === 0) return null
 
   return (
-    <nav className="mb-6 space-y-3" aria-label="Navigation">
+    <nav
+      className="mb-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-3"
+      aria-label="Navigation"
+    >
       {tabs.length > 1 ? (
-        <div className="inline-flex p-1 rounded-full bg-white/5 border border-white/10 gap-1 flex-wrap">
+        <div className="inline-flex p-1 rounded-full bg-white/5 border border-white/10 gap-1 shrink-0">
           {tabs.map((t) =>
             t.active ? (
               <span
                 key={t.key}
-                className="px-4 py-2.5 rounded-full text-sm font-bold bg-hot text-white min-h-[44px] inline-flex items-center"
+                className="px-4 py-2.5 rounded-full text-sm font-bold bg-butter text-background min-h-[44px] inline-flex items-center"
               >
                 {t.label}
               </span>
@@ -64,7 +73,7 @@ function sliceNav(page: SlicePageModel) {
         </div>
       ) : null}
       {page.otherStyles.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 sm:ml-auto">
           <span
             className={`text-sm px-4 py-2 rounded-full border font-bold min-h-[44px] inline-flex items-center ${styleSwitcherActiveClass(page.style)}`}
           >
@@ -147,16 +156,14 @@ export function SlicePage({ page, updatedAt, cssHref, nav }: SliceProps) {
       : `à ${page.cityName}`
   const title = `${noun} ${STYLE_LABELS[page.style].toLowerCase()} ${place}`
   const canonical = `${SITE_ORIGIN}${page.path}`
-  const intro = slicePageIntro(page)
+  const introBase = slicePageIntro(page)
   const statsLine = stylePageSummary(
     page.classTotal,
     page.kind === 'stages' ? page.stageTotal : page.soireeTotal,
     page.hasCombo,
   )
-  const statPills = statsLine
-    ? statsLine.split('·').map((s) => s.trim()).filter(Boolean)
-    : undefined
-  const metaDescription = metaDescriptionFromIntro(intro)
+  const intro = introWithStats(introBase, statsLine)
+  const metaDescription = metaDescriptionFromIntro(introBase)
 
   const eventListForSchema =
     page.kind === 'cours'
@@ -232,7 +239,7 @@ export function SlicePage({ page, updatedAt, cssHref, nav }: SliceProps) {
       jsonLd={jsonLd}
     >
       <main className="max-w-6xl mx-auto px-4 py-6 pb-12">
-        <SeoPageHero cityName={page.cityName} title={title} intro={intro} statPills={statPills} />
+        <SeoPageHero cityName={page.cityName} title={title} intro={intro} />
         {sliceNav(page)}
 
         {page.kind === 'cours' ? (
@@ -314,10 +321,6 @@ export function HubPage({
   const title = `${STYLE_LABELS[page.style]} à ${page.cityName}`
   const canonical = `${SITE_ORIGIN}${page.path}`
   const intro = hubPageIntro(page.style, page.cityName)
-  const statsLine = stylePageSummary(page.classTotal, page.soireeTotal)
-  const statPills = statsLine
-    ? statsLine.split('·').map((s) => s.trim()).filter(Boolean)
-    : undefined
   const metaDescription = metaDescriptionFromIntro(intro)
 
   const jsonLd = {
@@ -339,7 +342,7 @@ export function HubPage({
       jsonLd={jsonLd}
     >
       <main className="max-w-3xl mx-auto px-4 py-6 pb-12">
-        <SeoPageHero cityName={page.cityName} title={title} intro={intro} statPills={statPills} />
+        <SeoPageHero cityName={page.cityName} title={title} intro={intro} />
         <div className="grid sm:grid-cols-2 gap-4">
           {page.coursPath ? (
             <a

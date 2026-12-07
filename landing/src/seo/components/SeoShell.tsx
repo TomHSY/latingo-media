@@ -59,10 +59,10 @@ export function SeoShell({
         />
       </head>
       <body className="relative min-h-screen bg-[#171214] text-primary-text font-sans antialiased">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-56 sm:h-72 -z-10 overflow-hidden" aria-hidden>
-          <img src={hero.image} alt="" className="h-full w-full object-cover object-top opacity-70" />
-          <div className={`absolute inset-0 ${hero.overlayClass}`} />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#171214]/40 to-[#171214]" />
+        <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden>
+          <img src={hero.image} alt="" className="h-full w-full object-cover object-center" />
+          <div className={`absolute inset-0 ${hero.overlayClass} opacity-40`} />
+          <div className="absolute inset-0 bg-[#171214]/45" />
         </div>
         <SeoTopBar />
         {children}
@@ -100,12 +100,10 @@ export function SeoPageHero({
   cityName,
   title,
   intro,
-  statPills,
 }: {
   cityName: string
   title: string
   intro?: string
-  statPills?: string[]
 }) {
   return (
     <header className="mb-8 pt-6">
@@ -117,19 +115,7 @@ export function SeoPageHero({
       </p>
       <h1 className="text-2xl md:text-4xl font-bold mb-3 text-balance leading-tight">{title}</h1>
       {intro ? (
-        <p className="text-secondary-text text-base md:text-lg mb-4 leading-relaxed max-w-3xl">{intro}</p>
-      ) : null}
-      {statPills && statPills.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {statPills.map((pill) => (
-            <span
-              key={pill}
-              className="text-xs md:text-sm font-semibold px-3 py-1.5 rounded-full bg-white/10 text-primary-text border border-white/10"
-            >
-              {pill}
-            </span>
-          ))}
-        </div>
+        <p className="text-secondary-text text-base md:text-lg leading-relaxed max-w-3xl">{intro}</p>
       ) : null}
     </header>
   )
@@ -155,11 +141,6 @@ export function SeoHeader({
   stats?: string
   updatedAt: string
 }) {
-  const pills = stats
-    ? stats
-        .split('·')
-        .map((s) => s.trim())
-        .filter(Boolean)
-    : undefined
-  return <SeoPageHero cityName={cityName} title={title} intro={intro} statPills={pills} />
+  const merged = stats?.trim() ? `${intro?.trim() ?? ''}${intro?.trim().endsWith('.') ? ' ' : '. '}${stats.trim()}.` : intro
+  return <SeoPageHero cityName={cityName} title={title} intro={merged} />
 }

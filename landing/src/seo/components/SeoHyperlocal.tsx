@@ -42,7 +42,7 @@ export function SeoHyperlocalBlocks({ cityName, venueStats, classes, citySeries 
               <span
                 key={`${label}-${i}`}
                 className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                  activeDays.has(i) ? 'bg-hot text-white' : 'bg-white/5'
+                  activeDays.has(i) ? 'bg-butter text-background' : 'bg-white/5'
                 }`}
               >
                 {label}
@@ -57,7 +57,8 @@ export function SeoHyperlocalBlocks({ cityName, venueStats, classes, citySeries 
               >
                 <div className="min-w-0">
                   <p className="text-butter text-sm font-semibold">
-                    Tous les {n.weekday.toLowerCase()}s{n.timeLabel ? ` · ${n.timeLabel}` : ''}
+                    {n.occurrenceCount} date{n.occurrenceCount > 1 ? 's référencées' : ' référencée'}
+                    {n.timeLabel ? ` · ${n.timeLabel}` : ''}
                   </p>
                   <a href={n.seriesPath} className="font-medium text-primary-text hover:text-hot line-clamp-2">
                     {n.title}

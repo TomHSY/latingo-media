@@ -37,11 +37,11 @@ export function styleChipClass(label: string): string {
 /** Filled chip for style switcher (current page) */
 export function styleSwitcherActiveClass(slug: string): string {
   const map: Record<string, string> = {
-    salsa: 'bg-hot text-white border-hot',
+    salsa: 'bg-coral text-white border-coral',
     bachata: 'bg-[#FFB830] text-background border-[#FFB830]',
     kizomba: 'bg-purple-500 text-white border-purple-500',
   }
-  return map[slug] ?? 'bg-hot text-white border-hot'
+  return map[slug] ?? 'bg-coral text-white border-coral'
 }
 
 export function styleSwitcherIdleClass(slug: string): string {
