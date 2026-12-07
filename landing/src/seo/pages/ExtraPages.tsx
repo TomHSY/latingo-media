@@ -38,7 +38,8 @@ export function RegionalStagesPage({
   const description =
     'Stages et festivals SBK à venir dans le Pays Basque, les Landes et le Béarn — LatinGo.'
   const stageRemainder = model.stageTotal - model.stageEvents.length
-  const allListed = [...model.stageEvents, ...model.festivalEvents]
+  const comboRemainder = model.comboTotal - model.comboEvents.length
+  const allListed = [...model.stageEvents, ...model.comboEvents, ...model.festivalEvents]
 
   return (
     <SeoShell
@@ -66,7 +67,7 @@ export function RegionalStagesPage({
           title={title}
           intro={introWithStats(
             'LatinGo recense les stages et festivals salsa, bachata et kizomba du Sud-Ouest. Dates à venir ci-dessous.',
-            `${model.stageTotal + model.festivalTotal} événements listés`,
+            `${model.stageTotal + model.comboTotal + model.festivalTotal} événements listés`,
           )}
         />
         {model.stageEvents.length > 0 ? (
@@ -77,6 +78,17 @@ export function RegionalStagesPage({
                 <SeoEventCard key={e.id} event={e} town={e.assignment.listedCity.name} />
               ))}
               <MysteryDownloadCard count={stageRemainder} label="stages" />
+            </div>
+          </section>
+        ) : null}
+        {model.comboEvents.length > 0 ? (
+          <section className="mb-10">
+            <h2 className="text-lg font-bold mb-4">Soirées avec stage</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {model.comboEvents.map((e) => (
+                <SeoEventCard key={e.id} event={e} town={e.assignment.listedCity.name} />
+              ))}
+              <MysteryDownloadCard count={comboRemainder} label="événements" />
             </div>
           </section>
         ) : null}

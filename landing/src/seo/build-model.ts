@@ -95,9 +95,12 @@ export type HubPageModel = {
 
 export type RegionalStagesModel = {
   path: string
+  /** Pure stages only (preview). */
   stageEvents: AssignedEvent[]
-  festivalEvents: AssignedEvent[]
   stageTotal: number
+  comboEvents: AssignedEvent[]
+  comboTotal: number
+  festivalEvents: AssignedEvent[]
   festivalTotal: number
 }
 
@@ -529,23 +532,23 @@ export function buildSeoModel(catalog: CatalogData, reference = new Date()): Seo
     }
   }
 
-  const hubStageEvents = futureListed
-    .filter((e) => {
-      const b = eventTypeBucket(e.eventType)
-      return b === 'stage' || b === 'combo'
-    })
-    .sort((a, b) => a.startDatetime.localeCompare(b.startDatetime))
-  const hubFestivalEvents = futureListed
-    .filter((e) => isFestival(e))
-    .sort((a, b) => a.startDatetime.localeCompare(b.startDatetime))
+  const byDate = (a: AssignedEvent, b: AssignedEvent) =>
+    a.startDatetime.localeCompare(b.startDatetime)
+  const hubPureStages = futureListed.filter((e) => isPureStage(e)).sort(byDate)
+  const hubComboStages = futureListed
+    .filter((e) => eventTypeBucket(e.eventType) === 'combo')
+    .sort(byDate)
+  const hubFestivalEvents = futureListed.filter((e) => isFestival(e)).sort(byDate)
 
   const regionalStages: RegionalStagesModel | null =
-    hubStageEvents.length > 0 || hubFestivalEvents.length > 0
+    hubPureStages.length > 0 || hubComboStages.length > 0 || hubFestivalEvents.length > 0
       ? {
           path: regionalStagesPath(),
-          stageEvents: hubStageEvents.slice(0, STAGE_PREVIEW_CAP),
+          stageEvents: hubPureStages.slice(0, STAGE_PREVIEW_CAP),
+          stageTotal: hubPureStages.length,
+          comboEvents: hubComboStages.slice(0, STAGE_PREVIEW_CAP),
+          comboTotal: hubComboStages.length,
           festivalEvents: hubFestivalEvents.slice(0, STAGE_PREVIEW_CAP),
-          stageTotal: hubStageEvents.length,
           festivalTotal: hubFestivalEvents.length,
         }
       : null
