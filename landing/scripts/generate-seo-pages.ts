@@ -7,6 +7,7 @@ import { buildSeoModel } from '../src/seo/build-model'
 import { SITE_ORIGIN } from '../src/seo/config'
 import { renderLlmsTxt } from '../src/seo/llms-txt'
 import { EventPage } from '../src/seo/pages/EventPage'
+import { RegionalStagesPage, SeriesPage, WeekendPage } from '../src/seo/pages/ExtraPages'
 import { HubPage, SlicePage } from '../src/seo/pages/StylePage'
 import type { CatalogData } from '../src/types/catalog'
 
@@ -47,19 +48,12 @@ function formatUpdated(iso: string): string {
   }).format(d)
 }
 
-function sitemapLastMod(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return new Date().toISOString().slice(0, 10)
-  return d.toISOString().slice(0, 10)
-}
-
-function writeSitemap(urls: string[], fetchedAt: string) {
-  const lastmod = sitemapLastMod(fetchedAt)
-  const body = urls
-    .map(
-      (path) =>
-        `  <url><loc>${SITE_ORIGIN}${path}</loc><lastmod>${lastmod}</lastmod></url>`,
-    )
+function writeSitemap(paths: string[], lastMods: Record<string, string>, defaultLastMod: string) {
+  const body = paths
+    .map((path) => {
+      const lastmod = lastMods[path] ?? defaultLastMod
+      return `  <url><loc>${SITE_ORIGIN}${path}</loc><lastmod>${lastmod}</lastmod></url>`
+    })
     .join('\n')
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -74,18 +68,23 @@ function main() {
   const model = buildSeoModel(catalog)
   const cssHref = readCssHref()
   const updatedAt = formatUpdated(catalog.fetchedAt)
+  const defaultLastMod = catalog.fetchedAt.slice(0, 10)
   const sitemapPaths = new Set<string>(['/'])
+
+  const lastMods: Record<string, string> = { ...model.sitemapLastMod }
 
   for (const page of model.hubPages) {
     const html = renderToStaticMarkup(createElement(HubPage, { page, updatedAt, cssHref }))
     writePage(page.path.replace(/^\//, '').replace(/\/$/, ''), html)
     sitemapPaths.add(page.path)
+    lastMods[page.path] = defaultLastMod
   }
 
   for (const page of model.slicePages) {
     const html = renderToStaticMarkup(createElement(SlicePage, { page, updatedAt, cssHref }))
     writePage(page.path.replace(/^\//, '').replace(/\/$/, ''), html)
     sitemapPaths.add(page.path)
+    lastMods[page.path] = defaultLastMod
   }
 
   for (const event of model.assignedEvents) {
@@ -97,10 +96,35 @@ function main() {
     sitemapPaths.add(event.wwwPath)
   }
 
-  writeSitemap([...sitemapPaths].sort(), catalog.fetchedAt)
+  if (model.regionalStages) {
+    const html = renderToStaticMarkup(
+      createElement(RegionalStagesPage, { model: model.regionalStages, updatedAt, cssHref }),
+    )
+    writePage('stages', html)
+    sitemapPaths.add(model.regionalStages.path)
+    lastMods[model.regionalStages.path] = defaultLastMod
+  }
+
+  for (const page of model.weekendPages) {
+    const html = renderToStaticMarkup(createElement(WeekendPage, { page, updatedAt, cssHref }))
+    const rel = page.path.replace(/^\//, '').replace(/\/$/, '')
+    writePage(rel, html)
+    sitemapPaths.add(page.path)
+    lastMods[page.path] = defaultLastMod
+  }
+
+  for (const page of model.seriesPages) {
+    const html = renderToStaticMarkup(createElement(SeriesPage, { page, updatedAt, cssHref }))
+    const rel = page.path.replace(/^\//, '').replace(/\/$/, '')
+    writePage(rel, html)
+    sitemapPaths.add(page.path)
+    lastMods[page.path] = defaultLastMod
+  }
+
+  writeSitemap([...sitemapPaths].sort(), lastMods, defaultLastMod)
   writeFileSync(join(DIST, 'llms.txt'), renderLlmsTxt(model.manifest), 'utf8')
   console.log(
-    `Wrote ${model.hubPages.length} hubs, ${model.slicePages.length} slice pages, ${model.assignedEvents.length} event pages, sitemap (${sitemapPaths.size} URLs), llms.txt`,
+    `Wrote ${model.hubPages.length} hubs, ${model.slicePages.length} slice pages, ${model.assignedEvents.length} event pages, ${model.weekendPages.length} weekend, ${model.seriesPages.length} series, sitemap (${sitemapPaths.size} URLs), llms.txt`,
   )
 }
 

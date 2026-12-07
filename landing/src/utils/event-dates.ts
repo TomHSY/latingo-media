@@ -107,3 +107,39 @@ export function formatEventWhen(isoString: string, reference = new Date()): stri
 
   return `${formatParisWeekday(date)} ${formatParisDayMonth(date)} · ${time}`
 }
+
+/** Upcoming Fri 00:00 → Sun 23:59:59 Paris (from `reference`, roll forward if past Sunday). */
+export function upcomingWeekendRangeParis(reference = new Date()): { startMs: number; endMs: number } {
+  const label = getParisDateLabel(reference)
+  const base = new Date(`${label}T12:00:00`)
+  const wd = new Intl.DateTimeFormat('en-US', { timeZone: PARIS_TZ, weekday: 'short' }).format(base)
+  const map: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
+  const day = map[wd] ?? 0
+  let daysUntilFri = (5 - day + 7) % 7
+  if (day === 6 || day === 0) {
+    // Fri–Sun window containing today
+    const friOffset = day === 0 ? -2 : -1
+    const fri = new Date(base)
+    fri.setDate(fri.getDate() + friOffset)
+    fri.setHours(0, 0, 0, 0)
+    const sun = new Date(fri)
+    sun.setDate(sun.getDate() + 2)
+    sun.setHours(23, 59, 59, 999)
+    return { startMs: fri.getTime(), endMs: sun.getTime() }
+  }
+  if (daysUntilFri === 0 && reference.getHours() >= 12) {
+    // optional: keep current weekend logic
+  }
+  const fri = new Date(base)
+  fri.setDate(fri.getDate() + daysUntilFri)
+  fri.setHours(0, 0, 0, 0)
+  const sun = new Date(fri)
+  sun.setDate(sun.getDate() + 2)
+  sun.setHours(23, 59, 59, 999)
+  return { startMs: fri.getTime(), endMs: sun.getTime() }
+}
+
+export function eventInWeekendRange(iso: string, range: { startMs: number; endMs: number }): boolean {
+  const t = new Date(iso).getTime()
+  return t >= range.startMs && t <= range.endMs
+}

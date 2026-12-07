@@ -66,7 +66,7 @@ Aligned with Instagram calendar ([CONTEXT.md](CONTEXT.md)): Thursday lens cycle 
 
 - **Reels / video** — no automated pipeline. IRL footage banked manually; publish via Instagram app or separate tooling.
 - **Story link stickers** — PNGs have no ticket link or sticker. The founder posts the JPEG by hand.
-- **Landing SEO / GEO** — shipped (www style/event HTML, sitemap `lastmod`, robots AI bots, generated `llms.txt`, Sud-Ouest homepage title, stage chips). Remaining: Search Console recrawl of `/` + Bayonne salsa URLs; Bing Webmaster; apex teaser `noindex`/canonical in latingo-app (see [LANDING.md](../LANDING.md) § Outside this repo).
+- **Landing SEO / GEO** — Phase A–B in progress per [SEO-GEO.md](SEO-GEO.md): durable event pages, cours/stages enrichment, schema fixes, maillage, ce-week-end, hyperlocal blocks. Founder: GSC/Bing sitemap + index requests (checklist in SEO-GEO). Apex teaser `noindex`/canonical in latingo-app (see [LANDING.md](../LANDING.md)).
 
 ## Future ideas
 

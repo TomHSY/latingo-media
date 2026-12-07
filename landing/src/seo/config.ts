@@ -29,6 +29,9 @@ export const RADIUS_KM = 10
 export const AROUND_KM = 20
 export const SOIREE_PREVIEW_CAP = 3
 export const CLASS_PREVIEW_CAP = 6
+export const CLASS_DISPLAY_CAP = 80
+export const STAGE_CITY_MIN = 3
+export const STAGE_PREVIEW_CAP = 12
 export const SITE_ORIGIN = 'https://www.latingo.fr'
 
 export const STYLE_HERO: Record<
@@ -135,7 +138,7 @@ export function styleSlugFromDance(slug: string | undefined, label?: string): Da
   return null
 }
 
-export type SeoSlice = 'cours' | 'soirees'
+export type SeoSlice = 'cours' | 'soirees' | 'stages'
 
 export function styleHubPath(style: DanceStyle, citySlug: string): string {
   return `/${style}/${citySlug}/`
@@ -143,6 +146,33 @@ export function styleHubPath(style: DanceStyle, citySlug: string): string {
 
 export function styleSlicePath(style: DanceStyle, citySlug: string, slice: SeoSlice): string {
   return `/${style}/${citySlug}/${slice}/`
+}
+
+export function regionalStagesPath(): string {
+  return '/stages/'
+}
+
+export function cityWeekendPath(citySlug: string): string {
+  return `/${citySlug}/ce-week-end/`
+}
+
+export function regionalWeekendPath(): string {
+  return '/agenda/ce-week-end/'
+}
+
+export function seriesPagePath(seriesId: string): string {
+  const id8 = seriesId.replace(/-/g, '').slice(0, 8)
+  return `/series/${id8}/`
+}
+
+export function neighborCities(citySlug: string, max = 5): ListedCity[] {
+  const hub = cityBySlug(citySlug)
+  if (!hub) return []
+  return LISTED_CITIES.filter((c) => c.slug !== citySlug)
+    .map((c) => ({ city: c, km: distanceKm(hub.lat, hub.lng, c.lat, c.lng) }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, max)
+    .map((x) => x.city)
 }
 
 export function eventPagePath(

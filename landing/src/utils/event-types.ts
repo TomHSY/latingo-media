@@ -52,3 +52,8 @@ export function soireesBucketHasStages(events: { eventType?: string[] | null }[]
 export function soireesSliceNoun(events: { eventType?: string[] | null }[]): string {
   return soireesBucketHasStages(events) ? 'Soirées et stages' : 'Soirées'
 }
+
+export function isStageLikeEvent(event: { eventType?: string[] | null }): boolean {
+  const b = eventTypeBucket(event.eventType)
+  return b === 'stage' || b === 'combo' || b === 'festival'
+}

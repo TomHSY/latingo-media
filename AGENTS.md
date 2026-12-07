@@ -33,7 +33,7 @@ npx playwright install chromium
 | `npm run publish:thursday-stages-if-approved` | Publish stages pack after founder review |
 | `npm run render:test` | Mock-data render |
 | `npm run render:store` | App Store & Play Store screenshot set + Play feature graphic |
-| `npm run render:facebook-cover` | Facebook Page cover (1640×720; cream/ink/salmon + overlay; Ink is the upload) |
+| `npm run render:facebook-cover` | Facebook Page cover (1640×1000; cream/ink/salmon + overlay; Ink is the upload) |
 | `npm run test:api` | API diagnostic |
 | `npm run preview` | Preview server at localhost:3456 |
 | `npm run typecheck` | TypeScript check |
@@ -60,6 +60,7 @@ Deployed to GitHub Pages at `www.latingo.fr` on push to `main`.
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Render pipeline, project layout |
 | [docs/CONVENTIONS.md](docs/CONVENTIONS.md) | Party chart (Noche leftover: thursday-concepts + brand boards) |
 | [docs/LANDING.md](docs/LANDING.md) | Marketing site, SEO/GEO, `llms.txt` generator |
+| [docs/strategy/SEO-GEO.md](docs/strategy/SEO-GEO.md) | SEO/GEO audit, decisions, GSC checklist, authority playbook |
 | [docs/strategy/](docs/strategy/) | Brand voice, decisions, roadmap, [THURSDAY-LENS.md](docs/strategy/THURSDAY-LENS.md) |
 
 ## Scope rules

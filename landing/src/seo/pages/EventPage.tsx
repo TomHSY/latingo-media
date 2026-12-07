@@ -2,8 +2,9 @@ import React from 'react'
 
 void React.createElement
 import type { AssignedEvent } from '../build-model'
-import { SITE_ORIGIN } from '../config'
-import { formatParisDateTime, publicDescription } from '../text'
+import { SITE_ORIGIN, styleSlicePath } from '../config'
+import { placeNameFromAddress } from '../place'
+import { formatParisDateTime, publicDescription, schemaDateTime } from '../text'
 import { styleChipClass } from '../../utils/style-chips'
 import { eventTypeBucket } from '../../utils/event-types'
 
@@ -22,6 +23,7 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
       ? `${event.assignment.actualTown}, près de ${event.assignment.listedCity.name}`
       : event.assignment.listedCity.name
   const locationAddress = event.address?.trim() || undefined
+  const placeName = placeNameFromAddress(locationAddress, town)
   const typeBucket = eventTypeBucket(event.eventType)
   const eventKeywords =
     typeBucket === 'stage' || typeBucket === 'combo'
@@ -30,16 +32,38 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
         ? ['festival', 'danse latine']
         : undefined
 
-  const jsonLd = {
+  const primaryStyle = event.styles[0] ?? 'salsa'
+  const citySoireesPath = styleSlicePath(primaryStyle, event.assignment.listedCity.slug, 'soirees')
+
+  const eventStatusUrl =
+    event.status === 'cancelled'
+      ? 'https://schema.org/EventCancelled'
+      : event.isPast
+        ? 'https://schema.org/EventScheduled'
+        : 'https://schema.org/EventScheduled'
+
+  const offers =
+    event.price != null && event.price.trim()
+      ? {
+          '@type': 'Offer',
+          price: event.price.replace(/[^\d,.]/g, '').replace(',', '.') || '0',
+          priceCurrency: 'EUR',
+          url: canonical,
+          availability: 'https://schema.org/InStock',
+        }
+      : undefined
+
+  const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: event.title.trim(),
-    startDate: event.startDatetime,
-    ...(event.endDatetime ? { endDate: event.endDatetime } : {}),
-    eventStatus: 'https://schema.org/EventScheduled',
+    startDate: schemaDateTime(event.startDatetime),
+    ...(event.endDatetime ? { endDate: schemaDateTime(event.endDatetime) } : {}),
+    eventStatus: eventStatusUrl,
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: {
       '@type': 'Place',
-      name: town,
+      name: placeName,
       address: locationAddress
         ? {
             '@type': 'PostalAddress',
@@ -56,7 +80,16 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
     description: description || undefined,
     ...(eventKeywords ? { keywords: eventKeywords.join(', ') } : {}),
     image: event.imageUrl || undefined,
-    organizer: {
+    ...(offers ? { offers } : {}),
+    ...(event.organizerName
+      ? {
+          organizer: {
+            '@type': 'Organization',
+            name: event.organizerName,
+          },
+        }
+      : {}),
+    publisher: {
       '@type': 'Organization',
       name: 'LatinGo',
       url: SITE_ORIGIN,
@@ -111,6 +144,21 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
             />
           </header>
 
+          {event.status === 'cancelled' ? (
+            <p className="mb-4 rounded-xl border border-hot/40 bg-hot/10 px-4 py-3 text-sm font-semibold text-hot">
+              Événement annulé
+              {event.cancellationReason ? ` — ${event.cancellationReason}` : ''}
+            </p>
+          ) : null}
+          {event.isPast && event.status !== 'cancelled' ? (
+            <p className="mb-4 rounded-xl border border-border bg-surface/80 px-4 py-3 text-sm text-secondary-text">
+              Cet événement est passé.{' '}
+              <a href={citySoireesPath} className="text-hot font-semibold hover:underline">
+                Voir les prochaines soirées à {event.assignment.listedCity.name}
+              </a>
+            </p>
+          ) : null}
+
           <article className="rounded-2xl border border-border bg-surface overflow-hidden">
             <div className="aspect-[4/3] md:aspect-[21/9] bg-black relative overflow-hidden">
               {event.imageUrl ? (
@@ -134,6 +182,12 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
               ) : (
                 <div className="mb-4" />
               )}
+              {event.organizerName ? (
+                <p className="text-secondary-text text-sm mb-4">Organisé par {event.organizerName}</p>
+              ) : null}
+              {event.price ? (
+                <p className="text-secondary-text text-sm mb-4">Tarif : {event.price}</p>
+              ) : null}
               <div className="flex flex-wrap gap-2 mb-6">
                 {event.styleLabels.map((label) => (
                   <span
@@ -146,6 +200,13 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
               </div>
               {description ? (
                 <p className="text-secondary-text leading-relaxed mb-6">{description}</p>
+              ) : null}
+              {event.seriesWwwPath ? (
+                <p className="text-sm mb-6">
+                  <a href={event.seriesWwwPath} className="text-hot font-semibold hover:underline">
+                    Voir toutes les dates de cette série
+                  </a>
+                </p>
               ) : null}
               <p className="text-muted text-sm mb-8">Mis à jour le {updatedAt}</p>
               <a

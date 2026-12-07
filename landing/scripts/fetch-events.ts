@@ -6,7 +6,7 @@ import { renderLlmsTxt } from '../src/seo/llms-txt'
 import { styleSlugFromDance } from '../src/seo/config'
 import { pickDiverseSchools } from '../src/seo/build-model'
 import { PREVIEW_FETCH_LIMIT, selectWeekPreview, startOfParisDay, getParisDateLabel } from '../src/utils/event-dates'
-import type { CatalogClass, CatalogData, CatalogEvent } from '../src/types/catalog'
+import type { CatalogClass, CatalogData, CatalogEvent, EventStatus } from '../src/types/catalog'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const API_BASE = 'https://api.latingo.fr'
@@ -16,6 +16,11 @@ const CATALOG_OUTPUT = join(DATA_DIR, 'catalog.json')
 const MANIFEST_OUTPUT = join(DATA_DIR, 'seo-manifest.json')
 const CLASSES_PREVIEW_OUTPUT = join(DATA_DIR, 'classes-preview.json')
 const LLMS_PUBLIC = join(__dirname, '../public/llms.txt')
+
+const FUTURE_WINDOW_DAYS = 30
+const PAST_MONTH_WINDOWS = 36
+
+const FRENCH_DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const
 
 interface ApiDanceType {
   slug: string
@@ -35,13 +40,34 @@ interface ApiEvent {
   image_url?: string | null
   dance_types?: ApiDanceType[]
   event_type?: string[] | null
-  status?: 'active' | 'cancelled'
+  status?: EventStatus
+  cancelled_at?: string | null
+  cancellation_reason?: string | null
+  series_id?: string | null
+  organizer_name?: string | null
+  metadata?: Record<string, unknown> | null
 }
 
 function normalizeEventType(raw: unknown): string[] | null {
   if (!Array.isArray(raw) || raw.length === 0) return null
   const list = raw.map((t) => String(t).trim()).filter(Boolean)
   return list.length > 0 ? list : null
+}
+
+function metadataPrice(meta: unknown): string | null {
+  if (!meta || typeof meta !== 'object') return null
+  const p = (meta as Record<string, unknown>).price
+  if (typeof p === 'string' && p.trim()) return p.trim()
+  if (typeof p === 'number' && !Number.isNaN(p)) return String(p)
+  return null
+}
+
+function weekdayLabel(dayOfWeek: number | null | undefined, fallback: string | null): string | null {
+  if (typeof dayOfWeek === 'number' && dayOfWeek >= 0 && dayOfWeek <= 6) {
+    const base = FRENCH_DAYS[dayOfWeek]
+    return base.charAt(0).toUpperCase() + base.slice(1)
+  }
+  return fallback
 }
 
 function loadEnvFromRepoRoot() {
@@ -81,14 +107,18 @@ async function getToken(): Promise<string | null> {
   return data.access_token
 }
 
-async function fetchEvents(dateFrom: string, dateTo: string): Promise<ApiEvent[]> {
+async function fetchEventsRange(
+  dateFrom: string,
+  dateTo: string,
+  token: string | null,
+): Promise<ApiEvent[]> {
   const params = new URLSearchParams({
     date_from: dateFrom,
     date_to: dateTo,
     sort_by: 'date_asc',
+    include_past: 'true',
   })
 
-  const token = await getToken()
   const headers: Record<string, string> = {}
   if (token) headers.Authorization = `Bearer ${token}`
 
@@ -100,6 +130,34 @@ async function fetchEvents(dateFrom: string, dateTo: string): Promise<ApiEvent[]
 
   const data = await res.json()
   return Array.isArray(data) ? data : data.events ?? data.items ?? []
+}
+
+async function fetchCatalogEvents(token: string | null, now: Date): Promise<ApiEvent[]> {
+  const byId = new Map<string, ApiEvent>()
+
+  const futureFrom = startOfParisDay(now).toISOString()
+  const futureTo = new Date(now.getTime() + FUTURE_WINDOW_DAYS * 86400000).toISOString()
+  for (const e of await fetchEventsRange(futureFrom, futureTo, token)) {
+    byId.set(e.id, e)
+  }
+
+  let rangeEnd = new Date(now)
+  let emptyStreak = 0
+  for (let i = 0; i < PAST_MONTH_WINDOWS; i++) {
+    const rangeStart = new Date(rangeEnd)
+    rangeStart.setUTCMonth(rangeStart.getUTCMonth() - 1)
+    const batch = await fetchEventsRange(rangeStart.toISOString(), rangeEnd.toISOString(), token)
+    if (batch.length === 0) {
+      emptyStreak += 1
+      if (emptyStreak >= 4) break
+    } else {
+      emptyStreak = 0
+      for (const e of batch) byId.set(e.id, e)
+    }
+    rangeEnd = rangeStart
+  }
+
+  return [...byId.values()]
 }
 
 function classStyleSlugs(item: Record<string, unknown>): string[] {
@@ -145,18 +203,19 @@ async function fetchClasses(token: string | null): Promise<{ classes: CatalogCla
     const slugs = classStyleSlugs(item)
     if (slugs.length === 0) continue
 
-    const scheduleLabel =
+    const dayOfWeek = typeof item.day_of_week === 'number' ? item.day_of_week : null
+    const scheduleLabel = weekdayLabel(
+      dayOfWeek,
       typeof item.weekday_label === 'string'
         ? item.weekday_label
         : typeof item.schedule_label === 'string'
           ? item.schedule_label
           : typeof item.weekday === 'string'
             ? item.weekday
-            : typeof item.day_of_week === 'string'
-              ? item.day_of_week
-              : typeof item.day_label === 'string'
-                ? item.day_label
-                : null
+            : typeof item.day_label === 'string'
+              ? item.day_label
+              : null,
+    )
 
     const schoolName =
       typeof item.school_name === 'string'
@@ -173,6 +232,12 @@ async function fetchClasses(token: string | null): Promise<{ classes: CatalogCla
     const address = item.address != null ? String(item.address) : null
     const latitude = typeof item.latitude === 'number' ? item.latitude : null
     const longitude = typeof item.longitude === 'number' ? item.longitude : null
+    const startTime = typeof item.start_time === 'string' ? item.start_time : null
+    const endTime = typeof item.end_time === 'string' ? item.end_time : null
+    const durationMinutes = typeof item.duration_minutes === 'number' ? item.duration_minutes : null
+    const level = typeof item.level === 'string' ? item.level : null
+    const teacher = typeof item.teacher === 'string' ? item.teacher : null
+    const locationLabel = typeof item.location_label === 'string' ? item.location_label : null
 
     for (const styleSlug of slugs) {
       if (!styleSlugFromDance(styleSlug)) continue
@@ -186,6 +251,13 @@ async function fetchClasses(token: string | null): Promise<{ classes: CatalogCla
         styleSlug,
         scheduleLabel,
         schoolName,
+        dayOfWeek,
+        startTime,
+        endTime,
+        durationMinutes,
+        level,
+        teacher,
+        locationLabel,
       })
     }
   }
@@ -223,6 +295,12 @@ function toCatalogEvent(event: ApiEvent): CatalogEvent {
     styleLabels: danceTypes.map((d) => d.label_fr),
     imageUrl: event.image_url ?? null,
     eventType: normalizeEventType(event.event_type),
+    status: event.status === 'cancelled' ? 'cancelled' : 'active',
+    cancelledAt: event.cancelled_at ?? null,
+    cancellationReason: event.cancellation_reason ?? null,
+    price: metadataPrice(event.metadata),
+    seriesId: event.series_id ?? null,
+    organizerName: event.organizer_name ?? null,
   }
 }
 
@@ -231,14 +309,14 @@ async function main() {
 
   const now = new Date()
   const fetchedAt = now.toISOString()
-  const dateFrom = startOfParisDay(now).toISOString()
-  const dateTo = new Date(now.getTime() + 30 * 86400000).toISOString()
 
   const token = await getToken()
-  const allEvents = await fetchEvents(dateFrom, dateTo)
-  const activeEvents = allEvents.filter((e) => e.status !== 'cancelled')
+  const allEventsRaw = await fetchCatalogEvents(token, now)
+  const catalogEvents = allEventsRaw.map(toCatalogEvent)
+
+  const activeEvents = allEventsRaw.filter((e) => e.status !== 'cancelled')
   const futureEvents = activeEvents.filter(
-    (e) => new Date(e.start_datetime).getTime() >= now.getTime(),
+    (e) => new Date(e.end_datetime ?? e.start_datetime).getTime() >= now.getTime(),
   )
 
   const venues = new Set(futureEvents.map(venueKey))
@@ -264,7 +342,7 @@ async function main() {
   const { classes, ok: classesAvailable } = await fetchClasses(token)
   const catalog: CatalogData = {
     fetchedAt,
-    events: futureEvents.map(toCatalogEvent),
+    events: catalogEvents,
     classes,
     classesAvailable,
   }
@@ -294,7 +372,7 @@ async function main() {
   writeFileSync(LLMS_PUBLIC, renderLlmsTxt(model.manifest), 'utf8')
 
   console.log(
-    `Wrote ${payload.upcoming.length} preview events (${payload.stats.totalEvents} total), catalog ${catalog.events.length} events, ${catalog.classes.length} classes (api classes=${classesAvailable}), ${model.manifest.stylePages.length} style URLs in manifest, public/llms.txt`,
+    `Wrote ${payload.upcoming.length} preview events (${payload.stats.totalEvents} upcoming in stats), catalog ${catalog.events.length} events (incl. past), ${catalog.classes.length} classes (api classes=${classesAvailable}), ${model.manifest.stylePages.length} style URLs in manifest, public/llms.txt`,
   )
 }
 

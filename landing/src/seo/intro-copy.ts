@@ -29,10 +29,27 @@ export function slicePageIntro(
 ): string {
   const s = styleLower(style)
   if (kind === 'cours') {
-    return `Tu cherches un cours de ${s} à ${cityName} ? LatinGo recense les cours réguliers des écoles du Sud-Ouest. Horaires et écoles ci-dessous — le détail par niveau est dans l'app.`
+    return `Tu cherches un cours de ${s} à ${cityName} ? LatinGo recense les cours réguliers des écoles du Sud-Ouest (horaires, profs, niveaux). Planning ci-dessous — alertes dans l'app.`
+  }
+  if (kind === 'stages') {
+    return `Tu cherches un stage de ${s} à ${cityName} ? LatinGo liste les stages et festivals SBK à venir dans le Sud-Ouest. Dates et lieux ci-dessous.`
   }
   const noun = soireeSliceHasStages ? 'soirées et stages' : 'soirées'
   return `Tu cherches une soirée ${s} à ${cityName} ? LatinGo regroupe les ${noun} à venir autour de ${cityName} et des villes proches. Calendrier SBK du Sud-Ouest, gratuit sur Android et iOS.`
+}
+
+const LEVEL_FR: Record<string, string> = {
+  debutant: 'Débutant',
+  intermediaire: 'Intermédiaire',
+  avance: 'Avancé',
+  tous_niveaux: 'Tous niveaux',
+  open: 'Open',
+  unknown: 'Tous niveaux',
+}
+
+export function levelLabelFr(level: string | null | undefined): string | null {
+  if (!level) return null
+  return LEVEL_FR[level.toLowerCase()] ?? level
 }
 
 export function metaDescriptionFromIntro(intro: string, maxLen = 158): string {

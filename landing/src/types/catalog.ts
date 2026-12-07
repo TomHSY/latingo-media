@@ -1,3 +1,5 @@
+export type EventStatus = 'active' | 'cancelled'
+
 export interface CatalogEvent {
   id: string
   title: string
@@ -12,6 +14,12 @@ export interface CatalogEvent {
   styleLabels: string[]
   imageUrl: string | null
   eventType?: string[] | null
+  status: EventStatus
+  cancelledAt: string | null
+  cancellationReason: string | null
+  price: string | null
+  seriesId: string | null
+  organizerName: string | null
 }
 
 export interface CatalogClass {
@@ -24,6 +32,13 @@ export interface CatalogClass {
   styleSlug: string
   scheduleLabel: string | null
   schoolName: string | null
+  dayOfWeek: number | null
+  startTime: string | null
+  endTime: string | null
+  durationMinutes: number | null
+  level: string | null
+  teacher: string | null
+  locationLabel: string | null
 }
 
 export interface CatalogData {

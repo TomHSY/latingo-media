@@ -1,14 +1,24 @@
 import type { CatalogClass, CatalogData, CatalogEvent, SeoManifest } from '../types/catalog'
-import { soireesBucketHasStages } from '../utils/event-types'
+import { eventInWeekendRange, upcomingWeekendRangeParis } from '../utils/event-dates'
+import { isStageLikeEvent, soireesBucketHasStages } from '../utils/event-types'
 import {
   AROUND_KM,
   assignCity,
   cityBySlug,
+  cityWeekendPath,
+  CLASS_DISPLAY_CAP,
   CLASS_PREVIEW_CAP,
   DANCE_STYLES,
   distanceKm,
   eventPagePath,
+  LISTED_CITIES,
+  neighborCities,
+  regionalStagesPath,
+  regionalWeekendPath,
+  seriesPagePath,
   SOIREE_PREVIEW_CAP,
+  STAGE_CITY_MIN,
+  STAGE_PREVIEW_CAP,
   styleHubPath,
   styleSlicePath,
   styleSlugFromDance,
@@ -21,6 +31,14 @@ export type AssignedEvent = CatalogEvent & {
   assignment: CityAssignment
   styles: DanceStyle[]
   wwwPath: string
+  isPast: boolean
+  seriesWwwPath: string | null
+}
+
+export type NearbyCityLink = {
+  name: string
+  slug: string
+  soireesPath: string | null
 }
 
 export type SlicePageModel = {
@@ -31,12 +49,17 @@ export type SlicePageModel = {
   path: string
   siblingPath: string | null
   classes: CatalogClass[]
+  allClasses: CatalogClass[]
   classTotal: number
   soirees: AssignedEvent[]
+  /** All upcoming in bucket (for hyperlocal blocks), capped. */
+  soireePool: AssignedEvent[]
   soireeTotal: number
-  /** True when any event in the city/style bucket is typed stage, combo, or festival */
+  stageEvents: AssignedEvent[]
   soireeSliceHasStages: boolean
   otherStyles: { style: DanceStyle; path: string }[]
+  nearbyCities: NearbyCityLink[]
+  stagesSlicePath: string | null
 }
 
 export type HubPageModel = {
@@ -50,11 +73,54 @@ export type HubPageModel = {
   soireeTotal: number
 }
 
+export type RegionalStagesModel = {
+  path: string
+  events: AssignedEvent[]
+  total: number
+}
+
+export type WeekendPageModel = {
+  path: string
+  cityName: string | null
+  citySlug: string | null
+  events: AssignedEvent[]
+}
+
+export type SeriesPageModel = {
+  path: string
+  seriesId: string
+  title: string
+  cityName: string
+  events: AssignedEvent[]
+}
+
 export type SeoModel = {
   assignedEvents: AssignedEvent[]
   slicePages: SlicePageModel[]
   hubPages: HubPageModel[]
+  regionalStages: RegionalStagesModel | null
+  weekendPages: WeekendPageModel[]
+  seriesPages: SeriesPageModel[]
+  sitemapLastMod: Record<string, string>
   manifest: SeoManifest
+}
+
+export function isEventPast(event: CatalogEvent, reference: Date): boolean {
+  const endMs = event.endDatetime
+    ? new Date(event.endDatetime).getTime()
+    : new Date(event.startDatetime).getTime()
+  return endMs < reference.getTime()
+}
+
+function isUpcomingListing(e: AssignedEvent): boolean {
+  return !e.isPast && e.status !== 'cancelled'
+}
+
+function sortClasses(a: CatalogClass, b: CatalogClass): number {
+  const da = a.dayOfWeek ?? 7
+  const db = b.dayOfWeek ?? 7
+  if (da !== db) return da - db
+  return (a.startTime ?? '').localeCompare(b.startTime ?? '')
 }
 
 /** One class per school, up to `limit`. `seed` shuffles the order (use the Paris date for a daily rotation). */
@@ -97,7 +163,7 @@ export function pickDiverseSchools(
   return picked
 }
 
-function assignEvent(event: CatalogEvent): AssignedEvent | null {
+function assignEvent(event: CatalogEvent, reference: Date): AssignedEvent | null {
   const assignment = assignCity(event.city, event.latitude, event.longitude)
   if (!assignment) return null
 
@@ -107,7 +173,14 @@ function assignEvent(event: CatalogEvent): AssignedEvent | null {
     if (slug) styles.add(slug)
   }
   const wwwPath = eventPagePath(event.startDatetime, assignment.listedCity.slug, event.id)
-  return { ...event, assignment, styles: [...styles], wwwPath }
+  return {
+    ...event,
+    assignment,
+    styles: [...styles],
+    wwwPath,
+    isPast: isEventPast(event, reference),
+    seriesWwwPath: null,
+  }
 }
 
 function assignClass(cls: CatalogClass): { cls: CatalogClass; citySlug: string; style: DanceStyle } | null {
@@ -120,9 +193,10 @@ function assignClass(cls: CatalogClass): { cls: CatalogClass; citySlug: string; 
 
 export function buildSeoModel(catalog: CatalogData, reference = new Date()): SeoModel {
   const assignedEvents = catalog.events
-    .map(assignEvent)
+    .map((e) => assignEvent(e, reference))
     .filter((e): e is AssignedEvent => e !== null)
-    .filter((e) => new Date(e.startDatetime).getTime() >= reference.getTime())
+
+  const futureListed = assignedEvents.filter(isUpcomingListing)
 
   const classesByBucket = new Map<string, CatalogClass[]>()
   for (const raw of catalog.classes) {
@@ -132,6 +206,9 @@ export function buildSeoModel(catalog: CatalogData, reference = new Date()): Seo
     const list = classesByBucket.get(key) ?? []
     list.push(row.cls)
     classesByBucket.set(key, list)
+  }
+  for (const list of classesByBucket.values()) {
+    list.sort(sortClasses)
   }
 
   const slicePages: SlicePageModel[] = []
@@ -143,18 +220,19 @@ export function buildSeoModel(catalog: CatalogData, reference = new Date()): Seo
   }
 
   const citySlugs = new Set([
+    ...futureListed.map((e) => e.assignment.listedCity.slug),
     ...assignedEvents.map((e) => e.assignment.listedCity.slug),
     ...citySlugsFromClasses,
   ])
 
-  function soireesForHub(citySlug: string, style: DanceStyle): AssignedEvent[] {
+  function soireesForHub(citySlug: string, style: DanceStyle, pool = futureListed): AssignedEvent[] {
     const hub = cityBySlug(citySlug)
     const byDate = (a: AssignedEvent, b: AssignedEvent) => a.startDatetime.localeCompare(b.startDatetime)
-    const local = assignedEvents
+    const local = pool
       .filter((e) => e.assignment.listedCity.slug === citySlug && e.styles.includes(style))
       .sort(byDate)
     if (!hub) return local
-    const around = assignedEvents
+    const around = pool
       .filter((e) => {
         if (!e.styles.includes(style)) return false
         if (e.assignment.listedCity.slug === citySlug) return false
@@ -165,8 +243,13 @@ export function buildSeoModel(catalog: CatalogData, reference = new Date()): Seo
     return [...local, ...around]
   }
 
+  function stagesForHub(citySlug: string, style: DanceStyle): AssignedEvent[] {
+    return soireesForHub(citySlug, style).filter((e) => isStageLikeEvent(e))
+  }
+
   function bucketHas(style: DanceStyle, city: string, slice: SeoSlice): boolean {
     if (slice === 'soirees') return soireesForHub(city, style).length > 0
+    if (slice === 'stages') return stagesForHub(city, style).length >= STAGE_CITY_MIN
     return (classesByBucket.get(`${style}:${city}`) ?? []).length > 0
   }
 
@@ -174,15 +257,23 @@ export function buildSeoModel(catalog: CatalogData, reference = new Date()): Seo
     for (const style of DANCE_STYLES) {
       const key = `${style}:${city}`
       const soireeMatches = soireesForHub(city, style)
+      const stageMatches = stagesForHub(city, style)
       const allClasses = classesByBucket.get(key) ?? []
       const soireeTotal = soireeMatches.length
       const classTotal = allClasses.length
-      if (soireeTotal === 0 && classTotal === 0) continue
+      if (soireeTotal === 0 && classTotal === 0 && stageMatches.length < STAGE_CITY_MIN) continue
 
       const listed = cityBySlug(city)
       const cityName = listed?.name ?? city
       const coursPath = classTotal > 0 ? styleSlicePath(style, city, 'cours') : null
       const soireesPath = soireeTotal > 0 ? styleSlicePath(style, city, 'soirees') : null
+
+      const nearbyCities: NearbyCityLink[] = neighborCities(city).map((c) => ({
+        name: c.name,
+        slug: c.slug,
+        soireesPath:
+          soireesForHub(c.slug, style).length > 0 ? styleSlicePath(style, c.slug, 'soirees') : null,
+      }))
 
       if (coursPath) {
         slicePages.push({
@@ -193,15 +284,23 @@ export function buildSeoModel(catalog: CatalogData, reference = new Date()): Seo
           path: coursPath,
           siblingPath: soireesPath,
           classes: pickDiverseSchools(allClasses, CLASS_PREVIEW_CAP),
+          allClasses: allClasses.slice(0, CLASS_DISPLAY_CAP),
           classTotal,
           soirees: [],
+          soireePool: [],
           soireeTotal: 0,
+          stageEvents: [],
           soireeSliceHasStages: false,
           otherStyles: DANCE_STYLES.filter((s) => s !== style && bucketHas(s, city, 'cours')).map(
             (s) => ({ style: s, path: styleSlicePath(s, city, 'cours') }),
           ),
+          nearbyCities,
+          stagesSlicePath: null,
         })
       }
+
+      const stagesSlicePathValue =
+        stageMatches.length >= STAGE_CITY_MIN ? styleSlicePath(style, city, 'stages') : null
 
       if (soireesPath) {
         slicePages.push({
@@ -212,13 +311,43 @@ export function buildSeoModel(catalog: CatalogData, reference = new Date()): Seo
           path: soireesPath,
           siblingPath: coursPath,
           classes: [],
+          allClasses: [],
           classTotal: 0,
           soirees: soireeMatches.slice(0, SOIREE_PREVIEW_CAP),
+          soireePool: soireeMatches.slice(0, 40),
           soireeTotal,
+          stageEvents: stageMatches.slice(0, SOIREE_PREVIEW_CAP),
           soireeSliceHasStages: soireesBucketHasStages(soireeMatches),
           otherStyles: DANCE_STYLES.filter((s) => s !== style && bucketHas(s, city, 'soirees')).map(
             (s) => ({ style: s, path: styleSlicePath(s, city, 'soirees') }),
           ),
+          nearbyCities,
+          stagesSlicePath: stagesSlicePathValue,
+        })
+      }
+
+      if (stageMatches.length >= STAGE_CITY_MIN) {
+        const stagesPath = stagesSlicePathValue!
+        slicePages.push({
+          kind: 'stages',
+          style,
+          citySlug: city,
+          cityName,
+          path: stagesPath,
+          siblingPath: soireesPath,
+          classes: [],
+          allClasses: [],
+          classTotal: 0,
+          soirees: [],
+          soireePool: [],
+          soireeTotal: stageMatches.length,
+          stageEvents: stageMatches.slice(0, STAGE_PREVIEW_CAP),
+          soireeSliceHasStages: true,
+          otherStyles: DANCE_STYLES.filter((s) => s !== style && bucketHas(s, city, 'stages')).map(
+            (s) => ({ style: s, path: styleSlicePath(s, city, 'stages') }),
+          ),
+          nearbyCities,
+          stagesSlicePath: stagesSlicePathValue,
         })
       }
 
@@ -232,6 +361,72 @@ export function buildSeoModel(catalog: CatalogData, reference = new Date()): Seo
         classTotal,
         soireeTotal,
       })
+    }
+  }
+
+  const allStages = futureListed
+    .filter((e) => isStageLikeEvent(e))
+    .sort((a, b) => a.startDatetime.localeCompare(b.startDatetime))
+  const regionalStages: RegionalStagesModel | null =
+    allStages.length > 0
+      ? {
+          path: regionalStagesPath(),
+          events: allStages.slice(0, STAGE_PREVIEW_CAP),
+          total: allStages.length,
+        }
+      : null
+
+  const weekendRange = upcomingWeekendRangeParis(reference)
+  const weekendEvents = futureListed
+    .filter((e) => eventInWeekendRange(e.startDatetime, weekendRange))
+    .sort((a, b) => a.startDatetime.localeCompare(b.startDatetime))
+
+  const weekendPages: WeekendPageModel[] = []
+  if (weekendEvents.length > 0) {
+    weekendPages.push({
+      path: regionalWeekendPath(),
+      cityName: null,
+      citySlug: null,
+      events: weekendEvents.slice(0, 24),
+    })
+    for (const city of LISTED_CITIES) {
+      const local = weekendEvents.filter((e) => e.assignment.listedCity.slug === city.slug)
+      if (local.length === 0) continue
+      weekendPages.push({
+        path: cityWeekendPath(city.slug),
+        cityName: city.name,
+        citySlug: city.slug,
+        events: local.slice(0, 16),
+      })
+    }
+  }
+
+  const seriesPages: SeriesPageModel[] = []
+  const bySeries = new Map<string, AssignedEvent[]>()
+  for (const e of assignedEvents) {
+    if (!e.seriesId) continue
+    const list = bySeries.get(e.seriesId) ?? []
+    list.push(e)
+    bySeries.set(e.seriesId, list)
+  }
+  const seriesPathById = new Map<string, string>()
+  for (const [seriesId, events] of bySeries) {
+    if (events.length < 2) continue
+    const sorted = [...events].sort((a, b) => a.startDatetime.localeCompare(b.startDatetime))
+    const title = sorted[sorted.length - 1]?.title.trim() ?? 'Série LatinGo'
+    const path = seriesPagePath(seriesId)
+    seriesPathById.set(seriesId, path)
+    seriesPages.push({
+      path,
+      seriesId,
+      title,
+      cityName: sorted[0].assignment.listedCity.name,
+      events: sorted,
+    })
+  }
+  for (const e of assignedEvents) {
+    if (e.seriesId && seriesPathById.has(e.seriesId)) {
+      e.seriesWwwPath = seriesPathById.get(e.seriesId)!
     }
   }
 
@@ -259,5 +454,19 @@ export function buildSeoModel(catalog: CatalogData, reference = new Date()): Seo
     eventPaths,
   }
 
-  return { assignedEvents, slicePages, hubPages, manifest }
+  const sitemapLastMod: Record<string, string> = { '/': catalog.fetchedAt.slice(0, 10) }
+  for (const e of assignedEvents) {
+    sitemapLastMod[e.wwwPath] = e.startDatetime.slice(0, 10)
+  }
+
+  return {
+    assignedEvents,
+    slicePages,
+    hubPages,
+    regionalStages,
+    weekendPages,
+    seriesPages,
+    sitemapLastMod,
+    manifest,
+  }
 }

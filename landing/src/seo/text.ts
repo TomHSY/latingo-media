@@ -22,6 +22,13 @@ export function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;')
 }
 
+/** ISO 8601 for Schema.org (preserve instant; API uses UTC). */
+export function schemaDateTime(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  return d.toISOString()
+}
+
 export function formatParisDateTime(iso: string): string {
   const d = new Date(iso)
   return new Intl.DateTimeFormat('fr-FR', {

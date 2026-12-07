@@ -126,11 +126,20 @@ Built by `landing/scripts/generate-seo-pages.ts` from `GET /events` + `GET /clas
 | Pattern | Content |
 |---------|---------|
 | `/{salsa\|bachata\|kizomba}/{city}/` | Hub |
-| `…/cours/` | Weekly classes |
-| `…/soirees/` | Dated soirées **and** stages (URL stays `/soirees/` even when the bucket has stages) |
-| `/evenements/{date}-{city}-{id8}/` | Event teaser (street public, no ticket link) |
+| `…/cours/` | Weekly classes (schools, timetable by day, teacher, level) |
+| `…/soirees/` | Upcoming soirées + inline **stages à venir** block |
+| `…/stages/` | City stages slice (generated only if ≥3 upcoming stages for that style×city) |
+| `/stages/` | Regional stages hub (Sud-Ouest) |
+| `/{city}/ce-week-end/` | This weekend (all styles) for listed city |
+| `/agenda/ce-week-end/` | Regional weekend agenda |
+| `/series/{id8}/` | Recurring series (when `series_id` has multiple dates) |
+| `/evenements/{date}-{city}-{id8}/` | Event teaser (past + future; street public; **no outbound** ticket/social links) |
 
-Intro copy: `landing/src/seo/intro-copy.ts` (answer-first French sentences). `SeoShell` adds Open Graph. Sitemap includes `<lastmod>` from catalog `fetchedAt`.
+**Conversion:** single CTA `Télécharger LatinGo` on SEO pages (`seo-download.js`). Trust = rich on-page data (address, prof, level, horaires), not external links.
+
+**Event lifecycle:** catalog fetch includes **historical** events (`include_past` + monthly windows); past events keep stable URLs with “événement passé” + links to upcoming city pages. See [strategy/SEO-GEO.md](strategy/SEO-GEO.md).
+
+Intro copy: `landing/src/seo/intro-copy.ts` (answer-first French sentences). `SeoShell` adds Open Graph + footer nav. Sitemap `<lastmod>` per resource where available.
 
 Cities: `LISTED_CITIES` in `landing/src/seo/config.ts` (Anglet, Bayonne, Biarritz, Bidart, Hossegor, Capbreton, Irun, Saint-Sébastien, Dax, Mont-de-Marsan, Pau, Tarbes).
 

@@ -3,9 +3,13 @@ import React from 'react'
 void React.createElement
 
 import type { HubPageModel, SlicePageModel } from '../build-model'
+import { ClassTimetable } from '../components/ClassTimetable'
 import { MysteryDownloadCard, SeoEventCard } from '../components/SeoCards'
+import { SeoFooterNav } from '../components/SeoFooterNav'
+import { SeoHyperlocalBlocks } from '../components/SeoHyperlocal'
 import { SeoHeader, SeoShell } from '../components/SeoShell'
 import { SITE_ORIGIN, STYLE_LABELS, type DanceStyle } from '../config'
+import { schemaDateTime } from '../text'
 import { styleSwitcherActiveClass, styleSwitcherIdleClass } from '../../utils/style-chips'
 import { hubPageIntro, metaDescriptionFromIntro, slicePageIntro, stylePageSummary } from '../intro-copy'
 
@@ -15,8 +19,16 @@ type SliceProps = {
   cssHref: string
 }
 
+function siblingLabel(kind: SlicePageModel['kind'], target: 'sibling'): string {
+  if (target !== 'sibling') return ''
+  if (kind === 'cours') return 'Soirées'
+  if (kind === 'stages') return 'Soirées'
+  return 'Cours'
+}
+
 function switcher(page: SlicePageModel) {
-  if (page.otherStyles.length === 0 && !page.siblingPath) return null
+  const stagesPath = page.kind === 'soirees' ? page.stagesSlicePath : null
+  if (page.otherStyles.length === 0 && !page.siblingPath && !stagesPath) return null
   return (
     <nav className="flex flex-wrap gap-2 mb-8" aria-label="Navigation">
       <span
@@ -38,28 +50,92 @@ function switcher(page: SlicePageModel) {
           href={page.siblingPath}
           className="text-sm px-4 py-2 rounded-full border border-white/30 text-primary-text hover:border-hot"
         >
-          {page.kind === 'cours' ? 'Soirées' : 'Cours'}
+          {siblingLabel(page.kind, 'sibling')}
+        </a>
+      ) : null}
+      {stagesPath && page.kind === 'soirees' ? (
+        <a
+          href={stagesPath}
+          className="text-sm px-4 py-2 rounded-full border border-white/30 text-primary-text hover:border-hot"
+        >
+          Stages
         </a>
       ) : null}
     </nav>
   )
 }
 
+function nearbyNav(page: SlicePageModel) {
+  const links = page.nearbyCities.filter((c) => c.soireesPath)
+  if (links.length === 0) return null
+  return (
+    <nav className="mt-8 text-sm" aria-label="Villes voisines">
+      <p className="text-muted mb-2">Villes proches</p>
+      <div className="flex flex-wrap gap-2">
+        {links.map((c) => (
+          <a
+            key={c.slug}
+            href={c.soireesPath!}
+            className="px-3 py-1 rounded-full border border-border hover:border-hot"
+          >
+            {c.name}
+          </a>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
 export function SlicePage({ page, updatedAt, cssHref }: SliceProps) {
   const noun =
-    page.kind === 'cours' ? 'Cours' : page.soireeSliceHasStages ? 'Soirées et stages' : 'Soirées'
-  const place = page.kind === 'soirees' ? `autour de ${page.cityName}` : `à ${page.cityName}`
+    page.kind === 'cours'
+      ? 'Cours'
+      : page.kind === 'stages'
+        ? 'Stages'
+        : page.soireeSliceHasStages
+          ? 'Soirées et stages'
+          : 'Soirées'
+  const place =
+    page.kind === 'soirees' || page.kind === 'stages'
+      ? `autour de ${page.cityName}`
+      : `à ${page.cityName}`
   const title = `${noun} ${STYLE_LABELS[page.style].toLowerCase()} ${place}`
   const canonical = `${SITE_ORIGIN}${page.path}`
   const intro = slicePageIntro(page.kind, page.style, page.cityName, page.soireeSliceHasStages)
   const stats =
     page.kind === 'cours'
       ? stylePageSummary(page.classTotal, 0)
-      : stylePageSummary(0, page.soireeTotal, page.soireeSliceHasStages)
+      : stylePageSummary(0, page.soireeTotal, page.soireeSliceHasStages || page.kind === 'stages')
   const metaDescription = metaDescriptionFromIntro(intro)
 
-  const names =
-    page.kind === 'cours' ? page.classes.map((c) => c.title) : page.soirees.map((e) => e.title)
+  const itemListItems =
+    page.kind === 'cours'
+      ? page.allClasses.map((c, i) => ({
+          '@type': 'ListItem' as const,
+          position: i + 1,
+          item: {
+            '@type': 'Course',
+            name: c.title,
+            ...(c.schoolName ? { provider: { '@type': 'Organization', name: c.schoolName } } : {}),
+            ...(c.level ? { educationalLevel: c.level } : {}),
+            ...(c.teacher ? { instructor: { '@type': 'Person', name: c.teacher } } : {}),
+            location: {
+              '@type': 'Place',
+              name: c.locationLabel || c.address || c.city,
+              address: c.address || c.city,
+            },
+          },
+        }))
+      : (page.kind === 'stages' ? page.stageEvents : page.soirees).map((e, i) => ({
+          '@type': 'ListItem' as const,
+          position: i + 1,
+          item: {
+            '@type': 'Event',
+            name: e.title.trim(),
+            url: `${SITE_ORIGIN}${e.wwwPath}`,
+            startDate: schemaDateTime(e.startDatetime),
+          },
+        }))
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -74,18 +150,18 @@ export function SlicePage({ page, updatedAt, cssHref }: SliceProps) {
       {
         '@type': 'ItemList',
         name: title,
-        numberOfItems: names.length,
-        itemListElement: names.map((name, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          name,
-        })),
+        numberOfItems: itemListItems.length,
+        itemListElement: itemListItems,
       },
     ],
   }
 
-  const classRemainder = page.classTotal - page.classes.length
   const soireeRemainder = page.soireeTotal - page.soirees.length
+  const stageRemainder = page.soireeTotal - page.stageEvents.length
+  const eventsToShow = page.kind === 'stages' ? page.stageEvents : page.soirees
+  const remainder = page.kind === 'stages' ? stageRemainder : soireeRemainder
+  const mysteryLabel =
+    page.kind === 'stages' ? 'stages' : page.soireeSliceHasStages ? 'soirées et stages' : 'soirées'
 
   return (
     <SeoShell
@@ -107,42 +183,47 @@ export function SlicePage({ page, updatedAt, cssHref }: SliceProps) {
         {switcher(page)}
 
         {page.kind === 'cours' ? (
-          <ul className="rounded-2xl border border-border bg-background/80 divide-y divide-border overflow-hidden">
-            {page.classes.map((c) => (
-              <li key={c.id} className="px-4 py-4">
-                <p className="font-bold">{c.title}</p>
-                {c.schoolName ? <p className="text-butter text-sm mt-0.5">{c.schoolName}</p> : null}
-                {c.scheduleLabel ? (
-                  <p className="text-secondary-text text-sm">{c.scheduleLabel}</p>
-                ) : null}
-                <p className="text-secondary-text text-sm">
-                  {[c.address, c.city].filter(Boolean).join(' · ')}
-                </p>
-              </li>
-            ))}
-            {classRemainder > 0 ? (
-              <li>
-                <a href="#" data-download className="block px-4 py-4 font-bold text-hot hover:bg-hot/10">
-                  +{classRemainder} cours dans l&apos;app
-                </a>
-              </li>
-            ) : null}
-          </ul>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {page.soirees.map((e) => {
-              const elsewhere =
-                e.assignment.listedCity.slug !== page.citySlug || Boolean(e.assignment.actualTown)
-              const placeName = e.assignment.actualTown || e.city || e.assignment.listedCity.name
-              const town = elsewhere ? `${placeName} · autour de ${page.cityName}` : page.cityName
-              return <SeoEventCard key={e.id} event={e} town={town} />
-            })}
-            <MysteryDownloadCard
-              count={soireeRemainder}
-              label={page.soireeSliceHasStages ? 'soirées et stages' : 'soirées'}
+          <>
+            <ClassTimetable classes={page.allClasses} classTotal={page.classTotal} />
+            <SeoHyperlocalBlocks
+              cityName={page.cityName}
+              futureSoirees={[]}
+              classes={page.allClasses}
             />
-          </div>
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {eventsToShow.map((e) => {
+                const elsewhere =
+                  e.assignment.listedCity.slug !== page.citySlug || Boolean(e.assignment.actualTown)
+                const placeName = e.assignment.actualTown || e.city || e.assignment.listedCity.name
+                const town = elsewhere ? `${placeName} · autour de ${page.cityName}` : page.cityName
+                return <SeoEventCard key={e.id} event={e} town={town} />
+              })}
+              <MysteryDownloadCard count={remainder} label={mysteryLabel} />
+            </div>
+            {page.kind === 'soirees' && page.stageEvents.length > 0 ? (
+              <section className="mt-10">
+                <h2 className="text-lg font-bold mb-4">Stages à venir</h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {page.stageEvents.map((e) => (
+                    <SeoEventCard key={e.id} event={e} town={page.cityName} />
+                  ))}
+                </div>
+              </section>
+            ) : null}
+            {(page.kind === 'soirees' || page.kind === 'stages') && page.soireePool.length > 0 ? (
+              <SeoHyperlocalBlocks
+                cityName={page.cityName}
+                futureSoirees={page.soireePool}
+                classes={[]}
+              />
+            ) : null}
+          </>
         )}
+        {nearbyNav(page)}
+        <SeoFooterNav />
       </main>
     </SeoShell>
   )
@@ -211,6 +292,7 @@ export function HubPage({
             </a>
           ) : null}
         </div>
+        <SeoFooterNav />
       </main>
     </SeoShell>
   )

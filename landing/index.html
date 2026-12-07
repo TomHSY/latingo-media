@@ -26,12 +26,29 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "WebSite",
+            "name": "LatinGo",
+            "url": "https://www.latingo.fr/",
+            "inLanguage": "fr-FR",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://www.latingo.fr/salsa/{search_term_string}/soirees/"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
             "@type": "Organization",
             "name": "LatinGo",
             "url": "https://www.latingo.fr/",
+            "logo": "https://www.latingo.fr/images/brand/wordmark-gradient.png",
             "sameAs": [
               "https://www.instagram.com/latingo.fr/",
-              "https://www.facebook.com/profile.php?id=61590203503679"
+              "https://www.facebook.com/profile.php?id=61590203503679",
+              "https://play.google.com/store/apps/details?id=fr.latingo.app",
+              "https://apps.apple.com/fr/app/latingo/id6783507682"
             ]
           },
           {
@@ -96,16 +113,32 @@
   </head>
   <body class="bg-background text-primary-text font-sans antialiased">
     <noscript>
-      <div style="max-width: 42rem; margin: 0 auto; padding: 1.5rem; font-family: system-ui, sans-serif">
+      <div style="max-width: 48rem; margin: 0 auto; padding: 1.5rem; font-family: system-ui, sans-serif; line-height: 1.5">
+        <h1 style="font-size: 1.5rem; margin: 0 0 0.75rem">LatinGo — cours et soirées SBK du Sud-Ouest</h1>
         <p>
-          <strong>LatinGo</strong> — calendrier gratuit des cours, stages et soirées salsa, bachata et kizomba du
-          Sud-Ouest — Bayonne, Anglet, Biarritz, Dax, Hossegor, Mont-de-Marsan, Pau, Tarbes, Irun,
-          Saint-Sébastien. Android et iOS.
+          Calendrier gratuit des cours, stages et soirées salsa, bachata et kizomba : Pays Basque, Landes,
+          Béarn et transfrontalier. Disponible sur Android et iOS.
         </p>
+        <p><strong>Villes couvertes :</strong> Bayonne, Anglet, Biarritz, Bidart, Hossegor, Capbreton, Dax, Mont-de-Marsan, Pau, Tarbes, Hendaye, Irun, Saint-Sébastien…</p>
+        <h2 style="font-size: 1.1rem; margin: 1.25rem 0 0.5rem">Soirées salsa</h2>
         <p>
-          <a href="/salsa/bayonne/soirees/">Soirées salsa à Bayonne</a> ·
-          <a href="/salsa/anglet/soirees/">Anglet</a> · <a href="/salsa/pau/soirees/">Pau</a>
+          <a href="/salsa/bayonne/soirees/">Bayonne</a> ·
+          <a href="/salsa/anglet/soirees/">Anglet</a> ·
+          <a href="/salsa/biarritz/soirees/">Biarritz</a> ·
+          <a href="/salsa/pau/soirees/">Pau</a> ·
+          <a href="/salsa/dax/soirees/">Dax</a> ·
+          <a href="/salsa/hossegor/soirees/">Hossegor</a>
         </p>
+        <h2 style="font-size: 1.1rem; margin: 1.25rem 0 0.5rem">Cours &amp; agenda</h2>
+        <p>
+          <a href="/salsa/bayonne/cours/">Cours salsa Bayonne</a> ·
+          <a href="/stages/">Stages Sud-Ouest</a> ·
+          <a href="/bayonne/ce-week-end/">Bayonne ce week-end</a> ·
+          <a href="/ce-week-end/">Agenda régional ce week-end</a>
+        </p>
+        <h2 style="font-size: 1.1rem; margin: 1.25rem 0 0.5rem">FAQ</h2>
+        <p><strong>Où trouver une soirée salsa à Bayonne ?</strong> Voir la page <a href="/salsa/bayonne/soirees/">soirées salsa à Bayonne</a> ou téléchargez l’app LatinGo.</p>
+        <p><strong>LatinGo couvre quelle région ?</strong> Sud-Ouest de la France et proche Espagne (BAB, Landes, Béarn).</p>
       </div>
     </noscript>
     <div id="root"></div>
