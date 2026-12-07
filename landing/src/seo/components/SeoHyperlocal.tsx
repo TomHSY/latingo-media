@@ -2,73 +2,93 @@ import React from 'react'
 
 void React.createElement
 
-import type { AssignedEvent } from '../build-model'
 import type { CatalogClass } from '../../types/catalog'
 import type { DetectedSeries } from '../series'
-import { recurringNightsFromSeries, schoolSummaries, venueStats } from '../hyperlocal'
+import type { VenueStat } from '../venues'
+import { recurringNightsFromSeries, schoolSummaries, WEEKDAY_SHORT } from '../hyperlocal'
 
 type Props = {
   cityName: string
-  hyperlocalPool: AssignedEvent[]
+  venueStats: VenueStat[]
   classes: CatalogClass[]
   citySeries: DetectedSeries[]
 }
 
-function PlusInfosLink({ label }: { label: string }) {
+function PlusInfosButton({ label }: { label: string }) {
   return (
     <a
       href="#"
       data-download
-      className="text-hot text-sm font-semibold hover:underline shrink-0"
+      className="inline-flex items-center gap-1 text-hot text-sm font-semibold hover:underline shrink-0 min-h-[44px] px-2"
       aria-label={`Plus d'infos sur ${label}`}
     >
-      Plus d&apos;infos
+      Plus d&apos;infos <span aria-hidden>→</span>
     </a>
   )
 }
 
-export function SeoHyperlocalBlocks({ cityName, hyperlocalPool, classes, citySeries }: Props) {
+export function SeoHyperlocalBlocks({ cityName, venueStats, classes, citySeries }: Props) {
   const nights = recurringNightsFromSeries(citySeries)
-  const venues = venueStats(hyperlocalPool, cityName)
   const schools = schoolSummaries(classes)
+  const activeDays = new Set(nights.map((n) => n.weekdayIndex))
 
   return (
     <div className="mt-10 space-y-8 text-sm md:text-base">
       {nights.length > 0 ? (
         <section>
           <h2 className="text-lg font-bold mb-3">Soirées récurrentes autour de {cityName}</h2>
-          <ul className="rounded-2xl border border-border bg-background/80 divide-y divide-border overflow-hidden">
+          <div className="flex justify-between gap-1 max-w-xs mb-4 text-xs font-bold text-muted">
+            {WEEKDAY_SHORT.map((label, i) => (
+              <span
+                key={`${label}-${i}`}
+                className={`flex h-8 w-8 items-center justify-center rounded-full ${
+                  activeDays.has(i) ? 'bg-hot text-white' : 'bg-white/5'
+                }`}
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+          <ul className="space-y-2">
             {nights.map((n) => (
               <li
                 key={n.seriesPath}
-                className="px-4 py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2"
+                className="rounded-xl border border-border bg-[#1f1a1d]/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
               >
-                <div className="flex flex-wrap gap-x-3 gap-y-1 min-w-0">
-                  <span className="text-butter font-semibold min-w-[5rem]">{n.weekday}</span>
-                  <a href={n.seriesPath} className="font-medium text-primary-text hover:text-hot">
+                <div className="min-w-0">
+                  <p className="text-butter text-sm font-semibold">
+                    Tous les {n.weekday.toLowerCase()}s{n.timeLabel ? ` · ${n.timeLabel}` : ''}
+                  </p>
+                  <a href={n.seriesPath} className="font-medium text-primary-text hover:text-hot line-clamp-2">
                     {n.title}
                   </a>
-                  <span className="text-secondary-text">
-                    {n.place} · {n.cadence}
-                  </span>
+                  <p className="text-secondary-text text-sm">
+                    {n.place}
+                    {n.lastDateLabel ? ` · dernière date : ${n.lastDateLabel}` : ''}
+                  </p>
                 </div>
-                <PlusInfosLink label={n.title} />
+                <PlusInfosButton label={n.title} />
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      {venues.length >= 2 ? (
+      {venueStats.length >= 2 ? (
         <section>
-          <h2 className="text-lg font-bold mb-3">Lieux où danser à {cityName}</h2>
-          <ul className="rounded-2xl border border-border bg-background/80 divide-y divide-border overflow-hidden">
-            {venues.map((v) => (
-              <li key={`${v.label}:${v.town}`} className="px-4 py-3 flex justify-between gap-4">
-                <span>
+          <h2 className="text-lg font-bold mb-3">Lieux où danser autour de {cityName}</h2>
+          <ul className="space-y-2">
+            {venueStats.map((v) => (
+              <li
+                key={`${v.label}:${v.town}`}
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-[#1f1a1d]/80 px-4 py-3"
+              >
+                <span className="min-w-0">
                   <span className="font-medium">{v.label}</span>
-                  <span className="text-secondary-text"> — {v.town}</span>
-                  <span className="text-muted text-sm"> · {v.count} soirée{v.count > 1 ? 's' : ''}</span>
+                  <span className="text-secondary-text"> · {v.town}</span>
+                </span>
+                <span className="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-white/10">
+                  {v.count} soirée{v.count > 1 ? 's' : ''}
                 </span>
               </li>
             ))}
@@ -79,21 +99,29 @@ export function SeoHyperlocalBlocks({ cityName, hyperlocalPool, classes, citySer
       {schools.length > 0 ? (
         <section>
           <h2 className="text-lg font-bold mb-3">Écoles et salles ({cityName})</h2>
-          <ul className="rounded-2xl border border-border bg-background/80 divide-y divide-border overflow-hidden">
-            {schools.map((s) => (
-              <li
-                key={s.name}
-                className="px-4 py-3 flex flex-wrap items-start justify-between gap-2"
-              >
-                <div>
-                  <p className="font-semibold">{s.name}</p>
-                  <p className="text-secondary-text text-sm">
-                    {[s.address, s.city].filter(Boolean).join(' · ')}
-                  </p>
-                </div>
-                <PlusInfosLink label={s.name} />
-              </li>
-            ))}
+          <ul className="space-y-2">
+            {schools.map((s) => {
+              const initial = s.name.trim().charAt(0).toUpperCase()
+              return (
+                <li
+                  key={s.name}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-[#1f1a1d]/80 px-4 py-3"
+                >
+                  <div className="flex items-start gap-3 min-w-0">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-butter/20 text-butter font-bold">
+                      {initial}
+                    </span>
+                    <div>
+                      <p className="font-semibold">{s.name}</p>
+                      <p className="text-secondary-text text-sm">
+                        {[s.address, s.city].filter(Boolean).join(' · ')}
+                      </p>
+                    </div>
+                  </div>
+                  <PlusInfosButton label={s.name} />
+                </li>
+              )
+            })}
           </ul>
         </section>
       ) : null}

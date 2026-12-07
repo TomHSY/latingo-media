@@ -1,59 +1,70 @@
-import { STYLE_LABELS, type DanceStyle, type SeoSlice } from './config'
+import type { SlicePageModel } from './build-model'
+import { STYLE_LABELS, type DanceStyle } from './config'
+import {
+  coursIntroCopy,
+  soireesIntroCopy,
+  stagesIntroCopy,
+} from './intro-data'
+
+export { coursIntroCopy, soireesIntroCopy, stagesIntroCopy } from './intro-data'
+
+const LEVEL_MAP: Record<string, string> = {
+  debutant: 'Débutant',
+  débutant: 'Débutant',
+  beginner: 'Débutant',
+  intermediaire: 'Intermédiaire',
+  intermédiaire: 'Intermédiaire',
+  intermediate: 'Intermédiaire',
+  avance: 'Avancé',
+  avancé: 'Avancé',
+  advanced: 'Avancé',
+  tous: 'Tous niveaux',
+  open: 'Tous niveaux',
+}
+
+export function levelLabelFr(level: string | null | undefined): string | null {
+  if (!level?.trim()) return null
+  const key = level.trim().toLowerCase()
+  return LEVEL_MAP[key] ?? level.trim()
+}
 
 export function stylePageSummary(
   classTotal: number,
   soireeTotal: number,
-  _hasCombo = false,
+  hasCombo?: boolean,
 ): string {
-  const parts: string[] = []
-  if (classTotal > 0) {
-    parts.push(`${classTotal} cours régulier${classTotal > 1 ? 's' : ''}`)
-  }
-  if (soireeTotal > 0) {
-    parts.push(`${soireeTotal} soirée${soireeTotal > 1 ? 's' : ''} sur les 30 prochains jours`)
-  }
-  return parts.length > 0 ? `${parts.join(', ')}.` : ''
+  const pills: string[] = []
+  if (soireeTotal > 0) pills.push(`${soireeTotal} soirée${soireeTotal > 1 ? 's' : ''}`)
+  if (classTotal > 0) pills.push(`${classTotal} cours`)
+  if (pills.length === 0) return ''
+  const base = pills.join(' · ') + ' · 30 jours'
+  return hasCombo ? `${base} · soirées SBK` : base
 }
 
-const styleLower = (style: DanceStyle) => STYLE_LABELS[style].toLowerCase()
+export function metaDescriptionFromIntro(intro: string): string {
+  const trimmed = intro.trim()
+  if (trimmed.length <= 155) return trimmed
+  return `${trimmed.slice(0, 152).trimEnd()}…`
+}
+
+export function slicePageIntro(page: SlicePageModel): string {
+  if (page.kind === 'cours') {
+    return coursIntroCopy({ style: page.style, cityName: page.cityName, classTotal: page.classTotal })
+  }
+  if (page.kind === 'stages') {
+    return stagesIntroCopy({ style: page.style, cityName: page.cityName, stageTotal: page.stageTotal })
+  }
+  return soireesIntroCopy({
+    style: page.style,
+    cityName: page.cityName,
+    soireeTotal: page.soireeTotal,
+    soirees: page.soirees,
+    venueStats: page.venueStats,
+    citySeries: page.citySeries,
+  })
+}
 
 export function hubPageIntro(style: DanceStyle, cityName: string): string {
-  const s = styleLower(style)
-  return `LatinGo liste les cours et soirées ${s} à ${cityName} et dans les communes voisines. Calendrier SBK du Sud-Ouest (soirées, stages, cours réguliers), mis à jour chaque jour. Le planning complet et les alertes sont dans l'application gratuite.`
-}
-
-export function slicePageIntro(
-  kind: SeoSlice,
-  style: DanceStyle,
-  cityName: string,
-  _hasCombo: boolean,
-): string {
-  const s = styleLower(style)
-  if (kind === 'cours') {
-    return `Tu cherches un cours de ${s} à ${cityName} ? LatinGo recense les cours réguliers des écoles du Sud-Ouest (horaires, profs, niveaux). Planning ci-dessous — alertes dans l'app.`
-  }
-  if (kind === 'stages') {
-    return `Tu cherches un stage de ${s} à ${cityName} ? LatinGo liste les stages à venir dans le Sud-Ouest. Dates et lieux ci-dessous.`
-  }
-  return `Tu cherches une soirée ${s} à ${cityName} ? LatinGo regroupe les soirées à venir autour de ${cityName} et des villes proches. Calendrier SBK du Sud-Ouest, gratuit sur Android et iOS.`
-}
-
-const LEVEL_FR: Record<string, string> = {
-  debutant: 'Débutant',
-  intermediaire: 'Intermédiaire',
-  avance: 'Avancé',
-  tous_niveaux: 'Tous niveaux',
-  open: 'Open',
-  unknown: 'Tous niveaux',
-}
-
-export function levelLabelFr(level: string | null | undefined): string | null {
-  if (!level) return null
-  return LEVEL_FR[level.toLowerCase()] ?? level
-}
-
-export function metaDescriptionFromIntro(intro: string, maxLen = 158): string {
-  const oneLine = intro.replace(/\s+/g, ' ').trim()
-  if (oneLine.length <= maxLen) return oneLine
-  return `${oneLine.slice(0, maxLen - 1).trimEnd()}…`
+  const label = STYLE_LABELS[style].toLowerCase()
+  return `Cours et soirées ${label} à ${cityName} : aperçu LatinGo sur 30 jours (hors adresses complètes et billetterie).`
 }

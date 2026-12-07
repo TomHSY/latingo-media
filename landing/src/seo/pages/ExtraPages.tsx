@@ -10,9 +10,9 @@ import type {
 } from '../build-model'
 import { MysteryDownloadCard, SeoEventCard } from '../components/SeoCards'
 import { SeoFooterNav } from '../components/SeoFooterNav'
-import { SeoHeader, SeoShell } from '../components/SeoShell'
+import { SeoPageHero, SeoShell, SeoUpdatedFootnote } from '../components/SeoShell'
 import { SITE_ORIGIN } from '../config'
-import { formatParisDateTime } from '../text'
+import { displayTitle, formatParisDateTime } from '../text'
 
 const WEEKDAY_FR = [
   'dimanche',
@@ -60,12 +60,11 @@ export function RegionalStagesPage({
       }}
     >
       <main className="max-w-6xl mx-auto px-4 py-10">
-        <SeoHeader
+        <SeoPageHero
           cityName="Sud-Ouest"
           title={title}
           intro="LatinGo recense les stages et festivals salsa, bachata et kizomba du Sud-Ouest. Dates à venir ci-dessous."
-          stats={`${model.stageTotal + model.festivalTotal} événement${model.stageTotal + model.festivalTotal > 1 ? 's' : ''} à venir.`}
-          updatedAt={updatedAt}
+          statPills={[`${model.stageTotal + model.festivalTotal} événements · 30 jours`]}
         />
         {model.stageEvents.length > 0 ? (
           <section className="mb-10">
@@ -89,6 +88,7 @@ export function RegionalStagesPage({
           </section>
         ) : null}
         <SeoFooterNav style="salsa" citySlug="" cityName="Sud-Ouest" nav={nav} />
+        <SeoUpdatedFootnote updatedAt={updatedAt} />
       </main>
     </SeoShell>
   )
@@ -132,7 +132,7 @@ export function WeekendPage({
       }}
     >
       <main className="max-w-6xl mx-auto px-4 py-10">
-        <SeoHeader
+        <SeoPageHero
           cityName={cityName}
           title={title}
           intro={
@@ -140,8 +140,7 @@ export function WeekendPage({
               ? 'Les soirées et stages SBK prévus ce week-end dans la région LatinGo.'
               : `Les soirées et stages à ${page.cityName} pour ce week-end.`
           }
-          stats={`${page.events.length} événement${page.events.length > 1 ? 's' : ''}.`}
-          updatedAt={updatedAt}
+          statPills={[`${page.events.length} événements`]}
         />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {page.events.map((e) => (
@@ -149,6 +148,7 @@ export function WeekendPage({
           ))}
         </div>
         <SeoFooterNav style="salsa" citySlug={citySlug} cityName={cityName} nav={nav} />
+        <SeoUpdatedFootnote updatedAt={updatedAt} />
       </main>
     </SeoShell>
   )
@@ -160,7 +160,7 @@ export function SeriesPage({
   cssHref,
   nav,
 }: Base & { page: SeriesPageModel }) {
-  const title = page.title
+  const title = displayTitle(page.title)
   const canonical = `${SITE_ORIGIN}${page.path}`
   const upcoming = page.events.filter((e) => !e.isPast && e.status !== 'cancelled')
   const past = page.events.filter((e) => e.isPast)
@@ -188,12 +188,11 @@ export function SeriesPage({
       }}
     >
       <main className="max-w-3xl mx-auto px-4 py-10">
-        <SeoHeader
+        <SeoPageHero
           cityName={page.cityName}
           title={title}
           intro={`Soirée récurrente les ${wd}s à ${page.placeLabel} (${cadence}). Prochaines dates et historique sur LatinGo.`}
-          stats={`${page.events.length} dates référencées.`}
-          updatedAt={updatedAt}
+          statPills={[`${page.events.length} dates référencées`]}
         />
         {upcoming.length > 0 ? (
           <section className="mb-8">
@@ -202,7 +201,7 @@ export function SeriesPage({
               {upcoming.map((e) => (
                 <li key={e.id}>
                   <a href={e.wwwPath} className="text-hot hover:underline font-medium">
-                    {formatParisDateTime(e.startDatetime)} — {e.title.trim()}
+                    {formatParisDateTime(e.startDatetime)} — {displayTitle(e.title)}
                   </a>
                 </li>
               ))}
@@ -218,7 +217,7 @@ export function SeriesPage({
               {past.slice(-12).map((e) => (
                 <li key={e.id}>
                   <a href={e.wwwPath} className="hover:text-hot">
-                    {formatParisDateTime(e.startDatetime)} — {e.title.trim()}
+                    {formatParisDateTime(e.startDatetime)} — {displayTitle(e.title)}
                   </a>
                 </li>
               ))}
@@ -238,6 +237,7 @@ export function SeriesPage({
           cityName={page.cityName}
           nav={nav}
         />
+        <SeoUpdatedFootnote updatedAt={updatedAt} />
       </main>
     </SeoShell>
   )

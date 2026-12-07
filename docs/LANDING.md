@@ -127,7 +127,7 @@ Built by `landing/scripts/generate-seo-pages.ts` from `GET /events` + `GET /clas
 |---------|---------|
 | `/{salsa\|bachata\|kizomba}/{city}/` | Hub |
 | `…/cours/` | Weekly classes (schools, timetable by day, teacher, level) |
-| `…/soirees/` | Upcoming soirées; subsections **stages** / **festivals** when data exists; hyperlocal blocks; collapsed **soirées passées** (10 links) |
+| `…/soirees/` | Generated only if the city has **≥1 own upcoming soirée**; pool = own events first, then neighbours within **8 km** (`AROUND_KM`). Mono-style events sort before SBK mixes. Hyperlocal: recurring nights (active without requiring a future date), geo-clustered **lieux** (`venues.ts`), schools. Collapsed **soirées passées** (10 links). |
 | `…/stages/` | City pure-stage slice (≥3 upcoming) |
 | `/stages/` | Regional hub: stages + combos, then festivals |
 | `/{city}/ce-week-end/` | This weekend (all styles) for listed city |
@@ -139,7 +139,7 @@ Built by `landing/scripts/generate-seo-pages.ts` from `GET /events` + `GET /clas
 
 **Event lifecycle:** catalog fetch includes **historical** events (`include_past` + monthly windows); past events keep stable URLs with “événement passé” + links to upcoming city pages. See [strategy/SEO-GEO.md](strategy/SEO-GEO.md).
 
-Intro copy: `landing/src/seo/intro-copy.ts` (answer-first French sentences). `SeoShell` adds Open Graph + footer nav. Sitemap `<lastmod>` per resource where available.
+Intro copy: `landing/src/seo/intro-copy.ts` + `intro-data.ts` (data-driven French sentences per page). SEO shell loads **Questrial**, brand top bar + **Télécharger**, hero scrim (not full-page blur). Footer: one **Autour de {ville}** block with soirée counts; other cities in `<details>`. Validation: `landing/scripts/seo-round2-check.ts`. Sitemap `<lastmod>` per resource where available.
 
 Cities: `LISTED_CITIES` in `landing/src/seo/config.ts` (Anglet, Bayonne, Biarritz, Bidart, Hossegor, Capbreton, Irun, Saint-Sébastien, Dax, Mont-de-Marsan, Pau, Tarbes).
 

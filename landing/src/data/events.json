@@ -1,49 +1,22 @@
 {
   "stats": {
-    "totalEvents": 94,
-    "totalVenues": 59
+    "totalEvents": 87,
+    "totalVenues": 57
   },
   "upcoming": [
     {
-      "id": "a5d06f5a-667b-4508-a0fc-2077491569da",
-      "title": "La Noche Cubana à La Guinguette du Canal",
-      "startDatetime": "2026-12-03T21:00:00",
-      "city": "Anglet",
+      "id": "9260ed80-9e2e-40f2-9d04-9c1609b978fa",
+      "title": "Lundi Salsa Bachata chez Henri Food court avec Dj Jeff",
+      "startDatetime": "2026-12-07T21:30:00",
+      "city": "Lescar",
       "styles": [
         "Salsa",
         "Bachata"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/99c5c78c-8220-4fba-a8a2-fa1553bed80f.jpg"
-    },
-    {
-      "id": "c62b6dcc-9566-47c5-8b9a-2d1c3796a5ba",
-      "title": "FrIdAy Rock/Swing/WCS au RED LION",
-      "startDatetime": "2026-12-04T21:00:00",
-      "city": "Pau",
-      "styles": [
-        "West Coast Swing"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/0c918023-251d-4590-ba89-f6a6bf32a4ba.jpg"
-    },
-    {
-      "id": "c0cebaf7-0818-44db-8088-22da721888e9",
-      "title": "Social 100% Salsa",
-      "startDatetime": "2026-12-05T16:00:00",
-      "city": "Pau",
-      "styles": [
-        "Salsa"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/c4700a15-121d-4c28-81a4-def743c66a4c.jpg"
-    },
-    {
-      "id": "46b7ea41-c641-41f3-8a0c-40bd4f56cf85",
-      "title": "Milonga Tango",
-      "startDatetime": "2026-12-06T15:30:00",
-      "city": "Bayonne",
-      "styles": [
-        "Tango argentin"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/8d3f8aa8-db8f-445d-89c7-7847ce830664.jpg"
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/92681ee9-6fcb-4e6b-a0d6-973f992cc1cf.jpg",
+      "eventType": [
+        "soirée"
+      ]
     },
     {
       "id": "e458ea1f-5f7c-4dd4-bcfd-24be900ab1df",
@@ -55,86 +28,154 @@
         "Bachata",
         "Kizomba"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/f8ef1131-19db-42c8-9f31-1472a1d40e36.jpg"
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/f8ef1131-19db-42c8-9f31-1472a1d40e36.jpg",
+      "eventType": [
+        "soirée"
+      ]
     },
     {
-      "id": "798f8390-06a5-4fd1-bdba-10a98488983d",
-      "title": " Soirée SBK au Jungle initiation gratuite",
-      "startDatetime": "2026-12-09T20:00:00",
-      "city": "Mont-de-Marsan",
+      "id": "e4ca101b-ba9a-42ca-8b5a-126bbd0423ed",
+      "title": "La Salsa Fête Noël",
+      "startDatetime": "2026-12-09T19:30:00",
+      "city": "Biarritz",
+      "styles": [
+        "Salsa",
+        "Bachata"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/0d568cc5-0794-4652-af9b-7fa0652b7b64.jpg",
+      "eventType": [
+        "stage",
+        "soirée"
+      ]
+    },
+    {
+      "id": "589dd5b8-ca47-4544-b5f5-ab2076d94dc7",
+      "title": "Bal Toutes Danses",
+      "startDatetime": "2026-12-10T14:30:00",
+      "city": "Dax",
       "styles": [
         "Salsa",
         "Bachata",
-        "Kizomba"
+        "Kizomba",
+        "Tango argentin",
+        "West Coast Swing"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/e099b369-26b5-4f27-9b7b-febd4f07ec8d.jpg"
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/a9a853d0-0f9a-49b5-b6db-02a731499eea.jpg",
+      "eventType": [
+        "soirée"
+      ]
     },
     {
-      "id": "14dafd3f-590d-4aa4-8927-085d9e6436ba",
-      "title": "Soirée SBKR au Showroom",
-      "startDatetime": "2026-12-03T21:30:00",
-      "city": "Bordères-sur-l'Échez",
+      "id": "0e3e3416-f662-404f-ac42-f2580c467dac",
+      "title": "Stage Bachata Kizomba chez Land' Danses",
+      "startDatetime": "2026-12-11T19:30:00",
+      "city": "Saint-Vincent-de-Tyrosse",
       "styles": [
-        "Salsa",
         "Bachata",
         "Kizomba"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/e56c8073-0dd5-498c-9ac3-4fd9aa2bc0ba.jpg"
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/95158d73-4231-492f-abd8-869e17428555.jpg",
+      "eventType": [
+        "stage"
+      ]
     },
     {
-      "id": "4f7496ea-c66d-45e3-a11d-bd53cd1fad9f",
-      "title": "La Paloise - stage et soirée Kizomba au New Red Lion - Pau",
-      "startDatetime": "2026-12-03T22:00:00",
+      "id": "b74c6f5a-f37e-4cc2-b862-6f5c07529b95",
+      "title": "𝑺𝒕𝒂𝒈𝒆𝒔 𝑺𝒐𝒏 𝑪𝒖𝒃𝒂𝒏𝒐 & 𝑺𝒂𝒍𝒔𝒂 𝑺𝒕𝒚𝒍𝒆 𝑪𝒐𝒖𝒑𝒍𝒆 ",
+      "startDatetime": "2026-12-12T14:00:00",
+      "city": "Seignosse",
+      "styles": [
+        "Salsa"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/44feccf6-9b08-4093-bb42-9b9aa66ecab4.jpg",
+      "eventType": [
+        "stage"
+      ]
+    },
+    {
+      "id": "19328d24-c3b3-43f3-b69b-6460ef457874",
+      "title": "🏵Brincadeira - O Fim De Trimestre🏵",
+      "startDatetime": "2026-12-13T14:00:00",
+      "city": "Tournay",
+      "styles": [
+        "Kizomba",
+        "Semba"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/af1aef5e-5c6e-4a58-bde9-8f6d58e95f6d.jpg",
+      "eventType": null
+    },
+    {
+      "id": "9d8b25db-4024-4b50-8f3e-67ee50a0eb55",
+      "title": "Soirée kizomba urbankiz semba",
+      "startDatetime": "2026-12-08T19:15:00",
+      "city": "Bordères-Sur-L'Échez",
+      "styles": [
+        "Kizomba",
+        "Semba"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/5aaeb3fc-6c45-444d-ba31-39e7d9f6cd34.jpg",
+      "eventType": [
+        "stage",
+        "soirée"
+      ]
+    },
+    {
+      "id": "f3951b84-ea46-44b5-8ed3-fad41c1f21e9",
+      "title": "Soirée Latino - 8 Décembre",
+      "startDatetime": "2026-12-08T20:00:00",
+      "city": "Tarbes",
+      "styles": [
+        "Salsa",
+        "Bachata"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/b15c4234-23eb-4d49-913c-3ef2ce888f52.jpg",
+      "eventType": [
+        "stage",
+        "soirée"
+      ]
+    },
+    {
+      "id": "b1ffbe48-2135-4034-be1e-6fef0ebc48f8",
+      "title": "Soirée Salsa Y Mas",
+      "startDatetime": "2026-12-08T21:00:00",
       "city": "Pau",
       "styles": [
-        "Kizomba"
+        "Salsa"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/870668aa-0f77-4778-a986-ab715f81d17d.jpg"
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/571d760b-d35d-4b68-8a8c-135e6463c423.jpg",
+      "eventType": [
+        "soirée"
+      ]
     },
     {
-      "id": "4e1f7d5b-546d-4a35-9874-b18333b80d9b",
-      "title": "Les Darons Soirée SBR",
-      "startDatetime": "2026-12-04T21:00:00",
-      "city": "Oloron-Sainte-Marie",
-      "styles": [
-        "Salsa",
-        "Bachata"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/157c78f8-67c7-47bc-ba39-199a78ab65f0.jpg"
-    },
-    {
-      "id": "af1ee684-2fe6-4563-a9f6-dd094a178ced",
-      "title": "Soirée BACHATA avec l'école Pau Bachata Dance",
-      "startDatetime": "2026-12-04T21:30:00",
-      "city": "Pau",
-      "styles": [
-        "Bachata"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/7d451b91-9b66-41eb-b911-7c7064bf7f85.jpg"
-    },
-    {
-      "id": "21de702b-6e6a-4529-a179-44396fa81186",
-      "title": "17eme Grande Soirée SBK TÉLÉTHON",
-      "startDatetime": "2026-12-04T22:00:00",
-      "city": "Montardon",
+      "id": "821d01a3-9f21-4c4b-839c-e14fa00eb980",
+      "title": "Social Dancing SBK",
+      "startDatetime": "2026-12-09T20:30:00",
+      "city": "Bidart",
       "styles": [
         "Salsa",
         "Bachata",
         "Kizomba"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/7d5d0827-254c-4b53-a82d-c697b2fe2bdf.jpg"
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/1e63c7a5-30a7-4dd2-b924-1e52a58d4af3.jpg",
+      "eventType": [
+        "stage",
+        "soirée"
+      ]
     },
     {
-      "id": "0b588166-e14b-4449-a0d1-fa47bb69f38e",
-      "title": "Victoria Eugenia Social Dance",
-      "startDatetime": "2026-12-04T22:30:00",
-      "city": "Donostia / San Sebastián",
+      "id": "d5bd19b8-3ea3-4bec-91bc-b4f896e6337d",
+      "title": "Soirée SBK Lannemezan ",
+      "startDatetime": "2026-12-09T21:00:00",
+      "city": "Lannemezan",
       "styles": [
         "Salsa",
-        "Bachata"
+        "Bachata",
+        "Kizomba"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/6ee1105e-0860-4112-bfba-163cd988078c.jpg"
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/c51c8f32-861f-4f20-9c51-2576c07a2818.jpg",
+      "eventType": null
     }
   ],
-  "fetchedAt": "2026-12-03T15:15:42.466Z"
+  "fetchedAt": "2026-12-07T22:43:52.867Z"
 }

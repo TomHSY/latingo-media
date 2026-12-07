@@ -1,9 +1,23 @@
+import { LISTED_CITIES, normalizeCityKey } from './config'
+
 const STREET_PREFIX =
   /^(rue|avenue|av\.?|bd|boulevard|route|chemin|allée|allee|place|impasse|quai|cale|rond[- ]?point|voie|passage|sentier|lotissement|carrefour|square|promenade|rocade|nationale|rn|d\d+)/i
 
 const POSTAL_CITY = /^\d{5}\s+.+$/i
 
-function looksLikeStreet(segment: string): boolean {
+const BANNED_VENUE_KEYS = new Set([
+  'france',
+  'espagne',
+  'españa',
+  'espana',
+  'spain',
+  'pays basque',
+  'nouvelle aquitaine',
+  'aquitaine',
+  ...LISTED_CITIES.map((c) => normalizeCityKey(c.name)),
+])
+
+export function looksLikeStreet(segment: string): boolean {
   const s = segment.trim()
   if (!s) return true
   if (/^\d+/.test(s)) return true
@@ -12,10 +26,18 @@ function looksLikeStreet(segment: string): boolean {
   return false
 }
 
-/** Best-effort venue label from address; null if only street/postal/city. */
+export function isBannedVenueName(name: string, townHint?: string): boolean {
+  const key = normalizeCityKey(name)
+  if (!key || key.length < 2) return true
+  if (BANNED_VENUE_KEYS.has(key)) return true
+  if (townHint && key === normalizeCityKey(townHint)) return true
+  return false
+}
+
+/** Best-effort venue label from address; null if only street/postal/city/country. */
 export function venueNameFromAddress(
   address: string | null | undefined,
-  cityFallback: string,
+  townHint: string,
 ): string | null {
   const raw = address?.trim()
   if (!raw) return null
@@ -24,11 +46,20 @@ export function venueNameFromAddress(
   for (const part of parts) {
     if (part.length < 3) continue
     if (looksLikeStreet(part)) continue
-    if (part.toLowerCase() === cityFallback.toLowerCase()) continue
+    if (isBannedVenueName(part, townHint)) continue
     if (POSTAL_CITY.test(part)) continue
     return part
   }
   return null
+}
+
+/** First street-like segment for fallback naming. */
+export function streetLabelFromAddress(address: string | null | undefined): string | null {
+  const raw = address?.trim()
+  if (!raw) return null
+  const first = raw.split(',')[0]?.trim()
+  if (!first || first.length < 6) return null
+  return first
 }
 
 /** Label for schema / cards: venue name or city. */

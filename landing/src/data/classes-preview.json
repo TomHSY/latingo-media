@@ -5,21 +5,21 @@
       "id": "8d289e6f-2242-4164-b139-3b3f6c002214-salsa",
       "title": "Son 2",
       "city": "Bayonne",
-      "scheduleLabel": null,
+      "scheduleLabel": "Mercredi",
       "schoolName": "Cubanama"
     },
     {
       "id": "84fe618d-297a-4575-bbe2-12ceae95b01d-bachata",
       "title": "Bachata iniciación",
       "city": "San Sebastián",
-      "scheduleLabel": null,
+      "scheduleLabel": "Jeudi",
       "schoolName": "Kandela Escuela de Baile"
     },
     {
       "id": "6eca7e31-3dc8-45b0-8166-56ffa871f893-bachata",
       "title": "Bachata débutant",
       "city": "Bayonne",
-      "scheduleLabel": null,
+      "scheduleLabel": "Mardi",
       "schoolName": "Dantza Carioca"
     }
   ]

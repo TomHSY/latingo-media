@@ -22,29 +22,36 @@ export function SeoFooterNav({ style, citySlug, cityName, nav }: Props) {
     })
     .filter((x): x is { style: DanceStyle; path: string } => x != null)
 
-  if (otherCities.length === 0 && siblingStyleLinks.length === 0 && !nav.showRegionalStages && !nav.showRegionalWeekend) {
+  if (
+    otherCities.length === 0 &&
+    siblingStyleLinks.length === 0 &&
+    !nav.showRegionalStages &&
+    !nav.showRegionalWeekend
+  ) {
     return null
   }
 
   return (
     <footer className="mt-12 pt-8 border-t border-border/60 text-sm">
       {otherCities.length > 0 ? (
-        <section className="mb-6">
-          <h2 className="text-base font-bold mb-3">
-            Soirées {STYLE_LABELS[style].toLowerCase()} dans d&apos;autres villes
-          </h2>
-          <div className="flex flex-wrap gap-2">
+        <details className="mb-6 group">
+          <summary className="cursor-pointer font-bold text-secondary-text list-none flex items-center gap-2 min-h-[44px]">
+            Autres villes ({otherCities.length})
+            <span className="text-muted text-xs group-open:hidden">▸</span>
+            <span className="text-muted text-xs hidden group-open:inline">▾</span>
+          </summary>
+          <div className="flex flex-wrap gap-2 mt-2">
             {otherCities.map((c) => (
               <a
                 key={c.slug}
                 href={c.path}
-                className="px-3 py-1.5 rounded-full border border-border text-secondary-text hover:border-hot hover:text-primary-text"
+                className="px-3 py-2 rounded-full border border-border text-secondary-text hover:border-hot hover:text-primary-text min-h-[44px] inline-flex items-center"
               >
                 {c.name}
               </a>
             ))}
           </div>
-        </section>
+        </details>
       ) : null}
 
       {siblingStyleLinks.length > 0 ? (

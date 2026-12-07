@@ -10,7 +10,8 @@
     "write-manifest": "node ../scripts/run-tsx.mjs landing/scripts/write-seo-manifest.ts",
     "build": "npm run fetch-events && tsc && vite build && npm run generate-seo",
     "build:site": "tsc && npm run write-manifest && vite build && npm run generate-seo",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:seo-round2": "node ../scripts/run-tsx.mjs landing/scripts/seo-round2-check.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

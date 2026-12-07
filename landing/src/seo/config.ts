@@ -26,7 +26,7 @@ export type ListedCity = (typeof LISTED_CITIES)[number]
 
 export const RADIUS_KM = 10
 /** Soirées from neighbouring towns shown on a city page, labelled "autour de". */
-export const AROUND_KM = 20
+export const AROUND_KM = 8
 export const SOIREE_PREVIEW_CAP = 3
 export const CLASS_PREVIEW_CAP = 6
 export const CLASS_DISPLAY_CAP = 80

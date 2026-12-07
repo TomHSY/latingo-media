@@ -16,7 +16,10 @@ LatinGo has a solid **SSG SEO foundation** (city×style hubs, `/cours/`, `/soire
 | Outbound links | **None** on SEO pages (no ticket/FB/official links). Trust = data richness (address, prof, level). CTA = Télécharger LatinGo. |
 | Stages | **Hybrid:** `/stages/` regional hub always; `/{style}/{city}/stages/` only if ≥3 upcoming stages; inline block on `/soirees/`. |
 | Cours | Enrich `/cours/` (weekly grid, schools section, teacher/level/time). Dedicated school pages when `actor_id` KG is public (latingo-app). |
-| Series | Detect recurring soirées by venue + title similarity (`series.ts`); pages `/series/…` + block on city soirées. |
+| Series | Detect recurring soirées by venue + title similarity (`series.ts`); pages `/series/…` + block on city soirées. **Active** if last date within `max(21d, 1.5×median interval)` or a future date exists. |
+| City radius | **`AROUND_KM = 8`**: neighbouring soirées listed only within 8 km, labelled by commune. **No `/soirees/` page** for a city with zero own upcoming soirées (links via nearby cities). |
+| Lieux | Geo clusters ≤150 m (`venues.ts`): name from address segment, school at same coords, title after « à/chez », else street if ≥3 events; filter country/commune false positives. |
+| Style pages | On `/{style}/…/soirees/`, sort **mono-style** → two styles → full SBK before date. |
 | Index host | `www.latingo.fr`; apex 301 → www. |
 
 See [DECISIONS.md](DECISIONS.md) for dated rows.
