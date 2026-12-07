@@ -32,6 +32,8 @@ export interface MediaEvent {
   is_popular?: boolean;
   /** Organizer-owned event (API: created_by is a non-admin user) */
   is_official?: boolean;
+  /** API EventOut: stage, soirée, festival, … */
+  event_type?: string[] | null;
 }
 
 export type MediaFormat =

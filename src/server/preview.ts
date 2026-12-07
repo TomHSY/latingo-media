@@ -18,7 +18,10 @@ import {
   DuelD5Radar,
   DuelD1FloorSplit,
   CrossBorderC3PollSplit,
+  CoverStages,
+  ThursdayStageCard,
 } from '../templates/thursday-lens';
+import { getMockPureStageEvents } from '../mock/stage-events';
 import { getParisCalendarWeekCover } from '../utils/paris-time';
 import { DANCE_TYPES } from '../tokens/dance-types';
 import { DIMENSIONS } from '../types';
@@ -214,6 +217,8 @@ app.get('/', (_req, res) => {
         <a href="/preview/thursday/cover-dance">Cover — dance spotlight</a>
         <a href="/preview/thursday/cover-area">Cover — zone</a>
         <a href="/preview/thursday/cover-autres">Cover — autres danses</a>
+        <a href="/preview/thursday/stages-cover">Cover — stages</a>
+        <a href="/preview/thursday/stage-card">Stage card</a>
         <a href="/preview/thursday/spicy">Soirée spicy</a>
         <a href="/preview/thursday/flyer">Flyer slide</a>
         <a href="/preview/thursday/closing">Closing</a>
@@ -423,6 +428,8 @@ function thursdayViewer(path: string, title: string) {
 thursdayViewer('cover-dance', 'Thursday — dance spotlight');
 thursdayViewer('cover-area', 'Thursday — zone');
 thursdayViewer('cover-autres', 'Thursday — autres danses');
+thursdayViewer('stages-cover', 'Thursday — stages');
+thursdayViewer('stage-card', 'Thursday — stage card');
 thursdayViewer('spicy', 'Thursday — soirée spicy');
 thursdayViewer('flyer', 'Thursday — flyer');
 thursdayViewer('closing', 'Thursday — closing');
@@ -450,12 +457,47 @@ app.get('/preview/raw/thursday/cover-area', (_req, res) => {
   );
 });
 
+/** Mock stage copy + real flyer URLs from the live preview pool (not necessarily pure stages). */
+function stagePreviewEvent(index = 0): MediaEvent {
+  const mocks = getMockPureStageEvents();
+  const mock =
+    mocks.filter((e) => {
+      const t = (e.event_type ?? []).map((x) => x.toLowerCase());
+      return t.includes('stage') && !t.includes('soiree') && !t.includes('soirée');
+    })[index] ?? mocks[0];
+  const real = thursdayEvent(index);
+  return {
+    ...mock,
+    image_url: real.image_url ?? mock.image_url ?? MOCK_FLYER,
+  };
+}
+
 app.get('/preview/raw/thursday/cover-autres', (_req, res) => {
   sendSlide(
     res,
     React.createElement(CoverAutresDanses, {
       headline: 'Et si tu sortais des sentiers battus ?',
       imageUrls: thursdayImages(),
+    })
+  );
+});
+
+app.get('/preview/raw/thursday/stages-cover', (_req, res) => {
+  sendSlide(
+    res,
+    React.createElement(CoverStages, { imageUrls: thursdayImages() })
+  );
+});
+
+app.get('/preview/raw/thursday/stage-card', (req, res) => {
+  const idx = Number(req.query.index ?? 0);
+  const safeIdx = Number.isFinite(idx) && idx >= 0 ? idx : 0;
+  sendSlide(
+    res,
+    React.createElement(ThursdayStageCard, {
+      event: stagePreviewEvent(safeIdx),
+      step: safeIdx + 1,
+      index: safeIdx,
     })
   );
 });

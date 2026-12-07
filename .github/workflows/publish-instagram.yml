@@ -16,6 +16,8 @@ on:
           - thursday-preview
           - thursday
           - thursday-gallery
+          - thursday-stages-preview
+          - thursday-stages
       republish:
         description: Re-send carousel pack even if SENT.txt exists
         required: false
@@ -133,3 +135,34 @@ jobs:
           name: thursday-gallery-${{ github.run_id }}
           path: output/thursday-gallery/
           retention-days: 14
+
+      - name: Thursday stages preview (dry-run)
+        if: github.event.inputs.job == 'thursday-stages-preview'
+        env:
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DRY_RUN: 'true'
+        run: npm run render:thursday-stages
+
+      - name: Upload Thursday stages preview artifact
+        if: github.event.inputs.job == 'thursday-stages-preview'
+        uses: actions/upload-artifact@v4
+        with:
+          name: thursday-stages-${{ github.run_id }}
+          path: output/thursday-stages/
+          retention-days: 14
+
+      - name: Thursday stages deliver (manual)
+        if: github.event.inputs.job == 'thursday-stages'
+        env:
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DRY_RUN: 'false'
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+        run: npm run publish:thursday-stages-if-approved

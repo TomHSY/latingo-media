@@ -29,6 +29,8 @@ npx playwright install chromium
 | `npm run render:thursday-preview` | Thursday lens preview (local, DRY_RUN) |
 | `npm run render:thursday-gallery` | All 6 Thursday variants for template inspection |
 | `npm run publish:thursday-if-approved` | Publish Thursday lens after founder review |
+| `npm run render:thursday-stages` | Standalone stages carousel preview (DRY_RUN; skip if < 3 pure stages) |
+| `npm run publish:thursday-stages-if-approved` | Publish stages pack after founder review |
 | `npm run render:test` | Mock-data render |
 | `npm run render:store` | App Store & Play Store screenshot set + Play feature graphic |
 | `npm run render:facebook-cover` | Facebook Page cover (1640×720; cream/ink/salmon + overlay; Ink is the upload) |

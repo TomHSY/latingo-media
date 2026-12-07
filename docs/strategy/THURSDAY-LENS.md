@@ -54,6 +54,8 @@ Do not use the spicy template as carousel slides 2–4.
 
 **Soirée spicy** (`ThursdayEventCard`) — optional standalone post for an official/special event. Dark canvas, red ember wash (no flames), *Alerte : soirée spicy !*, pepper doodle. Not in `renderThursdaySelection` weekly carousel.
 
+**Stages** (`CoverStages` + `ThursdayStageCard`) — optional standalone post when the Thu–Sun window has **≥ 3 pure stages** (`event_type` contains `stage` and not `soirée`). Outside the 6-step rotation. Cream cover, couple doodle, headline *Envie d'apprendre à danser ?* (PNG is headline-only). Then 3 numbered stage cards (date, polaroid, title, city, dance chips — no niveau) + closing. Skip if fewer than 3. Founder review: `npm run render:thursday-stages` then `DRY_RUN=false npm run publish:thursday-stages-if-approved`. Preview: `/preview/thursday/stages-cover` and `/preview/thursday/stage-card`.
+
 **Stats slot**
 
 - Default **Radar danse**: dark ink, drum doodle, music notes in the four corners, style bars.

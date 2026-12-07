@@ -7,10 +7,12 @@ export function ThursdayManifestoClosing({
   remaining,
   backdropUrl,
   imageUrls = [],
+  restLine,
 }: {
   remaining: number;
   backdropUrl?: string | null;
   imageUrls?: string[];
+  restLine?: string;
 }) {
   const shots = [0, 1, 2, 3, 4, 5].map(
     (i) => imageUrls[i] ?? imageUrls[i % Math.max(imageUrls.length, 1)] ?? backdropUrl ?? null
@@ -180,7 +182,8 @@ export function ThursdayManifestoClosing({
             textShadow: '0 2px 12px rgba(0,0,0,0.5)',
           },
         },
-        remaining > 0 ? "Plein d'autres soirées t'attendent." : 'Toute la scène SBK du Sud-Ouest.'
+        restLine ??
+          (remaining > 0 ? "Plein d'autres soirées t'attendent." : 'Toute la scène SBK du Sud-Ouest.')
       ),
       partyAssetUris.wordmark
         ? React.createElement('img', {
