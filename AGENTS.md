@@ -59,7 +59,7 @@ Deployed to GitHub Pages at `www.latingo.fr` on push to `main`.
 | [docs/API.md](docs/API.md) | LatinGo API consumer contract — update when main repo API changes |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Render pipeline, project layout |
 | [docs/CONVENTIONS.md](docs/CONVENTIONS.md) | Party chart (Noche leftover: thursday-concepts + brand boards) |
-| [docs/LANDING.md](docs/LANDING.md) | Marketing site subproject |
+| [docs/LANDING.md](docs/LANDING.md) | Marketing site, SEO/GEO, `llms.txt` generator |
 | [docs/strategy/](docs/strategy/) | Brand voice, decisions, roadmap, [THURSDAY-LENS.md](docs/strategy/THURSDAY-LENS.md) |
 
 ## Scope rules

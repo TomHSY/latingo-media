@@ -1,13 +1,13 @@
 LatinGo landing site — strategy brief
 What LatinGo is (and isn’t)
-LatinGo is the single reliable SBK calendar that answers: « Où je danse ce soir / ce week-end, près de moi ? » (salsa, bachata, kizomba — socials, parties, festivals).
+LatinGo is the single reliable SBK calendar that answers: « Où je danse ce soir / ce week-end, près de moi ? » (salsa, bachata, kizomba — soirées, stages, festivals, plus weekly cours).
 
 Win on completeness, reliability, locality — not by rebuilding Facebook Events or becoming a social network.
 
 Default competitors today: Facebook Events/Groups, WhatsApp groups, Instagram, word of mouth — not other dance apps. Positioning: better discovery than Facebook (filters, alerts, trust) while complementing WhatsApp for coordination (share links into groups; don’t recreate chats/feeds/polls).
 
 Current phase (what the site must serve)
-Phase 1 — Dancer pull (through ~Oct 2026). Home wedge: Pays Basque / Basque Country / Landes / Pau (SW France + Spanish Basque Country).
+Phase 1 — Dancer pull. Home wedge: **Sud-Ouest** (Pays Basque, Landes, Béarn + Spanish Basque: Irun, Saint-Sébastien). Title/meta lead with Sud-Ouest, not Pays Basque alone.
 
 Site job right now:
 
@@ -55,14 +55,16 @@ Strategic trap for a solo bootstrapper
 Organizer angle can be a secondary line (“vos soirées y sont déjà listées”) — not the hero in Phase 1.
 
 Product truths the site can claim (shipped)
-Browse open without account · list + map · SBK filters · Nouveau / Populaire / Annulé · save to agenda · Radar alerts · share event + “Partager ma sélection” for WhatsApp · event teaser pages at latingo.fr/event/{id} (OG for WhatsApp).
+Browse open without account · list + map · SBK filters · Type (soirée / stage / festival / soirée + stage) · Nouveau / Populaire / Annulé · save to agenda · Radar alerts · share event + “Partager ma sélection” for WhatsApp · Cours tab (`GET /classes`) · event teaser pages at latingo.fr/event/{id} (OG for WhatsApp).
 
-Do not invent features that aren’t shipped (classes/workshops planned later; friend graph never for now).
+**Stages** are dated events (`event_type`), not a third catalog and not Cours. Flyer “cours d’initiation” = stage. Weekly school timetable = Cours. Friend graph: never for now.
 
 Infra the redesign must respect
 URL	Role
+https://www.latingo.fr/
+Marketing + SEO (GitHub Pages) — indexable host
 https://latingo.fr/
-Marketing (GitHub Pages) — this overhaul
+Apex App Links / event teaser (noindex; canonical to www)
 https://latingo.fr/event/{id}
 Event teaser via Cloudflare Worker → API (keep working; not the marketing page)
 Stores
@@ -78,7 +80,7 @@ Founder’s raw com ideas (use selectively)
 From strategy parking lot: concept + modernity · local known places · map · Radar alert result · weekend focus · cancellation story · “toutes les soirées locales” · keep organizer ask light. Drop “demander en amis” / social graph framing.
 
 One-line brief for design
-French mobile utility for SBK dancers in Pays Basque: the trustworthy calendar that answers where to dance this weekend — install the app, not join another social network.
+French mobile utility for SBK dancers in the Sud-Ouest: the trustworthy calendar that answers where to dance this weekend — install the app, not join another social network.
 
 ---
 
@@ -92,11 +94,11 @@ Page flow (top → bottom)
 |---|---------|-----------|------|
 | — | Nav | `Navbar.tsx` | Logo, links to Organisateurs / FAQ, coral “Télécharger” → `#telecharger` |
 | 1 | Hero | `Hero.tsx` | Headline + store CTAs (`#telecharger`) |
-| 2 | Problem | `Problem.tsx` | WhatsApp / Facebook / Instagram overload pain points |
-| 3 | Features | `Features.tsx` | Filters, map, Radar alerts |
-| 4 | Local proof | `LocalProof.tsx` | Cities, venue names, social proof, live stats |
-| 5 | Events preview | `EventsPreview.tsx` | Up to 4 cards this week + store CTAs |
-| 6 | Screenshots | `Screenshots.tsx` | App carousel (5 slides) |
+| 2 | Events preview | `EventsPreview.tsx` | Stats + cards this week + class preview |
+| 3 | Problem | `Problem.tsx` | WhatsApp / Facebook / Instagram overload pain points |
+| 4 | Features | `Features.tsx` | Filters, map, Radar, type (soirée/stage/festival) |
+| 5 | Local proof | `LocalProof.tsx` | Cities, venue names, social proof, live stats |
+| 6 | Screenshots | `Screenshots.tsx` | App carousel (6 slides) |
 | 7 | Organizers | `Organizers.tsx` | Secondary recruiter block (`#organisateurs`) |
 | 8 | FAQ | `FAQ.tsx` | Accordion (`#faq`) |
 | — | Footer | `Footer.tsx` | Social, email, store text links |
@@ -107,31 +109,35 @@ Key copy (as in code)
 
 | Location | Text |
 |----------|------|
-| Hero H1 | Toutes les soirées SBK du Sud-Ouest, en une seule app |
-| Hero sub | Découvre les événements salsa, bachata et kizomba près de chez toi. Disponible sur Android et iOS. |
+| Hero H1 | Tous les cours et soirées salsa, bachata et kizomba du Sud-Ouest, en une seule app |
 | Hero hook | 3 secondes pour savoir où sortir ce soir. |
-| Features H2 | Une seule app. Toutes les soirées locales. |
+| Hero sub | Et où prendre un cours ou un stage cette semaine. |
+| Features H2 | Une seule app. Tous les cours et les soirées. |
 | Local H2 | Bienvenue dans le Sud-Ouest. |
 | Local venues | Guinguette Kulunka (Bayonne), Soleil des Antilles (Bidart), Café Irún, GU (Saint-Sébastien), New Red Lion (Pau) |
-| Local social proof | Plus d'une centaine de danseurs nous font déjà confiance. |
+| Local social proof | Utilisé régulièrement par des centaines de danseurs. |
 | Stats badge | `{N} événements · {M} lieux à venir` — Sur les 30 prochains jours · mis à jour chaque semaine |
 | Events H2 | Cette semaine près de chez toi |
+| Events stats | `{N} soirées et stages sur 30 jours` · `{M} cours réguliers` |
+| Organizers H2 | Tu organises des cours, des stages ou des soirées ? |
 | Organizers hook | Des organisateurs locaux nous ont déjà rejoints. |
+| `<title>` | LatinGo — Cours et soirées SBK du Sud-Ouest |
 
-Cities shown: Bayonne, Anglet, Biarritz, Dax, Hossegor, Mont-de-Marsan, Pau, Tarbes, Irun, Saint-Sébastien.
+Cities shown: Bayonne, Anglet, Biarritz, Bidart, Dax, Hossegor, Capbreton, Mont-de-Marsan, Pau, Tarbes, Irun, Saint-Sébastien.
 
 Store URLs (`landing/src/constants.ts`)
 
 | Store | URL |
 |-------|-----|
 | Google Play | `https://play.google.com/store/apps/details?id=fr.latingo.app` |
-| App Store | `https://apps.apple.com/app/id6783507682` |
+| App Store | `https://apps.apple.com/fr/app/latingo/id6783507682` |
 
 Live event data
 
 - Build-time fetch: `landing/scripts/fetch-events.ts` → `landing/src/data/events.json`
 - Stats: all non-cancelled events in the next **30 days** (venues deduped by lat/lng or city)
-- Preview cards: up to **4** events, preferring **this week** (7 days), with images first — mirrored at runtime in `landing/src/data/index.ts`
+- Preview cards: up to **4** events, preferring **this week** (7 days), with images first — mirrored at runtime in `landing/src/data/index.ts`; `event_type` chips when stage/festival/combo
+- Classes: `GET /classes` → homepage preview + `/cours/` SEO pages
 - Refreshed on deploy + daily cron (see `docs/LANDING.md`)
 
 Background images (`landing/public/images/`)
@@ -149,7 +155,7 @@ Note: `hero-dance.png` / `dance-app-pov.png` and `dance-club-crowd.png` / `indoo
 FAQ positioning (as shipped)
 
 - Keeps “Disponible sur Android et iOS ?” (both stores live — intentional)
-- “Comment vous trouvez les événements ?” → organizers create in-app (aspirational framing for recruitment)
+- “Comment vous trouvez les événements et les cours ?” → organizers and schools publish soirées, stages, and cours
 - “Ma ville est-elle disponible…” → Sud-Ouest coverage + contact to add cities
 - No sticky bottom-sheet organizer CTA (removed with waitlist flow)
 
@@ -157,6 +163,6 @@ Analytics hooks
 
 `data-event` attributes on store badges, navbar CTA, FAQ expand, organizer mailto, social links — ready for a future analytics script; none wired in `index.html` yet.
 
-Still out of sync with page copy (fix in code, not strategy)
+SEO / GEO (Dec 2026)
 
-- `landing/index.html` `<title>`, `<meta description>`, and `og:description` still mention old hero copy and “Gratuit sur Android” only.
+See [docs/LANDING.md](docs/LANDING.md) § SEO / GEO. Homepage title leads with Sud-Ouest; `llms.txt` is generated from the SEO manifest; city pages use answer-first copy. Do not add `/stages/` URLs.

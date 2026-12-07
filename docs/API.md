@@ -46,7 +46,10 @@ Authorization: Bearer {token}
 
 **Not needed for media engine:** geo filters, RSVP, cancel/reinstate, alerts, admin routes.
 
-**`event_type`:** optional list from the main app (`stage`, `soirée`, `festival`). A **pure stage** is workshop-only: contains `stage` and does **not** contain `soirée` (stage+party combos are excluded). Used by the standalone Thursday stages pack.
+**`event_type`:** optional list from the main app (`stage`, `soirée`, `festival`, or combo `["stage","soirée"]`).
+
+- **Media engine Thursday stages pack:** a **pure stage** contains `stage` and does **not** contain `soirée` (combos excluded).
+- **Landing:** all types are kept. Homepage and `/soirees/` cards show Stage / Festival / Soirée + stage chips. Stages are **not** a third SEO path and are **not** mixed into `/cours/`.
 
 ## EventOut response shape
 
@@ -125,7 +128,7 @@ GET /classes
 Authorization: Bearer {token}
 ```
 
-Used by `landing/scripts/fetch-events.ts` for public style pages and optional homepage class preview (`?limit=500`, no date window). Response shape may be a JSON array or `{ classes: [...] }` / `{ items: [...] }`.
+Used by `landing/scripts/fetch-events.ts` for public `/cours/` pages and the homepage class preview (`?limit=500`, no date window). Response shape may be a JSON array or `{ classes: [...] }` / `{ items: [...] }`. Flyer “cours d’initiation” is **not** this catalog — it is `event_type` stage on `GET /events`.
 
 **Landing mapping (production):** `session_name`, comma-separated `dance_type_slug` (one catalog row per SBK slug: salsa, bachata, kizomba), `city`, `address`, coords, `school_name` / `venue_name` / `actor_name`, weekday labels (`weekday_label`, `schedule_label`, `weekday`, `day_of_week`, `day_label`).
 

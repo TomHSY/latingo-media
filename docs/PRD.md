@@ -79,6 +79,6 @@ Party scrapbook (cream / ink / polaroids) — **not** a Tuesday carousel clone. 
 | Item | Status | Notes |
 |------|--------|-------|
 | **Organizer `@`-tagging** | Planned | Caption leaves a manual `@` placeholder. No `ig_handle` field is read yet. |
-| **Landing SEO pages** | Shipped | www style + event HTML, sitemap, robots; cards → `/evenements/…/`; teaser on event page only. See [LANDING.md](LANDING.md). |
+| **Landing SEO pages** | Shipped | www style + event HTML, sitemap, robots (incl. AI bots), generated `llms.txt`, Sud-Ouest title, `event_type` chips on `/soirees/`. See [LANDING.md](LANDING.md). |
 | **Reels / video** | Gap | No video pipeline; IRL footage published manually |
 | **ANNULÉE story** | Shipped | CE SOIR may show ANNULÉE. `publish:cancelled-story` sends an immediate pack when a popular event is cancelled. |

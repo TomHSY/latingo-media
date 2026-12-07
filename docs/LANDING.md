@@ -6,32 +6,36 @@ Public marketing site for LatinGo. Converts local SBK dancers into app downloads
 
 Single-page funnel: explain the problem, show features, prove local coverage, display live event previews, drive Play Store + App Store installs, recruit organizers. Deployed at **www.latingo.fr**.
 
-Brand voice aligns with [strategy/CONTEXT.md](strategy/CONTEXT.md). Instagram carousel CTAs link to app stores or this site.
+Also the **indexable host** for city×style SEO pages and event teasers (see [SEO / GEO](#seo--geo) below). Instagram carousel CTAs link to app stores or this site.
+
+Brand voice aligns with [strategy/CONTEXT.md](strategy/CONTEXT.md) and [../site_context.md](../site_context.md).
+
+**Positioning:** Sud-Ouest first (Pays Basque, Landes, Béarn as sub-regions). Product: **soirées**, **stages** (dated `event_type` on the Découvrir feed — not a third URL tree), **cours réguliers** (`GET /classes`). No `/stages/` SEO slice.
 
 ## Stack
 
 - React 18 + Vite + TypeScript
 - Tailwind CSS 3 (custom dark theme tokens)
 - French copy throughout
-- DM Sans (Google Fonts)
+- Questrial (Google Fonts) — Party brand; see [CONVENTIONS.md](CONVENTIONS.md)
 
 ## Page structure
 
 `landing/src/App.tsx` composes:
 
 ```
-Navbar → Hero → Problem → Features → LocalProof → EventsPreview → Screenshots → Organizers → FAQ → Footer
+Navbar → Hero → EventsPreview → Problem → Features → LocalProof → Screenshots → Organizers → FAQ → Footer
 ```
 
 | Component | Anchor | Notes |
 |-----------|--------|-------|
-| `Hero.tsx` | `#telecharger` | Headline, hook, `StoreButtons` |
+| `Hero.tsx` | `#telecharger` | Sud-Ouest H1, soirée hook, cours/stage line, `StoreButtons` |
+| `EventsPreview.tsx` | — | 30-day soirée+stage stats, class preview, Stage/Festival chips |
 | `Problem.tsx` | — | WhatsApp / FB / IG overload |
-| `Features.tsx` | — | Filters, map, Radar |
-| `LocalProof.tsx` | — | Cities, venues, “100+ danseurs”, API stats |
-| `EventsPreview.tsx` | — | Up to 4 cards + store CTAs |
+| `Features.tsx` | — | Filters, map, Radar, type filter (soirée / stage / festival) |
+| `LocalProof.tsx` | — | Cities, venues, social proof, API stats |
 | `Screenshots.tsx` | — | 6-slide phone carousel |
-| `Organizers.tsx` | `#organisateurs` | Organizer recruitment |
+| `Organizers.tsx` | `#organisateurs` | Organizer recruitment (cours, stages, soirées) |
 | `FAQ.tsx` | `#faq` | Accordion |
 | `Footer.tsx` | — | Social, email, store links |
 
@@ -39,7 +43,7 @@ Shared UI: `StoreButtons.tsx` (Play + App Store badges), `SceneBackground.tsx` (
 
 **Removed (Aug 2026 overhaul):** `Download.tsx`, `IOSWaitlist.tsx`, Formspree iOS waitlist.
 
-**Legacy (unused in `App.tsx`):** `Banner.tsx`, `Showcase.tsx`, `Trust.tsx`, `HowItWorks.tsx` — safe to delete when cleaning up.
+**Legacy (unused in `App.tsx`):** `Banner.tsx`, `Showcase.tsx`, `Trust.tsx`, `HowItWorks.tsx`, `ClassesPreview.tsx` (class list lives inside `EventsPreview`) — safe to delete when cleaning up.
 
 ## Store links
 
@@ -55,14 +59,16 @@ Defined in `landing/src/constants.ts`:
 
 ## Dynamic event data
 
-Event stats and preview cards are fetched from `api.latingo.fr` at build time:
+Event stats, preview cards, class catalog, and SEO pages are fetched from `api.latingo.fr` at build time:
 
 - Script: `landing/scripts/fetch-events.ts`
-- Output: `landing/src/data/events.json` (committed; refreshed on deploy)
-- Fallback: `landing/src/data/events.fallback.json` if fetch fails locally
+- Output: `events.json`, `classes-preview.json`, `seo-manifest.json` (committed; refreshed on deploy); `catalog.json` (gitignored)
+- Fallback: `events.fallback.json` / empty class catalog if fetch fails locally
 - Runtime filter: `landing/src/data/index.ts` picks up to 4 preview events (this week first, then any future)
 
 **Stats window:** next 30 days, non-cancelled events. Venue count deduped by coordinates or city.
+
+**`event_type`:** mapped from `GET /events` onto homepage cards and SEO event cards (`landing/src/utils/event-types.ts`). Chips: **Stage**, **Festival**, **Soirée + stage**. Default soirée has no extra chip. Stages stay on `/soirees/` city pages (same feed as the app) — never mixed into `/cours/`.
 
 **Refresh schedule:**
 
@@ -94,7 +100,51 @@ GitHub Actions workflows:
 
 Both fetch events, build `landing/`, deploy `landing/dist/` to GitHub Pages. Custom domain: `landing/public/CNAME` → `www.latingo.fr`.
 
-**GEO:** `llms.txt` is generated from `seo-manifest.json` (`landing/src/seo/llms-txt.ts`) on `fetch-events`, `write-manifest`, and `generate-seo` (output: `public/llms.txt` + `dist/llms.txt`). Edit the generator, not the file by hand.
+## SEO / GEO
+
+Indexable host is **www.latingo.fr** ([DECISIONS 2026-12-03](strategy/DECISIONS.md)). Apex `latingo.fr` is the App Links / teaser layer.
+
+### Homepage (`landing/index.html`)
+
+Static head (React does not override `<title>`):
+
+| Tag | Role |
+|-----|------|
+| `<title>` | `LatinGo — Cours et soirées SBK du Sud-Ouest` |
+| `meta description` | Sud-Ouest + compact city list (Bayonne … Saint-Sébastien); keep ~155 chars so Google does not truncate mid-list |
+| Canonical | `https://www.latingo.fr/` |
+| Open Graph / Twitter | Absolute `https://www.latingo.fr/images/og-image.png` |
+| JSON-LD | `Organization` + `SoftwareApplication` + `FAQPage` (incl. “soirée salsa à Bayonne”) |
+| `<noscript>` | Entity blurb + links to Bayonne / Anglet / Pau soirée pages (crawlers that skip JS) |
+
+Google may keep an old SERP title for days. After a title change: Search Console → inspect homepage → Request indexing.
+
+### City × style pages
+
+Built by `landing/scripts/generate-seo-pages.ts` from `GET /events` + `GET /classes`:
+
+| Pattern | Content |
+|---------|---------|
+| `/{salsa\|bachata\|kizomba}/{city}/` | Hub |
+| `…/cours/` | Weekly classes |
+| `…/soirees/` | Dated soirées **and** stages (URL stays `/soirees/` even when the bucket has stages) |
+| `/evenements/{date}-{city}-{id8}/` | Event teaser (street public, no ticket link) |
+
+Intro copy: `landing/src/seo/intro-copy.ts` (answer-first French sentences). `SeoShell` adds Open Graph. Sitemap includes `<lastmod>` from catalog `fetchedAt`.
+
+Cities: `LISTED_CITIES` in `landing/src/seo/config.ts` (Anglet, Bayonne, Biarritz, Bidart, Hossegor, Capbreton, Irun, Saint-Sébastien, Dax, Mont-de-Marsan, Pau, Tarbes).
+
+### Crawlers
+
+- `landing/public/robots.txt` — allow Googlebot, Bingbot, OAI-SearchBot, PerplexityBot, **GPTBot**, **ChatGPT-User**, **ClaudeBot**, **anthropic-ai**, **Applebot**, **Google-Extended**; sitemap URL.
+- `llms.txt` — generated from `seo-manifest.json` (`landing/src/seo/llms-txt.ts`) on `fetch-events`, `write-manifest`, and `generate-seo`. Writes `public/llms.txt` (Vite copies it) and `dist/llms.txt`. **Edit the generator, not the file by hand.**
+
+### Outside this repo
+
+- Google Search Console: request index of `/`, `/salsa/bayonne/`, `/salsa/bayonne/soirees/` after deploys that change titles.
+- Bing Webmaster Tools + sitemap (Copilot).
+- Apex teaser `noindex` + canonical to www (latingo-app worker).
+- Store listings: same Sud-Ouest + city wording.
 
 ## Analytics
 
@@ -117,7 +167,7 @@ Similar palette to media engine Noche theme but independently configured.
 
 ## Assets
 
-Images in `landing/public/images/`. App screenshots sourced from repo `pictures/Screenshot_*.jpg`. Section backgrounds include `hero-dance.png`, `dance-club-crowd.png`, `dance-social-neon.png`, `dance-coastal-sunset.png`.
+Images in `landing/public/images/`. App screenshots: `screenshot-*.jpg`. Section backgrounds include `hero-dance.png`, `dance-club-crowd.png`, `dance-social-neon.png`, `dance-coastal-sunset.png`. Social preview: `og-image.png` (1200×630 preferred; currently Party lockup).
 
 ## Relationship to media engine
 
@@ -125,7 +175,7 @@ Images in `landing/public/images/`. App screenshots sourced from repo `pictures/
 |--|----------------------|---------------------|
 | Build | Root `package.json` | `landing/package.json` |
 | Output | PNG files in `output/` | Static HTML in `landing/dist/` |
-| API | Reads api.latingo.fr | Build-time events fetch only |
+| API | Reads api.latingo.fr | Build-time `GET /events` + `GET /classes` |
 | Deploy | Manual / GitHub Actions | GitHub Pages auto |
 
 ## Strategy reference
