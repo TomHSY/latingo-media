@@ -19,7 +19,7 @@ const faqs = [
   {
     question: 'Comment vous trouvez les événements et les cours ?',
     answer:
-      "Les organisateurs et les écoles publient leurs soirées et cours dans l'app. On centralise tout pour un calendrier fiable, à jour et complet.",
+      "Les organisateurs et les écoles publient leurs soirées, stages et cours dans l'app. On centralise tout pour un calendrier fiable, à jour et complet.",
   },
   {
     question: "Ma ville est-elle disponible dans l'application ?",
@@ -27,11 +27,11 @@ const faqs = [
   },
   {
     question: "Comment ajouter mon événement en tant qu'organisateur ?",
-    answer: `Télécharge l'app sur Android ou iOS, crée ton compte et ajoute tes événements directement. C'est gratuit. Pour toute question : ${CONTACT_EMAIL}.`,
+    answer: `Télécharge l'app sur Android ou iOS, crée ton compte et ajoute tes soirées, stages ou cours directement. C'est gratuit. Pour toute question : ${CONTACT_EMAIL}.`,
   },
   {
     question: "C'est payant pour les organisateurs ?",
-    answer: 'Non. Référencer tes soirées sur LatinGo est entièrement gratuit.',
+    answer: 'Non. Référencer tes soirées et stages sur LatinGo est entièrement gratuit.',
   },
   {
     question: 'Comment vous contacter ?',

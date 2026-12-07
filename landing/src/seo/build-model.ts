@@ -1,4 +1,5 @@
 import type { CatalogClass, CatalogData, CatalogEvent, SeoManifest } from '../types/catalog'
+import { soireesBucketHasStages } from '../utils/event-types'
 import {
   AROUND_KM,
   assignCity,
@@ -33,6 +34,8 @@ export type SlicePageModel = {
   classTotal: number
   soirees: AssignedEvent[]
   soireeTotal: number
+  /** True when any event in the city/style bucket is typed stage, combo, or festival */
+  soireeSliceHasStages: boolean
   otherStyles: { style: DanceStyle; path: string }[]
 }
 
@@ -193,6 +196,7 @@ export function buildSeoModel(catalog: CatalogData, reference = new Date()): Seo
           classTotal,
           soirees: [],
           soireeTotal: 0,
+          soireeSliceHasStages: false,
           otherStyles: DANCE_STYLES.filter((s) => s !== style && bucketHas(s, city, 'cours')).map(
             (s) => ({ style: s, path: styleSlicePath(s, city, 'cours') }),
           ),
@@ -211,6 +215,7 @@ export function buildSeoModel(catalog: CatalogData, reference = new Date()): Seo
           classTotal: 0,
           soirees: soireeMatches.slice(0, SOIREE_PREVIEW_CAP),
           soireeTotal,
+          soireeSliceHasStages: soireesBucketHasStages(soireeMatches),
           otherStyles: DANCE_STYLES.filter((s) => s !== style && bucketHas(s, city, 'soirees')).map(
             (s) => ({ style: s, path: styleSlicePath(s, city, 'soirees') }),
           ),

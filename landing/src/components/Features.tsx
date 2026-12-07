@@ -11,12 +11,17 @@ const features: { visual: PartyVisual; title: string; description: string }[] = 
   {
     visual: 'pin',
     title: 'Explore la carte',
-    description: 'Événements géolocalisés autour de toi.',
+    description: 'Soirées, stages et cours géolocalisés autour de toi.',
   },
   {
     visual: 'stars',
     title: 'Alertes personnalisées',
     description: 'Reçois une notification quand un événement match tes critères.',
+  },
+  {
+    visual: 'piment',
+    title: 'Filtre par type',
+    description: 'Soirée, stage, festival ou soirée + stage — comme dans l’app.',
   },
 ]
 

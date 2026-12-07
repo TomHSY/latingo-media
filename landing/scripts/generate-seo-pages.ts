@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
 import { buildSeoModel } from '../src/seo/build-model'
 import { SITE_ORIGIN } from '../src/seo/config'
+import { renderLlmsTxt } from '../src/seo/llms-txt'
 import { EventPage } from '../src/seo/pages/EventPage'
 import { HubPage, SlicePage } from '../src/seo/pages/StylePage'
 import type { CatalogData } from '../src/types/catalog'
@@ -46,11 +47,18 @@ function formatUpdated(iso: string): string {
   }).format(d)
 }
 
-function writeSitemap(urls: string[]) {
+function sitemapLastMod(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return new Date().toISOString().slice(0, 10)
+  return d.toISOString().slice(0, 10)
+}
+
+function writeSitemap(urls: string[], fetchedAt: string) {
+  const lastmod = sitemapLastMod(fetchedAt)
   const body = urls
     .map(
       (path) =>
-        `  <url><loc>${SITE_ORIGIN}${path}</loc></url>`,
+        `  <url><loc>${SITE_ORIGIN}${path}</loc><lastmod>${lastmod}</lastmod></url>`,
     )
     .join('\n')
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -89,9 +97,10 @@ function main() {
     sitemapPaths.add(event.wwwPath)
   }
 
-  writeSitemap([...sitemapPaths].sort())
+  writeSitemap([...sitemapPaths].sort(), catalog.fetchedAt)
+  writeFileSync(join(DIST, 'llms.txt'), renderLlmsTxt(model.manifest), 'utf8')
   console.log(
-    `Wrote ${model.hubPages.length} hubs, ${model.slicePages.length} slice pages, ${model.assignedEvents.length} event pages, sitemap (${sitemapPaths.size} URLs)`,
+    `Wrote ${model.hubPages.length} hubs, ${model.slicePages.length} slice pages, ${model.assignedEvents.length} event pages, sitemap (${sitemapPaths.size} URLs), llms.txt`,
   )
 }
 

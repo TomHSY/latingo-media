@@ -2,7 +2,9 @@ import React from 'react'
 
 void React.createElement
 
-import { STYLE_HERO, type DanceStyle } from '../config'
+import { SITE_ORIGIN, STYLE_HERO, type DanceStyle } from '../config'
+
+const OG_IMAGE = `${SITE_ORIGIN}/images/og-image.png`
 
 type Props = {
   style: DanceStyle
@@ -34,6 +36,16 @@ export function SeoShell({
         <link rel="icon" type="image/png" href="/images/favicon-48.png" sizes="48x48" />
         <title>{`${title} — LatinGo`}</title>
         <meta name="description" content={description} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:title" content={`${title} — LatinGo`} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={OG_IMAGE} />
+        <meta property="og:locale" content="fr_FR" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`${title} — LatinGo`} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={OG_IMAGE} />
         <link rel="canonical" href={canonical} />
         <link rel="stylesheet" href={cssHref} />
         <script
@@ -57,12 +69,16 @@ export function SeoShell({
 export function SeoHeader({
   cityName,
   title,
-  summary,
+  intro,
+  stats,
   updatedAt,
 }: {
   cityName: string
   title: string
-  summary?: string
+  /** Answer-first copy for crawlers and readers */
+  intro?: string
+  /** Short count line */
+  stats?: string
   updatedAt: string
 }) {
   return (
@@ -76,7 +92,10 @@ export function SeoHeader({
           <span>{cityName}</span>
         </p>
         <h1 className="text-2xl md:text-4xl font-bold mb-2 text-balance">{title}</h1>
-        {summary ? <p className="text-secondary-text text-base md:text-lg mb-1">{summary}</p> : null}
+        {intro ? (
+          <p className="text-secondary-text text-base md:text-lg mb-2 leading-relaxed">{intro}</p>
+        ) : null}
+        {stats ? <p className="text-primary-text text-sm md:text-base mb-1 font-medium">{stats}</p> : null}
         <p className="text-muted text-sm">Mis à jour le {updatedAt}</p>
       </div>
       <img

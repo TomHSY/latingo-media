@@ -2,25 +2,25 @@
   "total": 447,
   "items": [
     {
-      "id": "96dd9db4-3126-4aee-8660-5017f1c0d57b-salsa",
-      "title": "Salsa Bachata",
-      "city": "Mazerolles",
+      "id": "8d289e6f-2242-4164-b139-3b3f6c002214-salsa",
+      "title": "Son 2",
+      "city": "Bayonne",
       "scheduleLabel": null,
-      "schoolName": "Mazerolles Culture Loisirs"
+      "schoolName": "Cubanama"
     },
     {
-      "id": "07ebde9c-4ac2-4cd2-a744-61dca5004ef5-salsa",
-      "title": "Salsa cubaine niveau 2",
-      "city": "Pau",
+      "id": "84fe618d-297a-4575-bbe2-12ceae95b01d-bachata",
+      "title": "Bachata iniciación",
+      "city": "San Sebastián",
       "scheduleLabel": null,
-      "schoolName": "Sals'n Groove"
+      "schoolName": "Kandela Escuela de Baile"
     },
     {
-      "id": "6dea5962-b1ab-45a6-9a75-7b88a020c1ca-kizomba",
-      "title": "Kizomba /Semba",
-      "city": "Boucau",
+      "id": "6eca7e31-3dc8-45b0-8166-56ffa871f893-bachata",
+      "title": "Bachata débutant",
+      "city": "Bayonne",
       "scheduleLabel": null,
-      "schoolName": "Yetu Kina Semba"
+      "schoolName": "Dantza Carioca"
     }
   ]
 }

@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildSeoModel } from '../src/seo/build-model'
+import { renderLlmsTxt } from '../src/seo/llms-txt'
 import { styleSlugFromDance } from '../src/seo/config'
 import { pickDiverseSchools } from '../src/seo/build-model'
 import { PREVIEW_FETCH_LIMIT, selectWeekPreview, startOfParisDay, getParisDateLabel } from '../src/utils/event-dates'
@@ -14,6 +15,7 @@ const OUTPUT = join(DATA_DIR, 'events.json')
 const CATALOG_OUTPUT = join(DATA_DIR, 'catalog.json')
 const MANIFEST_OUTPUT = join(DATA_DIR, 'seo-manifest.json')
 const CLASSES_PREVIEW_OUTPUT = join(DATA_DIR, 'classes-preview.json')
+const LLMS_PUBLIC = join(__dirname, '../public/llms.txt')
 
 interface ApiDanceType {
   slug: string
@@ -32,7 +34,14 @@ interface ApiEvent {
   address?: string | null
   image_url?: string | null
   dance_types?: ApiDanceType[]
+  event_type?: string[] | null
   status?: 'active' | 'cancelled'
+}
+
+function normalizeEventType(raw: unknown): string[] | null {
+  if (!Array.isArray(raw) || raw.length === 0) return null
+  const list = raw.map((t) => String(t).trim()).filter(Boolean)
+  return list.length > 0 ? list : null
 }
 
 function loadEnvFromRepoRoot() {
@@ -213,6 +222,7 @@ function toCatalogEvent(event: ApiEvent): CatalogEvent {
     styleSlugs: danceTypes.map((d) => d.slug),
     styleLabels: danceTypes.map((d) => d.label_fr),
     imageUrl: event.image_url ?? null,
+    eventType: normalizeEventType(event.event_type),
   }
 }
 
@@ -246,6 +256,7 @@ async function main() {
       city: event.city ?? '',
       styles: (event.dance_types ?? []).map((d) => d.label_fr),
       imageUrl: event.image_url ?? null,
+      eventType: normalizeEventType(event.event_type),
     })),
     fetchedAt,
   }
@@ -280,9 +291,10 @@ async function main() {
   writeFileSync(CATALOG_OUTPUT, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8')
   writeFileSync(MANIFEST_OUTPUT, `${JSON.stringify(model.manifest, null, 2)}\n`, 'utf8')
   writeFileSync(CLASSES_PREVIEW_OUTPUT, `${JSON.stringify(classesPreview, null, 2)}\n`, 'utf8')
+  writeFileSync(LLMS_PUBLIC, renderLlmsTxt(model.manifest), 'utf8')
 
   console.log(
-    `Wrote ${payload.upcoming.length} preview events (${payload.stats.totalEvents} total), catalog ${catalog.events.length} events, ${catalog.classes.length} classes (api classes=${classesAvailable}), ${model.manifest.stylePages.length} style URLs in manifest`,
+    `Wrote ${payload.upcoming.length} preview events (${payload.stats.totalEvents} total), catalog ${catalog.events.length} events, ${catalog.classes.length} classes (api classes=${classesAvailable}), ${model.manifest.stylePages.length} style URLs in manifest, public/llms.txt`,
   )
 }
 

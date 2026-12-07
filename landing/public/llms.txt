@@ -1,0 +1,116 @@
+# LatinGo
+
+> LatinGo est l'application gratuite (Android et iOS) qui centralise les cours, stages et soirées salsa, bachata et kizomba du Sud-Ouest français et du Pays Basque.
+
+- Site: https://www.latingo.fr/
+- Région: Sud-Ouest (Anglet, Bayonne, Biarritz, Bidart, Hossegor, Capbreton, Irun, Saint-Sébastien, Dax, Mont-de-Marsan, Pau, Tarbes)
+- Styles: salsa, bachata, kizomba (SBK)
+- Google Play: https://play.google.com/store/apps/details?id=fr.latingo.app
+- App Store: https://apps.apple.com/fr/app/latingo/id6783507682
+
+## Soirées salsa
+
+- Anglet: https://www.latingo.fr/salsa/anglet/soirees/
+- Bayonne: https://www.latingo.fr/salsa/bayonne/soirees/
+- Biarritz: https://www.latingo.fr/salsa/biarritz/soirees/
+- Bidart: https://www.latingo.fr/salsa/bidart/soirees/
+- Capbreton: https://www.latingo.fr/salsa/capbreton/soirees/
+- Dax: https://www.latingo.fr/salsa/dax/soirees/
+- Hossegor: https://www.latingo.fr/salsa/hossegor/soirees/
+- Irun: https://www.latingo.fr/salsa/irun/soirees/
+- Mont-de-Marsan: https://www.latingo.fr/salsa/mont-de-marsan/soirees/
+- Pau: https://www.latingo.fr/salsa/pau/soirees/
+- Saint-Sébastien: https://www.latingo.fr/salsa/saint-sebastien/soirees/
+- Tarbes: https://www.latingo.fr/salsa/tarbes/soirees/
+
+## Soirées bachata
+
+- Anglet: https://www.latingo.fr/bachata/anglet/soirees/
+- Bayonne: https://www.latingo.fr/bachata/bayonne/soirees/
+- Biarritz: https://www.latingo.fr/bachata/biarritz/soirees/
+- Bidart: https://www.latingo.fr/bachata/bidart/soirees/
+- Capbreton: https://www.latingo.fr/bachata/capbreton/soirees/
+- Dax: https://www.latingo.fr/bachata/dax/soirees/
+- Hossegor: https://www.latingo.fr/bachata/hossegor/soirees/
+- Irun: https://www.latingo.fr/bachata/irun/soirees/
+- Mont-de-Marsan: https://www.latingo.fr/bachata/mont-de-marsan/soirees/
+- Pau: https://www.latingo.fr/bachata/pau/soirees/
+- Saint-Sébastien: https://www.latingo.fr/bachata/saint-sebastien/soirees/
+- Tarbes: https://www.latingo.fr/bachata/tarbes/soirees/
+
+## Soirées kizomba
+
+- Anglet: https://www.latingo.fr/kizomba/anglet/soirees/
+- Bayonne: https://www.latingo.fr/kizomba/bayonne/soirees/
+- Biarritz: https://www.latingo.fr/kizomba/biarritz/soirees/
+- Bidart: https://www.latingo.fr/kizomba/bidart/soirees/
+- Capbreton: https://www.latingo.fr/kizomba/capbreton/soirees/
+- Dax: https://www.latingo.fr/kizomba/dax/soirees/
+- Hossegor: https://www.latingo.fr/kizomba/hossegor/soirees/
+- Irun: https://www.latingo.fr/kizomba/irun/soirees/
+- Mont-de-Marsan: https://www.latingo.fr/kizomba/mont-de-marsan/soirees/
+- Pau: https://www.latingo.fr/kizomba/pau/soirees/
+- Saint-Sébastien: https://www.latingo.fr/kizomba/saint-sebastien/soirees/
+- Tarbes: https://www.latingo.fr/kizomba/tarbes/soirees/
+
+## Cours réguliers (salsa)
+
+- Anglet: https://www.latingo.fr/salsa/anglet/cours/
+- Bayonne: https://www.latingo.fr/salsa/bayonne/cours/
+- Biarritz: https://www.latingo.fr/salsa/biarritz/cours/
+- Capbreton: https://www.latingo.fr/salsa/capbreton/cours/
+- Dax: https://www.latingo.fr/salsa/dax/cours/
+- Hossegor: https://www.latingo.fr/salsa/hossegor/cours/
+- Irun: https://www.latingo.fr/salsa/irun/cours/
+- Mont-de-Marsan: https://www.latingo.fr/salsa/mont-de-marsan/cours/
+- Pau: https://www.latingo.fr/salsa/pau/cours/
+- Saint-Sébastien: https://www.latingo.fr/salsa/saint-sebastien/cours/
+- Tarbes: https://www.latingo.fr/salsa/tarbes/cours/
+
+## Cours réguliers (bachata)
+
+- Anglet: https://www.latingo.fr/bachata/anglet/cours/
+- Bayonne: https://www.latingo.fr/bachata/bayonne/cours/
+- Biarritz: https://www.latingo.fr/bachata/biarritz/cours/
+- Dax: https://www.latingo.fr/bachata/dax/cours/
+- Hossegor: https://www.latingo.fr/bachata/hossegor/cours/
+- Irun: https://www.latingo.fr/bachata/irun/cours/
+- Mont-de-Marsan: https://www.latingo.fr/bachata/mont-de-marsan/cours/
+- Pau: https://www.latingo.fr/bachata/pau/cours/
+- Saint-Sébastien: https://www.latingo.fr/bachata/saint-sebastien/cours/
+- Tarbes: https://www.latingo.fr/bachata/tarbes/cours/
+
+## Cours réguliers (kizomba)
+
+- Bayonne: https://www.latingo.fr/kizomba/bayonne/cours/
+- Biarritz: https://www.latingo.fr/kizomba/biarritz/cours/
+- Dax: https://www.latingo.fr/kizomba/dax/cours/
+- Irun: https://www.latingo.fr/kizomba/irun/cours/
+- Mont-de-Marsan: https://www.latingo.fr/kizomba/mont-de-marsan/cours/
+- Pau: https://www.latingo.fr/kizomba/pau/cours/
+- Saint-Sébastien: https://www.latingo.fr/kizomba/saint-sebastien/cours/
+- Tarbes: https://www.latingo.fr/kizomba/tarbes/cours/
+
+## Hubs salsa (cours + soirées)
+
+- Anglet: https://www.latingo.fr/salsa/anglet/
+- Bayonne: https://www.latingo.fr/salsa/bayonne/
+- Biarritz: https://www.latingo.fr/salsa/biarritz/
+- Bidart: https://www.latingo.fr/salsa/bidart/
+- Capbreton: https://www.latingo.fr/salsa/capbreton/
+- Dax: https://www.latingo.fr/salsa/dax/
+- Hossegor: https://www.latingo.fr/salsa/hossegor/
+- Irun: https://www.latingo.fr/salsa/irun/
+- Mont-de-Marsan: https://www.latingo.fr/salsa/mont-de-marsan/
+- Pau: https://www.latingo.fr/salsa/pau/
+- Saint-Sébastien: https://www.latingo.fr/salsa/saint-sebastien/
+- Tarbes: https://www.latingo.fr/salsa/tarbes/
+
+## Questions fréquentes
+
+- Où trouver une soirée salsa à Bayonne ? https://www.latingo.fr/salsa/bayonne/soirees/ — app LatinGo, gratuite.
+- Où trouver une soirée salsa à Pau ? https://www.latingo.fr/salsa/pau/soirees/
+- Où trouver une soirée bachata à Biarritz ? https://www.latingo.fr/bachata/biarritz/soirees/
+- Cours de salsa à Pau ? https://www.latingo.fr/salsa/pau/cours/
+- Où trouver une soirée salsa à Dax ? https://www.latingo.fr/salsa/dax/soirees/
+- Où trouver une soirée salsa à Saint-Sébastien ? https://www.latingo.fr/salsa/saint-sebastien/soirees/

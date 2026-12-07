@@ -11,6 +11,7 @@ export interface CatalogEvent {
   styleSlugs: string[]
   styleLabels: string[]
   imageUrl: string | null
+  eventType?: string[] | null
 }
 
 export interface CatalogClass {

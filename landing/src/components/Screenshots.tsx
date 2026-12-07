@@ -5,7 +5,7 @@ const slides = [
   {
     src: '/images/screenshot-discover.jpg',
     alt: 'Découvrir les soirées SBK près de chez toi',
-    caption: 'Toutes les soirées, triées par date',
+    caption: 'Soirées, stages et filtres par type',
   },
   {
     src: '/images/screenshot-classes.jpg',
@@ -20,7 +20,7 @@ const slides = [
   {
     src: '/images/screenshot-agenda.jpg',
     alt: 'Mon agenda',
-    caption: "Tes soirées favorites en un coup d'œil",
+    caption: "Tes soirées et stages favorites en un coup d'œil",
   },
   {
     src: '/images/screenshot-radar.jpg',
@@ -30,7 +30,7 @@ const slides = [
   {
     src: '/images/screenshot-event.jpg',
     alt: "Détail d'un événement",
-    caption: 'Toutes les infos sur chaque soirée',
+    caption: 'Toutes les infos sur chaque soirée ou stage',
   },
 ]
 
@@ -51,7 +51,7 @@ export default function Screenshots() {
       >
         <h2 className="text-2xl md:text-3xl font-bold mb-3 text-center">L'app en action</h2>
         <p className="text-secondary-text text-center mb-10">
-          De vraies soirées, de vrais cours, dans ta région.
+          De vraies soirées, de vrais stages, de vrais cours, dans ta région.
         </p>
 
         <div className="relative flex flex-col items-center">

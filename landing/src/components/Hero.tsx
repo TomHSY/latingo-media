@@ -33,7 +33,7 @@ export default function Hero() {
           3 secondes pour savoir où sortir ce soir.
         </p>
         <p className="text-secondary-text text-sm md:text-base mb-8">
-          Et où prendre un cours cette semaine.
+          Et où prendre un cours ou un stage cette semaine.
         </p>
 
         <StoreButtons eventPrefix="cta_hero" />

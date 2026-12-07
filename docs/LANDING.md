@@ -94,6 +94,8 @@ GitHub Actions workflows:
 
 Both fetch events, build `landing/`, deploy `landing/dist/` to GitHub Pages. Custom domain: `landing/public/CNAME` → `www.latingo.fr`.
 
+**GEO:** `llms.txt` is generated from `seo-manifest.json` (`landing/src/seo/llms-txt.ts`) on `fetch-events`, `write-manifest`, and `generate-seo` (output: `public/llms.txt` + `dist/llms.txt`). Edit the generator, not the file by hand.
+
 ## Analytics
 
 CTA elements expose `data-event` attributes (store badges, navbar, FAQ, organizer contact, social). No analytics script is loaded in `index.html` yet.

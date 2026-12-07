@@ -7,12 +7,12 @@ const benefits: { visual: PartyVisual; title: string; description: string }[] = 
   {
     visual: 'soleil',
     title: 'Visibilité gratuite',
-    description: 'Tes soirées visibles par tous les danseurs de la région.',
+    description: 'Tes soirées et stages visibles par tous les danseurs de la région.',
   },
   {
     visual: 'piment',
     title: 'Ajoute tes événements',
-    description: "Crée et gère tes soirées directement depuis l'app.",
+    description: "Crée et gère tes soirées et stages directement depuis l'app.",
   },
   {
     visual: 'coeur-bachata',
@@ -22,7 +22,7 @@ const benefits: { visual: PartyVisual; title: string; description: string }[] = 
   {
     visual: 'social-club-sticker',
     title: 'Réseau local',
-    description: 'Rejoins les organisateurs du Pays Basque, des Landes et de Pau.',
+    description: 'Rejoins les organisateurs du Sud-Ouest.',
   },
 ]
 
@@ -45,7 +45,7 @@ export default function Organizers() {
         }`}
       >
         <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center text-balance">
-          Tu organises des cours ou des soirées ?
+          Tu organises des cours, des stages ou des soirées ?
         </h2>
         <p className="text-secondary-text text-center mb-6 max-w-2xl mx-auto text-lg">
           LatinGo centralise la demande des danseurs locaux. Référence tes événements

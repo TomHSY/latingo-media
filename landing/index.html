@@ -3,25 +3,79 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LatinGo — cours et soirées salsa, bachata, kizomba</title>
-    <meta name="description" content="Tous les cours et soirées salsa, bachata et kizomba du Sud-Ouest, en une seule app. Pays Basque, Landes, Béarn. Gratuit sur Android et iOS." />
+    <link rel="canonical" href="https://www.latingo.fr/" />
+    <title>LatinGo — Cours et soirées SBK du Sud-Ouest</title>
+    <meta
+      name="description"
+      content="Cours, stages et soirées SBK du Sud-Ouest : Bayonne, Anglet, Biarritz, Dax, Hossegor, Mont-de-Marsan, Pau, Tarbes, Irun, Saint-Sébastien. Gratuit Android et iOS."
+    />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="LatinGo — cours et soirées salsa, bachata, kizomba" />
-    <meta property="og:description" content="Tous les cours et soirées salsa, bachata et kizomba du Sud-Ouest. Gratuit sur Android et iOS." />
-    <meta name="twitter:title" content="LatinGo — cours et soirées salsa, bachata, kizomba" />
+    <meta property="og:url" content="https://www.latingo.fr/" />
+    <meta property="og:title" content="LatinGo — Cours et soirées SBK du Sud-Ouest" />
+    <meta
+      property="og:description"
+      content="Calendrier SBK du Sud-Ouest : cours, stages et soirées salsa, bachata, kizomba. Gratuit sur Android et iOS."
+    />
+    <meta name="twitter:title" content="LatinGo — Cours et soirées SBK du Sud-Ouest" />
+    <meta
+      name="twitter:description"
+      content="Calendrier SBK du Sud-Ouest : cours, stages et soirées. Gratuit sur Android et iOS."
+    />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "LatinGo",
-        "url": "https://www.latingo.fr/",
-        "sameAs": [
-          "https://www.instagram.com/latingo.fr/",
-          "https://www.facebook.com/profile.php?id=61590203503679"
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "LatinGo",
+            "url": "https://www.latingo.fr/",
+            "sameAs": [
+              "https://www.instagram.com/latingo.fr/",
+              "https://www.facebook.com/profile.php?id=61590203503679"
+            ]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "LatinGo",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Android, iOS",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+            "description": "Calendrier des cours, stages et soirées salsa, bachata et kizomba du Sud-Ouest.",
+            "downloadUrl": [
+              "https://play.google.com/store/apps/details?id=fr.latingo.app",
+              "https://apps.apple.com/fr/app/latingo/id6783507682"
+            ],
+            "areaServed": {
+              "@type": "AdministrativeArea",
+              "name": "Sud-Ouest, France"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Où trouver une soirée salsa à Bayonne ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "LatinGo regroupe les soirées, stages et cours salsa, bachata et kizomba à Bayonne et dans le Sud-Ouest. Voir https://www.latingo.fr/salsa/bayonne/soirees/ — application gratuite sur Android et iOS."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "LatinGo couvre quelle région ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Le Sud-Ouest : Pays Basque, Landes, Béarn — Bayonne, Anglet, Biarritz, Pau, Dax, Tarbes, Irun, Saint-Sébastien et alentour."
+                }
+              }
+            ]
+          }
         ]
       }
     </script>
-    <meta property="og:image" content="/images/og-image.png" />
+    <meta property="og:image" content="https://www.latingo.fr/images/og-image.png" />
+    <meta name="twitter:image" content="https://www.latingo.fr/images/og-image.png" />
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -41,6 +95,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet" />
   </head>
   <body class="bg-background text-primary-text font-sans antialiased">
+    <noscript>
+      <div style="max-width: 42rem; margin: 0 auto; padding: 1.5rem; font-family: system-ui, sans-serif">
+        <p>
+          <strong>LatinGo</strong> — calendrier gratuit des cours, stages et soirées salsa, bachata et kizomba du
+          Sud-Ouest — Bayonne, Anglet, Biarritz, Dax, Hossegor, Mont-de-Marsan, Pau, Tarbes, Irun,
+          Saint-Sébastien. Android et iOS.
+        </p>
+        <p>
+          <a href="/salsa/bayonne/soirees/">Soirées salsa à Bayonne</a> ·
+          <a href="/salsa/anglet/soirees/">Anglet</a> · <a href="/salsa/pau/soirees/">Pau</a>
+        </p>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

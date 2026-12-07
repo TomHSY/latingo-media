@@ -6,6 +6,7 @@ import type { AssignedEvent } from '../build-model'
 import type { CatalogClass } from '../../types/catalog'
 import { formatParisDateTime } from '../text'
 import { styleChipClass } from '../../utils/style-chips'
+import { eventTypeChipClass, eventTypeChipLabel } from '../../utils/event-types'
 
 type MysteryProps = {
   count: number
@@ -53,6 +54,13 @@ export function SeoEventCard({ event, town }: { event: AssignedEvent; town: stri
         <h3 className="font-bold mt-1 leading-snug line-clamp-2">{event.title.trim()}</h3>
         <p className="text-secondary-text text-sm mt-1">{town}</p>
         <div className="flex flex-wrap gap-1.5 mt-2">
+          {eventTypeChipLabel(event.eventType) ? (
+            <span
+              className={`text-xs px-2.5 py-1 rounded-full ${eventTypeChipClass(event.eventType)}`}
+            >
+              {eventTypeChipLabel(event.eventType)}
+            </span>
+          ) : null}
           {event.styleLabels.map((label) => (
             <span key={label} className={`text-xs px-2.5 py-1 rounded-full ${styleChipClass(label)}`}>
               {label}

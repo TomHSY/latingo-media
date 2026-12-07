@@ -5,6 +5,7 @@ import type { AssignedEvent } from '../build-model'
 import { SITE_ORIGIN } from '../config'
 import { formatParisDateTime, publicDescription } from '../text'
 import { styleChipClass } from '../../utils/style-chips'
+import { eventTypeBucket } from '../../utils/event-types'
 
 type Props = {
   event: AssignedEvent
@@ -21,6 +22,13 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
       ? `${event.assignment.actualTown}, près de ${event.assignment.listedCity.name}`
       : event.assignment.listedCity.name
   const locationAddress = event.address?.trim() || undefined
+  const typeBucket = eventTypeBucket(event.eventType)
+  const eventKeywords =
+    typeBucket === 'stage' || typeBucket === 'combo'
+      ? ['stage', 'danse latine']
+      : typeBucket === 'festival'
+        ? ['festival', 'danse latine']
+        : undefined
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -46,6 +54,7 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
           },
     },
     description: description || undefined,
+    ...(eventKeywords ? { keywords: eventKeywords.join(', ') } : {}),
     image: event.imageUrl || undefined,
     organizer: {
       '@type': 'Organization',

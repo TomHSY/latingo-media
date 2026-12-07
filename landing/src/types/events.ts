@@ -5,6 +5,7 @@ export interface LandingEvent {
   city: string
   styles: string[]
   imageUrl: string | null
+  eventType?: string[] | null
 }
 
 export interface LandingEventsData {

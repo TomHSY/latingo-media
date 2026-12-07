@@ -7,6 +7,7 @@ import { MysteryDownloadCard, SeoEventCard } from '../components/SeoCards'
 import { SeoHeader, SeoShell } from '../components/SeoShell'
 import { SITE_ORIGIN, STYLE_LABELS, type DanceStyle } from '../config'
 import { styleSwitcherActiveClass, styleSwitcherIdleClass } from '../../utils/style-chips'
+import { hubPageIntro, metaDescriptionFromIntro, slicePageIntro, stylePageSummary } from '../intro-copy'
 
 type SliceProps = {
   page: SlicePageModel
@@ -45,14 +46,17 @@ function switcher(page: SlicePageModel) {
 }
 
 export function SlicePage({ page, updatedAt, cssHref }: SliceProps) {
-  const noun = page.kind === 'cours' ? 'Cours' : 'Soirées'
+  const noun =
+    page.kind === 'cours' ? 'Cours' : page.soireeSliceHasStages ? 'Soirées et stages' : 'Soirées'
   const place = page.kind === 'soirees' ? `autour de ${page.cityName}` : `à ${page.cityName}`
   const title = `${noun} ${STYLE_LABELS[page.style].toLowerCase()} ${place}`
   const canonical = `${SITE_ORIGIN}${page.path}`
-  const summary =
+  const intro = slicePageIntro(page.kind, page.style, page.cityName, page.soireeSliceHasStages)
+  const stats =
     page.kind === 'cours'
-      ? `${page.classTotal} cours régulier${page.classTotal > 1 ? 's' : ''}.`
-      : `${page.soireeTotal} soirée${page.soireeTotal > 1 ? 's' : ''} sur les 30 prochains jours.`
+      ? stylePageSummary(page.classTotal, 0)
+      : stylePageSummary(0, page.soireeTotal, page.soireeSliceHasStages)
+  const metaDescription = metaDescriptionFromIntro(intro)
 
   const names =
     page.kind === 'cours' ? page.classes.map((c) => c.title) : page.soirees.map((e) => e.title)
@@ -88,12 +92,18 @@ export function SlicePage({ page, updatedAt, cssHref }: SliceProps) {
       style={page.style}
       cssHref={cssHref}
       title={title}
-      description={`${summary} ${STYLE_LABELS[page.style]} ${place} — LatinGo.`}
+      description={metaDescription}
       canonical={canonical}
       jsonLd={jsonLd}
     >
       <main className="max-w-6xl mx-auto px-4 py-10">
-        <SeoHeader cityName={page.cityName} title={title} summary={summary} updatedAt={updatedAt} />
+        <SeoHeader
+          cityName={page.cityName}
+          title={title}
+          intro={intro}
+          stats={stats}
+          updatedAt={updatedAt}
+        />
         {switcher(page)}
 
         {page.kind === 'cours' ? (
@@ -127,7 +137,10 @@ export function SlicePage({ page, updatedAt, cssHref }: SliceProps) {
               const town = elsewhere ? `${placeName} · autour de ${page.cityName}` : page.cityName
               return <SeoEventCard key={e.id} event={e} town={town} />
             })}
-            <MysteryDownloadCard count={soireeRemainder} label="soirées" />
+            <MysteryDownloadCard
+              count={soireeRemainder}
+              label={page.soireeSliceHasStages ? 'soirées et stages' : 'soirées'}
+            />
           </div>
         )}
       </main>
@@ -146,10 +159,9 @@ export function HubPage({
 }) {
   const title = `${STYLE_LABELS[page.style]} à ${page.cityName}`
   const canonical = `${SITE_ORIGIN}${page.path}`
-  const bits: string[] = []
-  if (page.classTotal > 0) bits.push(`${page.classTotal} cours`)
-  if (page.soireeTotal > 0) bits.push(`${page.soireeTotal} soirées`)
-  const summary = bits.join(' · ')
+  const intro = hubPageIntro(page.style, page.cityName)
+  const stats = stylePageSummary(page.classTotal, page.soireeTotal)
+  const metaDescription = metaDescriptionFromIntro(intro)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -165,12 +177,18 @@ export function HubPage({
       style={page.style}
       cssHref={cssHref}
       title={title}
-      description={`${title}. ${summary}. Cours et soirées séparés — LatinGo.`}
+      description={metaDescription}
       canonical={canonical}
       jsonLd={jsonLd}
     >
       <main className="max-w-3xl mx-auto px-4 py-10">
-        <SeoHeader cityName={page.cityName} title={title} summary={summary} updatedAt={updatedAt} />
+        <SeoHeader
+          cityName={page.cityName}
+          title={title}
+          intro={intro}
+          stats={stats}
+          updatedAt={updatedAt}
+        />
         <div className="grid sm:grid-cols-2 gap-4">
           {page.coursPath ? (
             <a
