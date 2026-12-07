@@ -25,12 +25,13 @@ function getOpenAIClient(): OpenAI {
 }
 
 export interface CaptionContext {
-  kind: 'week-carousel' | 'thursday' | 'spicy';
+  kind: 'week-carousel' | 'thursday' | 'spicy' | 'stage';
   referenceDate?: Date;
   events?: MediaEvent[];
   selection?: ThursdaySelection;
   spicyEvent?: MediaEvent;
   extraOfficialCount?: number;
+  remaining?: number;
 }
 
 function stripEmojis(text: string): string {
@@ -134,6 +135,20 @@ function systemFor(kind: CaptionContext['kind'], selection?: ThursdaySelection):
       'Deux publics, deux phrases. Ne noie pas l’orga dans le CTA danseur.'
     );
   }
+  if (kind === 'stage') {
+    return (
+      'Tu écris la caption du post stages LatinGo (workshops / ateliers, pas des soirées). ' +
+      SHARED_RULES +
+      'Un seul job: signaler 3 stages du week-end (Thu–Dim) — curator, pas promoteur. ' +
+      'Le PNG cover dit “Envie d’apprendre à danser ?” — le hook caption peut le reprendre ou parler d’apprendre, pas de fiesta. ' +
+      'Dis “stage”, jamais “soirée”. N’invente aucun niveau (débutant / intermédiaire / avancé). ' +
+      'Français, utile, local, semi-enthousiaste, sans emoji. ' +
+      'Structure: hook → ligne vide → chaque stage sur son bloc (nom, ville, jour, ' +
+      ORGA_TAG +
+      ') → CTA dancers latingo.fr pour le reste → hashtags. ' +
+      'Pas de pitch organisateur ici.'
+    );
+  }
   const job = selection
     ? thursdayJob(selection.variant, selection.meta.featuredDance, selection.meta.featuredArea)
     : 'Un seul job: teaser du week-end. ';
@@ -167,6 +182,13 @@ function userRules(kind: CaptionContext['kind']): string {
       hashtagsNote
     );
   }
+  if (kind === 'stage') {
+    return (
+      'Longueur: 70 à 200 mots, aéré.\n' +
+      'Hook ≤125 caractères. Lignes vides entre les stages. Un job: apprendre / stages, pas les soirées.\n' +
+      hashtagsNote
+    );
+  }
   return (
     'Longueur: 70 à 200 mots, aéré.\n' +
     'Hook ≤125 caractères. Lignes vides entre les soirées. Un job, pas trois.\n' +
@@ -196,6 +218,15 @@ export async function generateFeedCaption(context: CaptionContext): Promise<stri
     userBlock =
       `Post soirée spicy — événement officiel LatinGo.\n` + formatEventLine(context.spicyEvent);
     hashtags = feedHashtags([context.spicyEvent]);
+  } else if (context.kind === 'stage' && context.events) {
+    userBlock =
+      `Post stages LatinGo (workshops, pas soirées), date Paris ${parisLabel}.\n` +
+      `Cover PNG: Envie d'apprendre à danser ?\n` +
+      `Stages sur les slides:\n${context.events.map(formatEventLine).join('\n')}`;
+    if (typeof context.remaining === 'number' && context.remaining > 0) {
+      userBlock += `\n+${context.remaining} autre(s) stage(s) hors slides : mentionne seulement qu’il en reste dans l’app.`;
+    }
+    hashtags = feedHashtags(context.events);
   } else if (context.kind === 'thursday' && context.selection) {
     selection = context.selection;
     userBlock = `Post Jeudi LatinGo — variante ${selection.variant}.\nTitre: ${selection.meta.headline}`;

@@ -115,6 +115,8 @@ FORCE_PUBLISH=stories DRY_RUN=true npm run publish:stories-if-scheduled
 | `render:thursday-gallery` | Render all 6 Thursday variants |
 | `render:thursday-preview-if-scheduled` | Local guard for Wednesday 18:00–22:00 Paris. The Cloudflare cron does not call it |
 | `publish:thursday-if-approved` | Deliver a Thursday lens pack after `FORCE_PUBLISH=thursday` and `DRY_RUN=false` |
+| `render:thursday-stages` | Preview the standalone stages carousel (skip if < 3 pure stages) |
+| `publish:thursday-stages-if-approved` | Deliver the stages pack after founder review (`DRY_RUN=false`) |
 | `test:stories-today` | API-only audit of today's story selection |
 
 ## Schedule — Cloudflare Worker
@@ -168,6 +170,8 @@ The Thursday **stories** job includes the feed pack automatically. These extra c
 | Manual deliver | Actions → Publish Instagram → `job=thursday`, or `FORCE_PUBLISH=thursday` with `DRY_RUN=false` | Drive + email. Refuses to run when `DRY_RUN=true` |
 
 `render:thursday-preview-if-scheduled` only runs inside Wednesday 18:00–22:00 Paris unless `FORCE_PUBLISH=thursday-preview`. The worker does not call it.
+
+**Stages** is a separate opportunistic pack (not in the 6-step cycle). Preview with `npm run render:thursday-stages`. Deliver via Actions → Publish Instagram → `job=thursday-stages`, or `DRY_RUN=false npm run publish:thursday-stages-if-approved`.
 
 Full editorial spec: [strategy/THURSDAY-LENS.md](strategy/THURSDAY-LENS.md).
 

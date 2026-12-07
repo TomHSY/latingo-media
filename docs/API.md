@@ -46,6 +46,8 @@ Authorization: Bearer {token}
 
 **Not needed for media engine:** geo filters, RSVP, cancel/reinstate, alerts, admin routes.
 
+**`event_type`:** optional list from the main app (`stage`, `soirée`, `festival`). A **pure stage** is workshop-only: contains `stage` and does **not** contain `soirée` (stage+party combos are excluded). Used by the standalone Thursday stages pack.
+
 ## EventOut response shape
 
 **Datetime format (important):** Production returns `start_datetime` and `end_datetime` as **naive ISO strings without timezone** — local wall-clock time in Europe/Paris. Example: `"2026-08-15T23:00:00"` means 23:00 Paris, not UTC. The main-repo schema may document `Z`-suffixed UTC; the live API currently serializes without offset.
@@ -74,6 +76,7 @@ Authorization: Bearer {token}
   "view_count": 340,
   "is_popular": false,
   "is_official": false,
+  "event_type": ["soirée"],
   "created_at": "2026-06-01T10:00:00Z",
   "status": "active",
   "cancelled_at": null,
@@ -138,6 +141,7 @@ In `src/types.ts`:
 export interface MediaEvent {
   // ...existing fields...
   is_official?: boolean;  // organizer-created (non-admin owner)
+  event_type?: string[] | null;  // stage, soirée, festival
   status?: 'active' | 'cancelled';  // defaults to active when absent
   cancelled_at?: string | null;
   cancellation_reason?: string | null;

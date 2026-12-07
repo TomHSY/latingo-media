@@ -50,7 +50,7 @@ Landing remaps the canvas warmer (`background` `#171214`, `surface` `#241C1E`) a
 - Wordmark lockup: Pack1 (`landing/public/images/brand/`; latingo-app `frontend/assets/icon-text.png`)
 - Event teaser (`latingo-app` `event_teaser.py`): Party pin next to the address only — **no** LatinGo lockup above the flyer
 - UI icons: Pack1 doodles / stickers (`DoodleIcon`) — never emoji
-- Thursday lens doodles (`src/assets/party/`): couple doodle (dance cover), sun-yellow (area cover), stars (autres danses cover), pepper, drum, notes, salsa/bachata hearts; CSS France/Spain flag stickers on cross-border
+- Thursday lens doodles (`src/assets/party/`): couple doodle (dance cover + stages cover), sun-yellow (area cover), stars (autres danses cover), pepper, drum, notes (flyer + stage cards), salsa/bachata hearts; CSS France/Spain flag stickers on cross-border
 - Watermark on media templates: bottom center, ~200px, 0.9 opacity (`BaseLayout.tsx`); logos as base64 (relative URLs fail in Playwright `about:blank`)
 - Cream canvases (CE SOIR closing, light Thursday slides): set **LatinGo** in Funtastic hot — do not use `wordmark.png` there (gradient « o » is butter `#FFF6AD` and disappears on cream)
 
@@ -78,7 +78,9 @@ Production templates live in `src/templates/thursday-lens/` (Party, not Noche). 
 | Cover (dance) | Cream, darker top gradient | Headline only. Couple doodle top-right. Three polaroids, tape on all, fully in-frame. |
 | Cover (zone) | Cream, darker top gradient | Same triangle as dance. Sun doodle top-right. |
 | Cover (autres danses) | Cream, darker top gradient | `CoverAutresDanses`. Same 3-polaroid triangle as dance/area, **flipped** (two on top, hero at the bottom). Stars top-right (no sun). Yellow tape on all three. No reverse cards. Headline *Et si tu sortais des sentiers battus ?* — PNG is headline-only. Preview: `/preview/thursday/cover-autres` |
+| Cover (stages) | Cream, darker top gradient | `CoverStages`. Same triangle as dance. Couple doodle. Headline *Envie d'apprendre à danser ?* — PNG is headline-only. Preview: `/preview/thursday/stages-cover` |
 | Flyer slides | Plain cream, no gradient | Date (black Funtastic) + large polaroid + title/city/chips. Notes doodle. Carousel slides 2–4. |
+| Stage cards | Plain cream, no gradient | Numbered 1–3 badge, *Stage* kicker, polaroid, title/city/chips. Notes doodle. No niveau. Preview: `/preview/thursday/stage-card` |
 | Soirée spicy | Dark + red ember wash (no flames) | Special official-event post — **not** the weekly carousel middle slides. Pepper doodle. |
 | Closing | Cream, darker bottom | Messy polaroid pile (face + reverse cards) + « LE RESTE EST SUR L'APP » / *Plein d'autres soirées t'attendent.* |
 | Radar danse | Dark ink | Drum + notes in the four corners. |
