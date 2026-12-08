@@ -23,14 +23,13 @@ import { prepareThursdayFeed, finishThursdayCycle } from './deliver-thursday-pac
 import type { MediaEvent } from '../types';
 
 const OUTPUT_DIR = path.resolve(__dirname, '..', '..', 'output', 'stories-today');
-const pinBase64 = fs.readFileSync(path.resolve(__dirname, '..', '..', 'pin_large.png')).toString('base64');
 
 async function renderStory(event: MediaEvent, annulee: boolean, filePath: string): Promise<void> {
   const Template = annulee ? CancelledStory : EventStory;
   await renderToImage({
     format: 'story',
     outputPath: filePath,
-    element: React.createElement(Template, { event, pinBase64 }),
+    element: React.createElement(Template, { event }),
   });
 }
 

@@ -9,17 +9,15 @@ export type { ClosingStoryProps } from './closing';
 
 export interface EventStoryProps {
   event: MediaEvent;
-  pinBase64: string;
   officialSeal?: OfficialSealLook;
 }
 
-export function EventStory({ event, pinBase64, officialSeal }: EventStoryProps) {
+export function EventStory({ event, officialSeal }: EventStoryProps) {
   return React.createElement(
     StoryLayout,
     { showWatermark: false, theme: 'party' },
     React.createElement(PartyStoryCard, {
       event,
-      pinBase64,
       variant: event.status === 'cancelled' ? 'cancelled' : 'default',
       officialSeal: officialSealForEvent(event, officialSeal),
     })

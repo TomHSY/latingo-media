@@ -12,7 +12,6 @@ import { deliverPack } from '../publisher/deliver';
 import { getParisDateLabel, parseEventStartDatetime } from '../utils/paris-time';
 
 const OUTPUT_DIR = path.resolve(__dirname, '..', '..', 'output', 'stories-cancelled');
-const pinBase64 = fs.readFileSync(path.resolve(__dirname, '..', '..', 'pin_large.png')).toString('base64');
 
 async function main() {
   const eventId = process.env.STORY_EVENT_ID?.trim();
@@ -46,7 +45,7 @@ async function main() {
   await renderToImage({
     format: 'story',
     outputPath: filePath,
-    element: React.createElement(CancelledStory, { event, pinBase64 }),
+    element: React.createElement(CancelledStory, { event }),
   });
   await closeBrowser();
 

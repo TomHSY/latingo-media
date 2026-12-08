@@ -5,14 +5,11 @@
  */
 import React from 'react';
 import path from 'path';
-import fs from 'fs';
 import 'dotenv/config';
 import { renderToImage, closeBrowser } from '../renderer/render';
 import { fetchEvents } from '../api/client';
 import { EventStory } from '../templates/ce-soir';
 import type { MediaEvent } from '../types';
-
-const pinBase64 = fs.readFileSync(path.resolve(__dirname, '..', '..', 'pin_large.png')).toString('base64');
 
 async function main() {
   const arg = process.argv[2];
@@ -67,7 +64,7 @@ async function main() {
     await renderToImage({
       format: 'story',
       outputPath: path.join(OUTPUT_DIR, filename),
-      element: React.createElement(EventStory, { event, pinBase64 }),
+      element: React.createElement(EventStory, { event }),
     });
   }
 

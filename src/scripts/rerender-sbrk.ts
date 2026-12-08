@@ -1,6 +1,5 @@
 import React from 'react';
 import path from 'path';
-import fs from 'fs';
 import 'dotenv/config';
 import { renderToImage, closeBrowser } from '../renderer/render';
 import { fetchEvents } from '../api/client';
@@ -9,7 +8,6 @@ import { EventStory } from '../templates/ce-soir';
 import type { MediaEvent } from '../types';
 
 const OUTPUT_DIR = path.resolve(__dirname, '..', '..', 'output', 'week-2026-06-07');
-const pinBase64 = fs.readFileSync(path.resolve(__dirname, '..', '..', 'pin_large.png')).toString('base64');
 
 function selectDiverseEvents(sorted: MediaEvent[], count: number, exclude: string[]): MediaEvent[] {
   const selected: MediaEvent[] = [];
@@ -66,7 +64,7 @@ async function main() {
   await renderToImage({
     format: 'carousel',
     outputPath: path.join(OUTPUT_DIR, 'carousel', '02-event.png'),
-    element: React.createElement(EventSlide, { event: replacement, pinBase64 }),
+    element: React.createElement(EventSlide, { event: replacement }),
   });
 
   await closeBrowser();

@@ -48,10 +48,6 @@ const OUTPUT_DIR = path.join(REPO_ROOT, 'output');
 const FB_COVER_OUTPUT_DIR = path.join(OUTPUT_DIR, 'facebook-cover');
 const MOCK_FLYER = '/assets/mock-flyer.jpg';
 
-const pinBase64 = fs.existsSync(path.resolve(__dirname, '..', '..', 'pin_large.png'))
-  ? fs.readFileSync(path.resolve(__dirname, '..', '..', 'pin_large.png')).toString('base64')
-  : '';
-
 const logoPath = path.resolve(__dirname, '..', 'assets', 'party', 'wordmark.png');
 const logoBase64 = fs.existsSync(logoPath) ? fs.readFileSync(logoPath).toString('base64') : '';
 
@@ -131,9 +127,9 @@ function officielElement(surface: OfficielSurface, look: OfficialSealLook, event
   const event = officialGalleryEvent(eventIndex);
   switch (surface) {
     case 'story':
-      return React.createElement(EventStory, { event, pinBase64, officialSeal: look });
+      return React.createElement(EventStory, { event, officialSeal: look });
     case 'carousel':
-      return React.createElement(EventSlide, { event, pinBase64, officialSeal: look });
+      return React.createElement(EventSlide, { event, officialSeal: look });
     case 'thursday-flyer':
       return React.createElement(ThursdayFlyerCard, { event, index: 0, total: 3, officialSeal: look });
     case 'spicy':
@@ -272,7 +268,7 @@ app.get('/preview/raw/carousel/event/:index', (req, res) => {
     res.status(404).send('Event not found');
     return;
   }
-  sendSlide(res, React.createElement(EventSlide, { event, pinBase64 }));
+  sendSlide(res, React.createElement(EventSlide, { event }));
 });
 
 app.get('/preview/carousel/closing', (_req, res) => {
@@ -366,7 +362,7 @@ app.get('/preview/raw/story/event/:index', (req, res) => {
     res.status(404).send('Event not found');
     return;
   }
-  sendSlide(res, React.createElement(EventStory, { event, pinBase64 }));
+  sendSlide(res, React.createElement(EventStory, { event }));
 });
 
 app.get('/preview/story/closing', (_req, res) => {

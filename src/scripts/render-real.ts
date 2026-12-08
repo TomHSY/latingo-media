@@ -14,7 +14,6 @@ import { selectSpicyEvents } from '../utils';
 
 const OUTPUT_DIR = path.resolve(__dirname, '..', '..', 'output', 'real');
 const logoBase64 = fs.readFileSync(path.resolve(__dirname, '..', 'assets', 'icon-text.png')).toString('base64');
-const pinBase64 = fs.readFileSync(path.resolve(__dirname, '..', '..', 'pin_large.png')).toString('base64');
 
 async function main() {
   console.log('\u{1F517} Fetching real events from api.latingo.fr...\n');
@@ -81,7 +80,7 @@ async function main() {
     await renderToImage({
       format: 'carousel',
       outputPath: path.join(OUTPUT_DIR, 'carousel', "0" + (i + 2) + "-event.png"),
-      element: React.createElement(EventSlide, { event, pinBase64 }),
+      element: React.createElement(EventSlide, { event }),
     });
   }
 
@@ -106,7 +105,7 @@ async function main() {
     await renderToImage({
       format: 'story',
       outputPath: path.join(OUTPUT_DIR, 'stories', "0" + (i + 1) + "-story.png"),
-      element: React.createElement(EventStory, { event, pinBase64 }),
+      element: React.createElement(EventStory, { event }),
     });
   }
 

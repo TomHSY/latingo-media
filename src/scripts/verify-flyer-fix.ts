@@ -15,7 +15,6 @@ import { ClosingSlide } from '../templates/weekly-digest/closing';
 import { EventStory } from '../templates/ce-soir';
 
 const outDir = path.resolve(__dirname, '..', '..', 'output', 'verify-fix');
-const pin = fs.readFileSync(path.resolve(__dirname, '..', '..', 'pin_large.png')).toString('base64');
 const logo = fs.readFileSync(path.resolve(__dirname, '..', 'assets', 'icon-text.png')).toString('base64');
 
 async function samplePixels(pngPath: string, points: [number, number][]) {
@@ -49,17 +48,17 @@ async function main() {
   await renderToImage({
     format: 'carousel',
     outputPath: latinPath,
-    element: React.createElement(EventSlide, { event: latin, pinBase64: pin }),
+    element: React.createElement(EventSlide, { event: latin }),
   });
   await renderToImage({
     format: 'story',
     outputPath: oloronPath,
-    element: React.createElement(EventStory, { event: oloron, pinBase64: pin }),
+    element: React.createElement(EventStory, { event: oloron }),
   });
   await renderToImage({
     format: 'story',
     outputPath: montPath,
-    element: React.createElement(EventStory, { event: montardon, pinBase64: pin }),
+    element: React.createElement(EventStory, { event: montardon }),
   });
   await renderToImage({
     format: 'carousel',

@@ -15,10 +15,6 @@ import type { MediaEvent } from '../types';
 
 const OUTPUT_DIR = path.resolve(__dirname, '..', '..', 'output', 'officiel-seal');
 
-const pinBase64 = fs.existsSync(path.resolve(__dirname, '..', '..', 'pin_large.png'))
-  ? fs.readFileSync(path.resolve(__dirname, '..', '..', 'pin_large.png')).toString('base64')
-  : '';
-
 const MOCK_FLYER_PATH = '/assets/mock-flyer.jpg';
 
 function galleryEvent(): MediaEvent {
@@ -42,9 +38,9 @@ const SURFACES: { id: SurfaceId; format: 'story' | 'carousel' }[] = [
 function elementFor(surface: SurfaceId, look: OfficialSealLook, event: MediaEvent) {
   switch (surface) {
     case 'story':
-      return React.createElement(EventStory, { event, pinBase64, officialSeal: look });
+      return React.createElement(EventStory, { event, officialSeal: look });
     case 'carousel':
-      return React.createElement(EventSlide, { event, pinBase64, officialSeal: look });
+      return React.createElement(EventSlide, { event, officialSeal: look });
     case 'thursday-flyer':
       return React.createElement(ThursdayFlyerCard, { event, index: 0, total: 3, officialSeal: look });
     case 'spicy':

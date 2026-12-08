@@ -10,7 +10,6 @@ import { officialSealForEvent, type OfficialSealLook } from '../../components/pa
 
 export interface EventSlideProps {
   event: MediaEvent;
-  pinBase64: string;
   officialSeal?: OfficialSealLook;
 }
 

@@ -15,7 +15,6 @@ import { OfficialSealCorner, type OfficialSealLook } from './official-seal';
 
 export interface PartyStoryCardProps {
   event: MediaEvent;
-  pinBase64: string;
   variant?: 'default' | 'cancelled';
   officialSeal?: OfficialSealLook;
 }

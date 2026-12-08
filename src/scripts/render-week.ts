@@ -18,7 +18,6 @@ import { getParisCalendarWeekCover, getParisWeekdayIndex, parseEventStartDatetim
 import { selectSpicyEvents } from '../utils';
 
 const logoBase64 = fs.readFileSync(path.resolve(__dirname, '..', 'assets', 'icon-text.png')).toString('base64');
-const pinBase64 = fs.readFileSync(path.resolve(__dirname, '..', '..', 'pin_large.png')).toString('base64');
 
 async function main() {
   // Parse week start date from CLI arg (default: this Monday)
@@ -104,7 +103,7 @@ async function main() {
     await renderToImage({
       format: 'carousel',
       outputPath: path.join(OUTPUT_DIR, 'carousel', `0${i + 2}-event.png`),
-      element: React.createElement(EventSlide, { event, pinBase64 }),
+      element: React.createElement(EventSlide, { event }),
     });
   }
 
@@ -138,7 +137,7 @@ async function main() {
     await renderToImage({
       format: 'story',
       outputPath: path.join(OUTPUT_DIR, 'stories', filename),
-      element: React.createElement(EventStory, { event, pinBase64 }),
+      element: React.createElement(EventStory, { event }),
     });
   }
 
