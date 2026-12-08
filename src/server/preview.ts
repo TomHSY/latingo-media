@@ -225,7 +225,7 @@ app.get('/', (_req, res) => {
         <a href="/preview/officiel">Wax PNG stamps on four flyers</a>
         <h2>Store Screenshots (App Store &amp; Google Play)</h2>
         <a href="/preview/store">Store Screenshot Set (15 frames)</a>
-        <h2>Facebook Cover (1640×720)</h2>
+        <h2>Facebook Cover (${DIMENSIONS['facebook-cover'].width}×${DIMENSIONS['facebook-cover'].height})</h2>
         <a href="/preview/facebook-cover">Facebook cover proposals</a>
       </body>
     </html>
@@ -661,6 +661,7 @@ function renderFacebookCoverMarkup(variant: FacebookCoverVariant, showOverlay: b
 }
 
 function facebookCoverViewerHtml(slug: string, label: string, showOverlay: boolean): string {
+  const { width: fbW, height: fbH } = DIMENSIONS['facebook-cover'];
   const overlayQ = showOverlay ? '1' : '0';
   const rawSrc = `/preview/raw/facebook-cover/${slug}?overlay=${overlayQ}`;
   const overlayLabel = showOverlay ? 'with overlay' : 'clean';
@@ -695,7 +696,9 @@ function facebookCoverViewerHtml(slug: string, label: string, showOverlay: boole
         padding-bottom: 8px;
       }
       .frame {
-        width: min(1640px, 100%);
+        container-type: inline-size;
+        width: min(${fbW}px, 100%);
+        height: calc(100cqi * ${fbH} / ${fbW});
         margin: 0 auto;
         border-radius: 8px;
         overflow: hidden;
@@ -703,10 +706,12 @@ function facebookCoverViewerHtml(slug: string, label: string, showOverlay: boole
       }
       .frame iframe {
         display: block;
-        width: 100%;
-        aspect-ratio: 1640 / 720;
+        width: ${fbW}px;
+        height: ${fbH}px;
         border: 0;
         background: #0B0B0B;
+        transform: scale(calc(100cqi / ${fbW}px));
+        transform-origin: top left;
       }
       .hint { color: #9B97A3; font-size: 14px; margin-top: 12px; max-width: 52rem; }
     </style>
@@ -716,7 +721,7 @@ function facebookCoverViewerHtml(slug: string, label: string, showOverlay: boole
       <a href="/">← Index</a>
       <a href="/preview/facebook-cover">All proposals</a>
       <a href="${toggleHref}">${toggleLabel}</a>
-      <a href="/preview/raw/facebook-cover/${slug}?overlay=${overlayQ}" target="_blank" rel="noreferrer">Open raw 1640×720</a>
+      <a href="/preview/raw/facebook-cover/${slug}?overlay=${overlayQ}" target="_blank" rel="noreferrer">Open raw ${fbW}×${fbH}</a>
     </div>
     <h1>${label} (${overlayLabel})</h1>
     <div class="stage">
@@ -771,8 +776,8 @@ app.get('/preview/facebook-cover', (_req, res) => {
       </head>
       <body>
         <a href="/">← Index</a>
-        <h1>Facebook cover proposals (1640×720)</h1>
-        <p><strong>Step 1 — avatar locked:</strong> salmon circle + black couple doodle (no pin). These are empty canvases so we can pick the field color that sits with that logo. Center of the cover is the avatar hole on mobile.</p>
+        <h1>Facebook cover proposals (${DIMENSIONS['facebook-cover'].width}×${DIMENSIONS['facebook-cover'].height})</h1>
+        <p><strong>Avatar locked:</strong> salmon circle + black couple doodle (no pin). On the phone the circle sits on the bottom edge, centered, and covers the lower middle of the cover.</p>
         <h2 style="margin-top:28px">Rendered PNG gallery</h2>
         ${gallery}
         <h2 style="margin-top:28px">Live HTML templates</h2>

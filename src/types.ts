@@ -59,5 +59,6 @@ export const DIMENSIONS: Record<MediaFormat, MediaDimensions> = {
   'store-apple': { width: 1320, height: 2868 },
   'store-play': { width: 1080, height: 1920 },
   'store-feature': { width: 1024, height: 500 },
-  'facebook-cover': { width: 1640, height: 720 },
+  // Phone Page cover frame measured 472×288 (59:36). A wider file is cropped.
+  'facebook-cover': { width: 1640, height: 1000 },
 };

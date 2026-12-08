@@ -10,15 +10,20 @@ const CREAM = '#FFF6E8';
 const { width: CANVAS_W, height: CANVAS_H } = DIMENSIONS['facebook-cover'];
 
 /**
- * Facebook App Page on mobile: a large circular profile sits in the middle.
- * Avatar is locked: Punch salmon + black couple doodle (not the pin).
- * Type and doodles live in the wings — never in the hole, never a second couple/pin.
+ * Phone Page cover, measured on the adjust screen: frame is ~59:36, and the
+ * profile circle is centered on the bottom edge (about 41% of the width).
+ * Only the top half of that circle covers the artwork. A wider file gets
+ * scaled up and cropped, which is what sliced the headline.
+ * Avatar artwork is locked: Punch salmon + black couple doodle (not the pin).
+ * Type stays in the clear band above the circle.
  */
-const AVATAR_DIAMETER = 500;
-const AVATAR_TOP = 168;
+const AVATAR_DIAMETER = Math.round(CANVAS_W * (195 / 472));
+const AVATAR_TOP = CANVAS_H - Math.round(AVATAR_DIAMETER / 2);
 const AVATAR_COUPLE_W = Math.round(AVATAR_DIAMETER * 0.54);
-const WING_PAD = 36;
-const TYPE_TOP = 54;
+const WING_PAD = 72;
+const TYPE_TOP = 148;
+/** Phone adjust view center-crops about 4% off each side. Keep type and doodles inside that. */
+const CONTENT_SCALE = 0.9;
 
 export interface FacebookCoverProps {
   variant: FacebookCoverVariant;
@@ -98,10 +103,10 @@ function TypeWings({
           fontFamily: FUNTASTIC,
           fontWeight: 400,
           color: headlineColor,
-          fontSize: stackLeft ? '64px' : '72px',
-          lineHeight: stackLeft ? '68px' : '76px',
+          fontSize: '72px',
+          lineHeight: '80px',
           letterSpacing: '0.3px',
-          maxWidth: stackLeft ? '500px' : '520px',
+          maxWidth: stackLeft ? `${CANVAS_W - WING_PAD * 2}px` : '760px',
         }}
       >
         {headline}
@@ -112,22 +117,22 @@ function TypeWings({
           position: 'absolute',
           ...(stackLeft
             ? {
-                top: `${TYPE_TOP + 76}px`,
+                top: `${TYPE_TOP + 88}px`,
                 left: `${WING_PAD}px`,
                 textAlign: 'left' as const,
-                maxWidth: '620px',
+                maxWidth: `${CANVAS_W - WING_PAD * 2}px`,
                 whiteSpace: 'nowrap' as const,
               }
             : {
-                top: `${TYPE_TOP + 10}px`,
+                top: `${TYPE_TOP + 18}px`,
                 right: `${WING_PAD}px`,
                 textAlign: 'right' as const,
-                maxWidth: '440px',
+                maxWidth: '560px',
               }),
           zIndex: 5,
           color: sublineColor,
-          fontSize: stackLeft ? '36px' : '32px',
-          lineHeight: stackLeft ? '42px' : '40px',
+          fontSize: '34px',
+          lineHeight: '42px',
           letterSpacing: '1.2px',
         }}
       >
@@ -170,30 +175,30 @@ function DoodleRing({ variant }: { variant: FacebookCoverVariant }) {
           src={partyAssetUris.stars}
           invert
           style={{
-            top: '6px',
-            left: '10px',
-            width: '130px',
+            top: '36px',
+            right: '48px',
+            width: '120px',
             opacity: 0.32,
-            transform: 'rotate(-12deg)',
+            transform: 'rotate(14deg)',
           }}
         />
         <Doodle
           src={partyAssetUris.stars}
           invert
           style={{
-            bottom: '10px',
-            right: '12px',
-            width: '136px',
-            opacity: 0.32,
-            transform: 'rotate(14deg)',
+            top: `${AVATAR_TOP - 40}px`,
+            left: '36px',
+            width: '110px',
+            opacity: 0.28,
+            transform: 'rotate(-12deg)',
           }}
         />
         <Doodle
           src={partyAssetUris.notes}
           style={{
-            bottom: '36px',
-            left: '24px',
-            width: '176px',
+            bottom: '48px',
+            left: '40px',
+            width: '150px',
             transform: 'rotate(-8deg)',
             opacity: 0.96,
           }}
@@ -201,9 +206,9 @@ function DoodleRing({ variant }: { variant: FacebookCoverVariant }) {
         <Doodle
           src={partyAssetUris.drum}
           style={{
-            top: '210px',
-            right: '12px',
-            width: '220px',
+            bottom: '28px',
+            right: '36px',
+            width: '180px',
             transform: 'rotate(7deg)',
             opacity: 0.96,
           }}
@@ -221,31 +226,31 @@ function DoodleRing({ variant }: { variant: FacebookCoverVariant }) {
         src={partyAssetUris.stars}
         invert={starInvert}
         style={{
-          top: '8px',
-          left: '14px',
-          width: '148px',
+          top: '36px',
+          right: '48px',
+          width: '128px',
           opacity: variant === 'cream' ? 0.22 : 0.38,
-          transform: 'rotate(-12deg)',
+          transform: 'rotate(14deg)',
         }}
       />
       <Doodle
         src={partyAssetUris.stars}
         invert={starInvert}
         style={{
-          bottom: '12px',
-          right: '18px',
-          width: '152px',
+          top: `${AVATAR_TOP - 20}px`,
+          left: '40px',
+          width: '120px',
           opacity: variant === 'cream' ? 0.22 : 0.38,
-          transform: 'rotate(14deg)',
+          transform: 'rotate(-12deg)',
         }}
       />
       <Doodle
         src={partyAssetUris.notes}
         invert={notesOnSalmon}
         style={{
-          top: '188px',
-          left: '20px',
-          width: '168px',
+          bottom: '56px',
+          left: '36px',
+          width: '150px',
           transform: 'rotate(-10deg)',
           opacity: 0.95,
         }}
@@ -253,9 +258,9 @@ function DoodleRing({ variant }: { variant: FacebookCoverVariant }) {
       <Doodle
         src={partyAssetUris.sunYellow}
         style={{
-          top: '176px',
-          right: '16px',
-          width: '176px',
+          top: '300px',
+          right: '48px',
+          width: '150px',
           transform: 'rotate(11deg)',
           opacity: 0.96,
         }}
@@ -263,9 +268,9 @@ function DoodleRing({ variant }: { variant: FacebookCoverVariant }) {
       <Doodle
         src={partyAssetUris.heartSalsa}
         style={{
-          bottom: '28px',
-          left: '28px',
-          width: '128px',
+          bottom: '40px',
+          left: '210px',
+          width: '110px',
           transform: 'rotate(-16deg)',
           opacity: variant === 'salmon' ? 0.55 : 0.95,
         }}
@@ -273,9 +278,9 @@ function DoodleRing({ variant }: { variant: FacebookCoverVariant }) {
       <Doodle
         src={partyAssetUris.heartBachata}
         style={{
-          bottom: '32px',
-          right: '24px',
-          width: '124px',
+          bottom: '36px',
+          right: '36px',
+          width: '110px',
           transform: 'rotate(12deg)',
           opacity: 0.95,
         }}
@@ -339,7 +344,7 @@ export function FacebookCover({ variant, showOverlay = false }: FacebookCoverPro
                 inset: 0,
                 pointerEvents: 'none',
                 background:
-                  'radial-gradient(ellipse 54% 72% at 50% 56%, rgba(252,95,104,0.34) 0%, rgba(255,62,52,0.12) 38%, transparent 70%)',
+                  'radial-gradient(ellipse 62% 70% at 50% 78%, rgba(252,95,104,0.38) 0%, rgba(255,62,52,0.14) 42%, transparent 72%)',
               }}
             />
             <div
@@ -353,16 +358,25 @@ export function FacebookCover({ variant, showOverlay = false }: FacebookCoverPro
             />
           </>
         ) : null}
-        <DoodleRing variant={variant} />
-        <TypeWings
-          headlineColor={type.headline}
-          sublineColor={type.subline}
-          headline={FACEBOOK_COVER_COPY.headline}
-          subline={
-            variant === 'ink' ? FACEBOOK_COVER_COPY.inkSubline : FACEBOOK_COVER_COPY.subline
-          }
-          stackLeft={variant === 'ink'}
-        />
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            transform: `scale(${CONTENT_SCALE})`,
+            transformOrigin: 'center center',
+          }}
+        >
+          <DoodleRing variant={variant} />
+          <TypeWings
+            headlineColor={type.headline}
+            sublineColor={type.subline}
+            headline={FACEBOOK_COVER_COPY.headline}
+            subline={
+              variant === 'ink' ? FACEBOOK_COVER_COPY.inkSubline : FACEBOOK_COVER_COPY.subline
+            }
+            stackLeft={variant === 'ink'}
+          />
+        </div>
         {showOverlay ? <FacebookChromeOverlay /> : null}
       </div>
     </BaseLayout>

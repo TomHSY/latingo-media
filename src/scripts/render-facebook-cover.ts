@@ -1,5 +1,5 @@
 /**
- * Render Facebook cover proposals (1640×720) with optional chrome overlay.
+ * Render Facebook cover proposals (1640×1000) with optional chrome overlay.
  * Run with: npm run render:facebook-cover
  */
 import * as fs from 'fs';
