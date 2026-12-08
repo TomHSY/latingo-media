@@ -9,7 +9,7 @@ import { SeoFooterNav } from '../components/SeoFooterNav'
 import { SeoHyperlocalBlocks } from '../components/SeoHyperlocal'
 import { SeoPageHero, SeoShell, SeoUpdatedFootnote } from '../components/SeoShell'
 import { SITE_ORIGIN, STYLE_LABELS, type DanceStyle } from '../config'
-import { schemaDateTime, displayTitle, formatParisDateTime } from '../text'
+import { displayTitle, formatParisDateTime } from '../text'
 import { styleSwitcherActiveClass, styleSwitcherIdleClass } from '../../utils/style-chips'
 import {
   hubPageIntro,
@@ -193,12 +193,8 @@ export function SlicePage({ page, updatedAt, cssHref, nav }: SliceProps) {
       : (eventListForSchema ?? []).map((e, i) => ({
           '@type': 'ListItem' as const,
           position: i + 1,
-          item: {
-            '@type': 'Event',
-            name: displayTitle(e.title),
-            url: `${SITE_ORIGIN}${e.wwwPath}`,
-            startDate: schemaDateTime(e.startDatetime),
-          },
+          name: displayTitle(e.title),
+          url: `${SITE_ORIGIN}${e.wwwPath}`,
         }))
 
   const jsonLd = {

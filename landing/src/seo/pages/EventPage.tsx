@@ -3,10 +3,9 @@ import React from 'react'
 void React.createElement
 import type { AssignedEvent } from '../build-model'
 import { SITE_ORIGIN, styleSlicePath } from '../config'
-import { placeNameFromAddress } from '../place'
-import { formatParisDateTime, publicDescription, schemaDateTime } from '../text'
+import { buildEventJsonLd } from '../event-jsonld'
+import { formatParisDateTime, publicDescription } from '../text'
 import { styleChipClass } from '../../utils/style-chips'
-import { eventTypeBucket } from '../../utils/event-types'
 
 type Props = {
   event: AssignedEvent
@@ -23,78 +22,11 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
       ? `${event.assignment.actualTown}, près de ${event.assignment.listedCity.name}`
       : event.assignment.listedCity.name
   const locationAddress = event.address?.trim() || undefined
-  const placeName = placeNameFromAddress(locationAddress, town)
-  const typeBucket = eventTypeBucket(event.eventType)
-  const eventKeywords =
-    typeBucket === 'stage' || typeBucket === 'combo'
-      ? ['stage', 'danse latine']
-      : typeBucket === 'festival'
-        ? ['festival', 'danse latine']
-        : undefined
 
   const primaryStyle = event.styles[0] ?? 'salsa'
   const citySoireesPath = styleSlicePath(primaryStyle, event.assignment.listedCity.slug, 'soirees')
 
-  const eventStatusUrl =
-    event.status === 'cancelled'
-      ? 'https://schema.org/EventCancelled'
-      : event.isPast
-        ? 'https://schema.org/EventScheduled'
-        : 'https://schema.org/EventScheduled'
-
-  const offers =
-    event.price != null && event.price.trim()
-      ? {
-          '@type': 'Offer',
-          price: event.price.replace(/[^\d,.]/g, '').replace(',', '.') || '0',
-          priceCurrency: 'EUR',
-          url: canonical,
-          availability: 'https://schema.org/InStock',
-        }
-      : undefined
-
-  const jsonLd: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': 'Event',
-    name: event.title.trim(),
-    startDate: schemaDateTime(event.startDatetime),
-    ...(event.endDatetime ? { endDate: schemaDateTime(event.endDatetime) } : {}),
-    eventStatus: eventStatusUrl,
-    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    location: {
-      '@type': 'Place',
-      name: placeName,
-      address: locationAddress
-        ? {
-            '@type': 'PostalAddress',
-            streetAddress: locationAddress,
-            addressLocality: event.assignment.listedCity.name,
-            addressCountry: 'FR',
-          }
-        : {
-            '@type': 'PostalAddress',
-            addressLocality: event.assignment.listedCity.name,
-            addressCountry: 'FR',
-          },
-    },
-    description: description || undefined,
-    ...(eventKeywords ? { keywords: eventKeywords.join(', ') } : {}),
-    image: event.imageUrl || undefined,
-    ...(offers ? { offers } : {}),
-    ...(event.organizerName
-      ? {
-          organizer: {
-            '@type': 'Organization',
-            name: event.organizerName,
-          },
-        }
-      : {}),
-    publisher: {
-      '@type': 'Organization',
-      name: 'LatinGo',
-      url: SITE_ORIGIN,
-    },
-  }
+  const jsonLd = buildEventJsonLd(event)
 
   return (
     <html lang="fr">

@@ -50,7 +50,7 @@ api.latingo.fr (GET /events, /classes)
 | P0 | Generic local invisibility | Content + authority + durable event URLs |
 | P0 | Past event 404s | Keep pages; past state + link to city/upcoming |
 | P0 | No backlinks | School/orga outreach (playbook below) |
-| P1 | Thin Event JSON-LD | eventStatus, attendanceMode, offers, Place |
+| P1 | Thin Event JSON-LD | **Shipped:** full `Event` on `/evenements/` only (`event-jsonld.ts`); city lists use `ItemList` links, not nested Event |
 | P1 | Thin city/cours pages | Hyperlocal blocks + cours grid |
 | P2 | Home CSR | noscript / prerender |
 | P3 | Uniform sitemap lastmod | Per-resource lastmod |

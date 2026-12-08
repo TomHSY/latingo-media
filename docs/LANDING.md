@@ -135,6 +135,8 @@ Built by `landing/scripts/generate-seo-pages.ts` from `GET /events` + `GET /clas
 | `/series/{city}-{slug}-{hash}/` | Detected recurring nights (`landing/src/seo/series.ts`: same venue + title similarity + cadence; `series_id` when API provides it) |
 | `/evenements/{date}-{city}-{id8}/` | Event teaser (past + future; street public; **no outbound** ticket/social links) |
 
+**Structured data:** schema.org `Event` JSON-LD is emitted **only** on `/evenements/` leaf pages ([`landing/src/seo/event-jsonld.ts`](../landing/src/seo/event-jsonld.ts)). City `/soirees/` and `/stages/` pages use `ItemList` + URL links (no nested `Event` markup).
+
 **Conversion:** single CTA `Télécharger LatinGo` on SEO pages (`seo-download.js`). Trust = rich on-page data (address, prof, level, horaires), not external links.
 
 **Event lifecycle:** catalog fetch includes **historical** events (`include_past` + monthly windows); past events keep stable URLs with “événement passé” + links to upcoming city pages. See [strategy/SEO-GEO.md](strategy/SEO-GEO.md).

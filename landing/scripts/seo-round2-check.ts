@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildSeoModel } from '../src/seo/build-model'
+import {
+  assertEventJsonLdValid,
+  assertItemListElementNotEvents,
+  buildEventJsonLd,
+} from '../src/seo/event-jsonld'
 import { isBannedVenueName } from '../src/seo/place'
+import { SITE_ORIGIN } from '../src/seo/config'
 import { recurringNightsFromSeries } from '../src/seo/hyperlocal'
 import type { CatalogData } from '../src/types/catalog'
 
@@ -70,5 +76,22 @@ ok('salsa page style-purity sort')
 const recurring = recurringNightsFromSeries(bayonneSalsa!.citySeries)
 if (recurring.length === 0) console.warn('warn: no recurring nights on bayonne salsa page')
 else ok(`${recurring.length} recurring nights on bayonne`)
+
+const sampleEvent = model.assignedEvents[0]
+if (!sampleEvent) fail('no assigned events for JSON-LD check')
+else {
+  const ld = buildEventJsonLd(sampleEvent)
+  assertEventJsonLdValid(ld)
+  ok('event leaf JSON-LD has location.address')
+}
+
+const listShape = bayonneSalsa!.soirees.slice(0, 3).map((e, i) => ({
+  '@type': 'ListItem' as const,
+  position: i + 1,
+  name: e.title.trim(),
+  url: `${SITE_ORIGIN}${e.wwwPath}`,
+}))
+assertItemListElementNotEvents(listShape)
+ok('city list ItemList does not nest Event schema')
 
 console.log('seo-round2-check passed')
