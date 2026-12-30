@@ -6,14 +6,14 @@ Source of truth for organic search and generative-engine visibility of the landi
 
 LatinGo has a solid **SSG SEO foundation** (city×style hubs, `/cours/`, `/soirees/`, event teasers, sitemap, `robots.txt` open to AI bots, generated `llms.txt`). **Gaps:** almost no visibility on **generic local queries** (dominated by sabaki.dance, airdancia.com, schools); **event pages disappeared** after dates passed (link rot); **low external authority**; cours catalog under-exposed on the web despite being a **comparative strength** vs scrapers.
 
-**Strategy:** durable enriched event pages, hyperlocal city content, **rich `/cours/` pages** (schools, schedule, teacher, level), **stages** hub + threshold city pages, no outbound links on SEO pages (single CTA = app), local backlinks.
+**Strategy:** durable enriched event pages, hyperlocal city content, **rich `/cours/` pages** (schools, schedule, teacher, level), **stages** hub + threshold city pages, outbound links only for allowlisted partners (single CTA = app), local backlinks.
 
 ## Locked decisions (2026-12 audit)
 
 | Topic | Choice |
 |-------|--------|
 | Past events | Keep ~historical events as **indexable** pages with enrichment + series consolidation (anti-thin). |
-| Outbound links | **None** on SEO pages (no ticket/FB/official links). Trust = data richness (address, prof, level). CTA = Télécharger LatinGo. |
+| Outbound links | **None** on SEO pages except named partners in [`landing/src/partners.ts`](../../landing/src/partners.ts) (Latino Dax Festival, Herencia Dance Experience). No ticket/FB links. CTA = Télécharger LatinGo. |
 | Stages | **Hybrid:** `/stages/` regional hub always; `/{style}/{city}/stages/` only if ≥3 upcoming stages; inline block on `/soirees/`. |
 | Cours | Enrich `/cours/` (weekly grid, schools section, teacher/level/time). Dedicated school pages when `actor_id` KG is public (latingo-app). |
 | Series | Detect recurring soirées by venue + title similarity (`series.ts`); pages `/series/…` + block on city soirées. **Active** if last date within `max(21d, 1.5×median interval)` or a future date exists. |
@@ -52,7 +52,7 @@ api.latingo.fr (GET /events, /classes)
 | P0 | No backlinks | School/orga outreach (playbook below) |
 | P1 | Thin Event JSON-LD | **Shipped:** full `Event` on `/evenements/` only (`event-jsonld.ts`); city lists use `ItemList` links, not nested Event |
 | P1 | Thin city/cours pages | Hyperlocal blocks + cours grid |
-| P2 | Home CSR | noscript / prerender |
+| P2 | Home CSR | Static `<h1>` + crawlable links in `#root` (Bing ignores noscript-only H1); optional prerender later |
 | P3 | Uniform sitemap lastmod | Per-resource lastmod |
 
 ## Scores (Dec 2026 audit, indicative)
@@ -66,7 +66,7 @@ SEO technical ~72, indexability ~60, content ~55, local SEO ~45, structured data
 1. Verify `www.latingo.fr` (file in `landing/public/google5e906812a5a537c9.html`).
 2. Submit `https://www.latingo.fr/sitemap.xml`.
 3. Request indexing after deploy: `/`, `/salsa/bayonne/soirees/`, `/salsa/bayonne/cours/`, `/stages/`, priority cities (Bayonne, Anglet, Bidart, Hossegor, Pau).
-4. Bing Webmaster: same sitemap.
+4. Bing Webmaster: same sitemap. IndexNow is wired in CI (`submit:indexnow` after landing deploy).
 
 ### Authority playbook
 

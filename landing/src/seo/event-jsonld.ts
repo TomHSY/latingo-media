@@ -3,6 +3,7 @@ import { SITE_ORIGIN } from './config'
 import { placeNameFromAddress } from './place'
 import { publicDescription, schemaDateTime } from './text'
 import { eventTypeBucket } from '../utils/event-types'
+import { partnerForEvent } from '../partners'
 
 const ES_CITY_SLUGS = new Set(['irun', 'saint-sebastien'])
 
@@ -16,6 +17,21 @@ function townLabel(event: AssignedEvent): string {
     return `${actualTown}, près de ${listedCity.name}`
   }
   return listedCity.name
+}
+
+function organizerJsonLd(event: AssignedEvent): Record<string, unknown> | undefined {
+  const partner = partnerForEvent(event)
+  if (partner) {
+    return {
+      '@type': 'Organization',
+      name: event.organizerName || partner.name,
+      url: partner.url,
+    }
+  }
+  if (event.organizerName) {
+    return { '@type': 'Organization', name: event.organizerName }
+  }
+  return undefined
 }
 
 function eventKeywords(event: AssignedEvent): string | undefined {
@@ -109,14 +125,7 @@ export function buildEventJsonLd(event: AssignedEvent): Record<string, unknown> 
     ...(keywords ? { keywords } : {}),
     image: event.imageUrl || undefined,
     ...(offers ? { offers } : {}),
-    ...(event.organizerName
-      ? {
-          organizer: {
-            '@type': 'Organization',
-            name: event.organizerName,
-          },
-        }
-      : {}),
+    ...(organizerJsonLd(event) ? { organizer: organizerJsonLd(event) } : {}),
     publisher: {
       '@type': 'Organization',
       name: 'LatinGo',

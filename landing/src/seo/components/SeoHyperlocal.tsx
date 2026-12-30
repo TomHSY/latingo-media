@@ -6,6 +6,7 @@ import type { CatalogClass } from '../../types/catalog'
 import type { DetectedSeries } from '../series'
 import type { VenueStat } from '../venues'
 import { recurringNightsFromSeries, schoolSummaries, WEEKDAY_SHORT } from '../hyperlocal'
+import { partnerForSchool } from '../../partners'
 
 type Props = {
   cityName: string
@@ -103,6 +104,7 @@ export function SeoHyperlocalBlocks({ cityName, venueStats, classes, citySeries 
           <ul className="space-y-2">
             {schools.map((s) => {
               const initial = s.name.trim().charAt(0).toUpperCase()
+              const partner = partnerForSchool(s.name)
               return (
                 <li
                   key={s.name}
@@ -113,7 +115,18 @@ export function SeoHyperlocalBlocks({ cityName, venueStats, classes, citySeries 
                       {initial}
                     </span>
                     <div>
-                      <p className="font-semibold">{s.name}</p>
+                      {partner ? (
+                        <a
+                          href={partner.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold hover:text-hot hover:underline"
+                        >
+                          {s.name}
+                        </a>
+                      ) : (
+                        <p className="font-semibold">{s.name}</p>
+                      )}
                       <p className="text-secondary-text text-sm">
                         {[s.address, s.city].filter(Boolean).join(' · ')}
                       </p>

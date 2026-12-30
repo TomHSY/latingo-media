@@ -1,181 +1,172 @@
 {
   "stats": {
-    "totalEvents": 87,
-    "totalVenues": 57
+    "totalEvents": 61,
+    "totalVenues": 41
   },
   "upcoming": [
     {
-      "id": "9260ed80-9e2e-40f2-9d04-9c1609b978fa",
-      "title": "Lundi Salsa Bachata chez Henri Food court avec Dj Jeff",
-      "startDatetime": "2026-12-07T21:30:00",
-      "city": "Lescar",
+      "id": "ab2c2e36-f1a5-49ad-9141-c4b29d4b8655",
+      "title": "Soirée Bachata Only au Redlion avec FabS",
+      "startDatetime": "2026-12-30T21:00:00",
+      "city": "Pau",
       "styles": [
-        "Salsa",
         "Bachata"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/92681ee9-6fcb-4e6b-a0d6-973f992cc1cf.jpg",
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/d3d9f7e9-7fb5-466a-b756-b935965bb31a.jpg",
       "eventType": [
         "soirée"
       ]
     },
     {
-      "id": "e458ea1f-5f7c-4dd4-bcfd-24be900ab1df",
-      "title": "Martes Bailes",
-      "startDatetime": "2026-12-08T18:00:00",
-      "city": "Irun",
-      "styles": [
-        "Salsa",
-        "Bachata",
-        "Kizomba"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/f8ef1131-19db-42c8-9f31-1472a1d40e36.jpg",
-      "eventType": [
-        "soirée"
-      ]
-    },
-    {
-      "id": "e4ca101b-ba9a-42ca-8b5a-126bbd0423ed",
-      "title": "La Salsa Fête Noël",
-      "startDatetime": "2026-12-09T19:30:00",
-      "city": "Biarritz",
-      "styles": [
-        "Salsa",
-        "Bachata"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/0d568cc5-0794-4652-af9b-7fa0652b7b64.jpg",
-      "eventType": [
-        "stage",
-        "soirée"
-      ]
-    },
-    {
-      "id": "589dd5b8-ca47-4544-b5f5-ab2076d94dc7",
-      "title": "Bal Toutes Danses",
-      "startDatetime": "2026-12-10T14:30:00",
-      "city": "Dax",
-      "styles": [
-        "Salsa",
-        "Bachata",
-        "Kizomba",
-        "Tango argentin",
-        "West Coast Swing"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/a9a853d0-0f9a-49b5-b6db-02a731499eea.jpg",
-      "eventType": [
-        "soirée"
-      ]
-    },
-    {
-      "id": "0e3e3416-f662-404f-ac42-f2580c467dac",
-      "title": "Stage Bachata Kizomba chez Land' Danses",
-      "startDatetime": "2026-12-11T19:30:00",
-      "city": "Saint-Vincent-de-Tyrosse",
-      "styles": [
-        "Bachata",
-        "Kizomba"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/95158d73-4231-492f-abd8-869e17428555.jpg",
-      "eventType": [
-        "stage"
-      ]
-    },
-    {
-      "id": "b74c6f5a-f37e-4cc2-b862-6f5c07529b95",
-      "title": "𝑺𝒕𝒂𝒈𝒆𝒔 𝑺𝒐𝒏 𝑪𝒖𝒃𝒂𝒏𝒐 & 𝑺𝒂𝒍𝒔𝒂 𝑺𝒕𝒚𝒍𝒆 𝑪𝒐𝒖𝒑𝒍𝒆 ",
-      "startDatetime": "2026-12-12T14:00:00",
-      "city": "Seignosse",
-      "styles": [
-        "Salsa"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/44feccf6-9b08-4093-bb42-9b9aa66ecab4.jpg",
-      "eventType": [
-        "stage"
-      ]
-    },
-    {
-      "id": "19328d24-c3b3-43f3-b69b-6460ef457874",
-      "title": "🏵Brincadeira - O Fim De Trimestre🏵",
-      "startDatetime": "2026-12-13T14:00:00",
-      "city": "Tournay",
-      "styles": [
-        "Kizomba",
-        "Semba"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/af1aef5e-5c6e-4a58-bde9-8f6d58e95f6d.jpg",
-      "eventType": null
-    },
-    {
-      "id": "9d8b25db-4024-4b50-8f3e-67ee50a0eb55",
-      "title": "Soirée kizomba urbankiz semba",
-      "startDatetime": "2026-12-08T19:15:00",
-      "city": "Bordères-Sur-L'Échez",
-      "styles": [
-        "Kizomba",
-        "Semba"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/5aaeb3fc-6c45-444d-ba31-39e7d9f6cd34.jpg",
-      "eventType": [
-        "stage",
-        "soirée"
-      ]
-    },
-    {
-      "id": "f3951b84-ea46-44b5-8ed3-fad41c1f21e9",
-      "title": "Soirée Latino - 8 Décembre",
-      "startDatetime": "2026-12-08T20:00:00",
-      "city": "Tarbes",
-      "styles": [
-        "Salsa",
-        "Bachata"
-      ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/b15c4234-23eb-4d49-913c-3ef2ce888f52.jpg",
-      "eventType": [
-        "stage",
-        "soirée"
-      ]
-    },
-    {
-      "id": "b1ffbe48-2135-4034-be1e-6fef0ebc48f8",
-      "title": "Soirée Salsa Y Mas",
-      "startDatetime": "2026-12-08T21:00:00",
+      "id": "f6188ddf-4938-45b5-a60b-83cbbdd8fb32",
+      "title": "Nouvel An Caliente – La fiesta du 31",
+      "startDatetime": "2026-12-31T20:00:00",
       "city": "Pau",
       "styles": [
         "Salsa"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/571d760b-d35d-4b68-8a8c-135e6463c423.jpg",
-      "eventType": [
-        "soirée"
-      ]
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/5fd752c9-e6e8-4712-b1b0-9ae8fc47d432.jpg",
+      "eventType": null
     },
     {
-      "id": "821d01a3-9f21-4c4b-839c-e14fa00eb980",
-      "title": "Social Dancing SBK",
-      "startDatetime": "2026-12-09T20:30:00",
-      "city": "Bidart",
+      "id": "401827f3-16c3-4ae0-ae57-72bc3ed2568f",
+      "title": "Week-Ender Salsa Bachata Kizomba",
+      "startDatetime": "2027-01-01T14:00:00",
+      "city": "Mont-de-Marsan",
       "styles": [
         "Salsa",
         "Bachata",
         "Kizomba"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/1e63c7a5-30a7-4dd2-b924-1e52a58d4af3.jpg",
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/9595d036-0ec4-499e-ba01-2f71b6e0d9ea.jpg",
+      "eventType": [
+        "festival"
+      ]
+    },
+    {
+      "id": "30c56b10-fadc-49bc-887c-c2c028565cee",
+      "title": "Welcome 2027",
+      "startDatetime": "2027-01-02T17:30:00",
+      "city": "Orio",
+      "styles": [
+        "Bachata"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/3014b981-d54e-41c7-ad9a-04fe981e9ea4.jpg",
+      "eventType": [
+        "soirée"
+      ]
+    },
+    {
+      "id": "57409eea-96f9-4bf4-812e-9ae183c6c0f7",
+      "title": "Galettes Party – Tea Party dansante 👑☕",
+      "startDatetime": "2027-01-03T14:00:00",
+      "city": "Lons",
+      "styles": [
+        "Salsa",
+        "Bachata",
+        "Tango argentin",
+        "West Coast Swing"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/0f4036e7-12c9-453d-b4a3-910d075029e1.jpg",
+      "eventType": [
+        "soirée"
+      ]
+    },
+    {
+      "id": "6e065f48-9e59-42aa-9c33-c66a6889ead4",
+      "title": "🔥 Kizomba / Urbankiz avec Aadé 🔥 AfroLatino AUCH",
+      "startDatetime": "2027-01-04T20:30:00",
+      "city": "Auch",
+      "styles": [
+        "Kizomba"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/f78e65ee-d437-4529-9681-36fe30660685.jpg",
+      "eventType": [
+        "stage"
+      ]
+    },
+    {
+      "id": "9f9ffde6-ab7d-4f82-9eac-9479e2546f98",
+      "title": "Cours de Semba et pratique",
+      "startDatetime": "2027-01-05T19:15:00",
+      "city": "Bordères-sur-l'Échez",
+      "styles": [
+        "Semba"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/49b61e0f-c110-41bc-adb8-b08352d31d8a.jpg",
       "eventType": [
         "stage",
         "soirée"
       ]
     },
     {
-      "id": "d5bd19b8-3ea3-4bec-91bc-b4f896e6337d",
-      "title": "Soirée SBK Lannemezan ",
-      "startDatetime": "2026-12-09T21:00:00",
-      "city": "Lannemezan",
+      "id": "3a4ab662-5982-4220-97be-8320856f96fe",
+      "title": "REVEILLON DU NOUVEL AN LATINO",
+      "startDatetime": "2026-12-31T20:00:00",
+      "city": "Bayonne",
+      "styles": [
+        "Salsa"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/733a9baa-2401-40d9-986c-de8b15752ca7.jpg",
+      "eventType": null
+    },
+    {
+      "id": "b3b818fa-6e3f-4b42-9190-a0d428e11647",
+      "title": "DAL fait son réveillon",
+      "startDatetime": "2026-12-31T20:00:00",
+      "city": "Mont-de-Marsan",
       "styles": [
         "Salsa",
         "Bachata",
         "Kizomba"
       ],
-      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/c51c8f32-861f-4f20-9c51-2576c07a2818.jpg",
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/c7b7f47f-694e-4367-8e2a-0ce4b182bda0.jpg",
       "eventType": null
+    },
+    {
+      "id": "d61ce2e9-97f1-48a2-b1cc-eec9c93faf71",
+      "title": "Nouvel An Soirée SBK",
+      "startDatetime": "2026-12-31T21:00:00",
+      "city": "Tarbes",
+      "styles": [
+        "Salsa",
+        "Bachata",
+        "Kizomba"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/b250027c-6a6e-4c66-a6e2-fb85e8a0c4cf.jpg",
+      "eventType": [
+        "soirée"
+      ]
+    },
+    {
+      "id": "8c689226-f1d3-4404-b17e-3de5820abf9f",
+      "title": "Réveillon Dansant 2027 au Studio 3step",
+      "startDatetime": "2026-12-31T21:00:00",
+      "city": "Lons",
+      "styles": [
+        "Salsa",
+        "Bachata",
+        "Kizomba",
+        "West Coast Swing"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/37bbec8e-3c81-4cbd-bbee-e0b65f70ca5a.jpg",
+      "eventType": null
+    },
+    {
+      "id": "d1cc4c78-ea0a-42f2-95f1-ba7f46054042",
+      "title": "SBK Happy New Year",
+      "startDatetime": "2026-12-31T22:00:00",
+      "city": "Bayonne",
+      "styles": [
+        "Salsa",
+        "Bachata",
+        "Kizomba"
+      ],
+      "imageUrl": "https://pub-0a74468ba5af4a029f562126cdb5944f.r2.dev/events/05ee7dd2-e50b-4317-ba0a-563cb20a4365.jpg",
+      "eventType": [
+        "soirée"
+      ]
     }
   ],
-  "fetchedAt": "2026-12-07T22:43:52.867Z"
+  "fetchedAt": "2026-12-30T11:19:04.819Z"
 }

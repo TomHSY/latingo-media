@@ -10,12 +10,9 @@
 
 ## Soirées salsa
 
-- Anglet: https://www.latingo.fr/salsa/anglet/soirees/
 - Bayonne: https://www.latingo.fr/salsa/bayonne/soirees/
 - Biarritz: https://www.latingo.fr/salsa/biarritz/soirees/
-- Bidart: https://www.latingo.fr/salsa/bidart/soirees/
 - Dax: https://www.latingo.fr/salsa/dax/soirees/
-- Hossegor: https://www.latingo.fr/salsa/hossegor/soirees/
 - Irun: https://www.latingo.fr/salsa/irun/soirees/
 - Mont-de-Marsan: https://www.latingo.fr/salsa/mont-de-marsan/soirees/
 - Pau: https://www.latingo.fr/salsa/pau/soirees/
@@ -24,12 +21,9 @@
 
 ## Soirées bachata
 
-- Anglet: https://www.latingo.fr/bachata/anglet/soirees/
 - Bayonne: https://www.latingo.fr/bachata/bayonne/soirees/
 - Biarritz: https://www.latingo.fr/bachata/biarritz/soirees/
-- Bidart: https://www.latingo.fr/bachata/bidart/soirees/
 - Dax: https://www.latingo.fr/bachata/dax/soirees/
-- Hossegor: https://www.latingo.fr/bachata/hossegor/soirees/
 - Irun: https://www.latingo.fr/bachata/irun/soirees/
 - Mont-de-Marsan: https://www.latingo.fr/bachata/mont-de-marsan/soirees/
 - Pau: https://www.latingo.fr/bachata/pau/soirees/
@@ -40,9 +34,7 @@
 
 - Bayonne: https://www.latingo.fr/kizomba/bayonne/soirees/
 - Biarritz: https://www.latingo.fr/kizomba/biarritz/soirees/
-- Bidart: https://www.latingo.fr/kizomba/bidart/soirees/
 - Dax: https://www.latingo.fr/kizomba/dax/soirees/
-- Hossegor: https://www.latingo.fr/kizomba/hossegor/soirees/
 - Irun: https://www.latingo.fr/kizomba/irun/soirees/
 - Mont-de-Marsan: https://www.latingo.fr/kizomba/mont-de-marsan/soirees/
 - Pau: https://www.latingo.fr/kizomba/pau/soirees/
@@ -91,7 +83,6 @@
 - Anglet: https://www.latingo.fr/salsa/anglet/
 - Bayonne: https://www.latingo.fr/salsa/bayonne/
 - Biarritz: https://www.latingo.fr/salsa/biarritz/
-- Bidart: https://www.latingo.fr/salsa/bidart/
 - Capbreton: https://www.latingo.fr/salsa/capbreton/
 - Dax: https://www.latingo.fr/salsa/dax/
 - Hossegor: https://www.latingo.fr/salsa/hossegor/

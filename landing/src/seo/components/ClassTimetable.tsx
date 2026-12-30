@@ -3,6 +3,7 @@ import React from 'react'
 void React.createElement
 
 import type { CatalogClass } from '../../types/catalog'
+import { partnerForSchool } from '../../partners'
 import { levelLabelFr } from '../intro-copy'
 
 function timeRange(c: CatalogClass): string {
@@ -49,11 +50,28 @@ export function ClassTimetable({ classes, classTotal }: Props) {
         <section key={day}>
           <h2 className="text-base font-bold text-butter mb-2 capitalize">{day}</h2>
           <ul className="rounded-2xl border border-border bg-background/80 divide-y divide-border overflow-hidden">
-            {(grouped.get(day) ?? []).map((c) => (
+            {(grouped.get(day) ?? []).map((c) => {
+              const schoolPartner = partnerForSchool(c.schoolName)
+              return (
               <li key={c.id} className="px-4 py-4 flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-bold">{c.title}</p>
-                  {c.schoolName ? <p className="text-butter text-sm mt-0.5">{c.schoolName}</p> : null}
+                  {c.schoolName ? (
+                    <p className="text-butter text-sm mt-0.5">
+                      {schoolPartner ? (
+                        <a
+                          href={schoolPartner.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:underline"
+                        >
+                          {c.schoolName}
+                        </a>
+                      ) : (
+                        c.schoolName
+                      )}
+                    </p>
+                  ) : null}
                   <p className="text-secondary-text text-sm mt-1">
                     {[timeRange(c), levelLabelFr(c.level), c.teacher ? `avec ${c.teacher}` : null]
                       .filter(Boolean)
@@ -72,7 +90,8 @@ export function ClassTimetable({ classes, classTotal }: Props) {
                   Plus d&apos;infos
                 </a>
               </li>
-            ))}
+              )
+            })}
           </ul>
         </section>
       ))}

@@ -6,6 +6,7 @@ import { SITE_ORIGIN, styleSlicePath } from '../config'
 import { buildEventJsonLd } from '../event-jsonld'
 import { formatParisDateTime, publicDescription } from '../text'
 import { styleChipClass } from '../../utils/style-chips'
+import { partnerForEvent } from '../../partners'
 
 type Props = {
   event: AssignedEvent
@@ -27,6 +28,7 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
   const citySoireesPath = styleSlicePath(primaryStyle, event.assignment.listedCity.slug, 'soirees')
 
   const jsonLd = buildEventJsonLd(event)
+  const partner = partnerForEvent(event)
 
   return (
     <html lang="fr">
@@ -116,6 +118,19 @@ export function EventPage({ event, updatedAt, cssHref }: Props) {
               )}
               {event.organizerName ? (
                 <p className="text-secondary-text text-sm mb-4">Organisé par {event.organizerName}</p>
+              ) : null}
+              {partner ? (
+                <p className="text-sm mb-4">
+                  Site officiel :{' '}
+                  <a
+                    href={partner.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-hot font-semibold hover:underline"
+                  >
+                    {partner.name}
+                  </a>
+                </p>
               ) : null}
               {event.price ? (
                 <p className="text-secondary-text text-sm mb-4">Tarif : {event.price}</p>

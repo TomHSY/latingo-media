@@ -112,7 +112,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet" />
   </head>
   <body class="bg-background text-primary-text font-sans antialiased">
-    <noscript>
+    <!-- Crawlable H1 and city links for search engines. React replaces #root. -->
+    <div id="root">
       <div style="max-width: 48rem; margin: 0 auto; padding: 1.5rem; font-family: system-ui, sans-serif; line-height: 1.5">
         <h1 style="font-size: 1.5rem; margin: 0 0 0.75rem">LatinGo — cours et soirées SBK du Sud-Ouest</h1>
         <p>
@@ -136,12 +137,21 @@
           <a href="/bayonne/ce-week-end/">Bayonne ce week-end</a> ·
           <a href="/agenda/ce-week-end/">Agenda régional ce week-end</a>
         </p>
+        <h2 style="font-size: 1.1rem; margin: 1.25rem 0 0.5rem">Partenaires</h2>
+        <p>
+          <a href="https://www.latinodaxfestival.fr/">Latino Dax Festival</a> ·
+          <a href="https://www.herenciadance.fr/">Herencia Dance Experience</a>
+        </p>
         <h2 style="font-size: 1.1rem; margin: 1.25rem 0 0.5rem">FAQ</h2>
         <p><strong>Où trouver une soirée salsa à Bayonne ?</strong> Voir la page <a href="/salsa/bayonne/soirees/">soirées salsa à Bayonne</a> ou téléchargez l’app LatinGo.</p>
         <p><strong>LatinGo couvre quelle région ?</strong> Sud-Ouest de la France et proche Espagne (BAB, Landes, Béarn).</p>
       </div>
+    </div>
+    <noscript>
+      <p style="max-width: 48rem; margin: 0 auto; padding: 0 1.5rem 1.5rem; font-family: system-ui, sans-serif">
+        Activez JavaScript pour l’aperçu interactif, ou parcourez les pages ville ci-dessus. Application gratuite sur Android et iOS.
+      </p>
     </noscript>
-    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

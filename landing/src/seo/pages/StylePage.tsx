@@ -9,6 +9,7 @@ import { SeoFooterNav } from '../components/SeoFooterNav'
 import { SeoHyperlocalBlocks } from '../components/SeoHyperlocal'
 import { SeoPageHero, SeoShell, SeoUpdatedFootnote } from '../components/SeoShell'
 import { SITE_ORIGIN, STYLE_LABELS, type DanceStyle } from '../config'
+import { partnerForSchool } from '../../partners'
 import { displayTitle, formatParisDateTime } from '../text'
 import { styleSwitcherActiveClass, styleSwitcherIdleClass } from '../../utils/style-chips'
 import {
@@ -180,7 +181,17 @@ export function SlicePage({ page, updatedAt, cssHref, nav }: SliceProps) {
           item: {
             '@type': 'Course',
             name: c.title,
-            ...(c.schoolName ? { provider: { '@type': 'Organization', name: c.schoolName } } : {}),
+            ...(c.schoolName
+              ? {
+                  provider: {
+                    '@type': 'Organization' as const,
+                    name: c.schoolName,
+                    ...(partnerForSchool(c.schoolName)?.url
+                      ? { url: partnerForSchool(c.schoolName)!.url }
+                      : {}),
+                  },
+                }
+              : {}),
             ...(c.level ? { educationalLevel: c.level } : {}),
             ...(c.teacher ? { instructor: { '@type': 'Person', name: c.teacher } } : {}),
             location: {

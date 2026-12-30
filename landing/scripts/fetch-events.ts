@@ -6,6 +6,7 @@ import { renderLlmsTxt } from '../src/seo/llms-txt'
 import { styleSlugFromDance } from '../src/seo/config'
 import { pickDiverseSchools } from '../src/seo/build-model'
 import { PREVIEW_FETCH_LIMIT, selectWeekPreview, startOfParisDay, getParisDateLabel } from '../src/utils/event-dates'
+import { isFestival } from '../src/utils/event-types'
 import type { CatalogClass, CatalogData, CatalogEvent, EventStatus } from '../src/types/catalog'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -18,6 +19,8 @@ const CLASSES_PREVIEW_OUTPUT = join(DATA_DIR, 'classes-preview.json')
 const LLMS_PUBLIC = join(__dirname, '../public/llms.txt')
 
 const FUTURE_WINDOW_DAYS = 30
+/** Festivals are listed farther ahead so annual events get a durable SEO page. */
+const FESTIVAL_WINDOW_DAYS = 365
 const PAST_MONTH_WINDOWS = 36
 
 const FRENCH_DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const
@@ -139,6 +142,13 @@ async function fetchCatalogEvents(token: string | null, now: Date): Promise<ApiE
   const futureTo = new Date(now.getTime() + FUTURE_WINDOW_DAYS * 86400000).toISOString()
   for (const e of await fetchEventsRange(futureFrom, futureTo, token)) {
     byId.set(e.id, e)
+  }
+
+  const festivalTo = new Date(now.getTime() + FESTIVAL_WINDOW_DAYS * 86400000).toISOString()
+  for (const e of await fetchEventsRange(futureTo, festivalTo, token)) {
+    if (isFestival({ eventType: normalizeEventType(e.event_type) })) {
+      byId.set(e.id, e)
+    }
   }
 
   let rangeEnd = new Date(now)
@@ -315,9 +325,12 @@ async function main() {
   const catalogEvents = allEventsRaw.map(toCatalogEvent)
 
   const activeEvents = allEventsRaw.filter((e) => e.status !== 'cancelled')
-  const futureEvents = activeEvents.filter(
-    (e) => new Date(e.end_datetime ?? e.start_datetime).getTime() >= now.getTime(),
-  )
+  const statsHorizon = now.getTime() + FUTURE_WINDOW_DAYS * 86400000
+  const futureEvents = activeEvents.filter((e) => {
+    const start = new Date(e.start_datetime).getTime()
+    const end = new Date(e.end_datetime ?? e.start_datetime).getTime()
+    return end >= now.getTime() && start <= statsHorizon
+  })
 
   const venues = new Set(futureEvents.map(venueKey))
   const upcoming = pickPreviewEvents(activeEvents)

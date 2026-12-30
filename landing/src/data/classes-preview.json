@@ -2,25 +2,25 @@
   "total": 447,
   "items": [
     {
-      "id": "8d289e6f-2242-4164-b139-3b3f6c002214-salsa",
-      "title": "Son 2",
-      "city": "Bayonne",
+      "id": "1c37af16-92b0-4126-90de-a22e8b3c00ee-salsa",
+      "title": "Salsa débutant",
+      "city": "Lescar",
+      "scheduleLabel": "Lundi",
+      "schoolName": "Sals'n Groove"
+    },
+    {
+      "id": "340fced7-a215-46b0-97cf-efb8f5703266-bachata",
+      "title": "Bachata debutant",
+      "city": "Anglet",
       "scheduleLabel": "Mercredi",
-      "schoolName": "Cubanama"
+      "schoolName": "Studio Danse 64"
     },
     {
-      "id": "84fe618d-297a-4575-bbe2-12ceae95b01d-bachata",
-      "title": "Bachata iniciación",
-      "city": "San Sebastián",
-      "scheduleLabel": "Jeudi",
-      "schoolName": "Kandela Escuela de Baile"
-    },
-    {
-      "id": "6eca7e31-3dc8-45b0-8166-56ffa871f893-bachata",
-      "title": "Bachata débutant",
-      "city": "Bayonne",
-      "scheduleLabel": "Mardi",
-      "schoolName": "Dantza Carioca"
+      "id": "4a55e406-fb20-42f9-a815-4c3634931c2c-bachata",
+      "title": "Bachata intermédiaire",
+      "city": "Mirepeix",
+      "scheduleLabel": "Lundi",
+      "schoolName": "Viens Danser 64"
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { useInView } from '../hooks/useInView'
 import { CONTACT_EMAIL } from '../constants'
+import { HOMEPAGE_PARTNERS } from '../partners'
 import SceneBackground from './SceneBackground'
 import DoodleIcon, { type PartyVisual } from './DoodleIcon'
 
@@ -51,8 +52,24 @@ export default function Organizers() {
           LatinGo centralise la demande des danseurs locaux. Référence tes événements
           gratuitement et touche une communauté qui cherche où sortir ce week-end.
         </p>
-        <p className="text-hot font-bold text-xl md:text-2xl text-center mb-12">
+        <p className="text-hot font-bold text-xl md:text-2xl text-center mb-4">
           Des organisateurs locaux nous ont déjà rejoints.
+        </p>
+        <p className="text-secondary-text text-center mb-12">
+          Parmi eux :{' '}
+          {HOMEPAGE_PARTNERS.map((partner, index) => (
+            <span key={partner.id}>
+              {index > 0 ? ' · ' : null}
+              <a
+                href={partner.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-hot font-semibold hover:underline"
+              >
+                {partner.name}
+              </a>
+            </span>
+          ))}
         </p>
 
         <div className="grid sm:grid-cols-2 gap-5 mb-12">

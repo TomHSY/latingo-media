@@ -31,6 +31,16 @@ function readCssHref(): string {
   return match[1]
 }
 
+/** Bing Site Scan ignores noscript-only and JS-rendered headings. */
+function assertHomepageH1() {
+  const html = readFileSync(join(DIST, 'index.html'), 'utf8')
+  const withoutComments = html.replace(/<!--[\s\S]*?-->/g, '')
+  const withoutNoscript = withoutComments.replace(/<noscript[\s\S]*?<\/noscript>/gi, '')
+  if (!/<h1[\s>]/i.test(withoutNoscript)) {
+    throw new Error('Homepage dist/index.html is missing an h1 outside noscript')
+  }
+}
+
 function writePage(relativeDir: string, html: string) {
   const dir = join(DIST, relativeDir)
   mkdirSync(dir, { recursive: true })
@@ -112,6 +122,7 @@ function main() {
   const catalog = loadCatalog()
   const model = buildSeoModel(catalog)
   const cssHref = readCssHref()
+  assertHomepageH1()
   const updatedAt = formatUpdated(catalog.fetchedAt)
   const defaultLastMod = catalog.fetchedAt.slice(0, 10)
   const sitemapPaths = new Set<string>(['/'])

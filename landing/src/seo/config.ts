@@ -54,6 +54,8 @@ const ALIASES: Record<string, string> = {
   boucau: 'Bayonne',
   guethary: 'Bidart',
   hendaye: 'Irun',
+  'saint-lon-les-mines': 'Dax',
+  'saint lon les mines': 'Dax',
 }
 
 function stripDiacritics(value: string): string {

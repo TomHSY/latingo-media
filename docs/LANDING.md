@@ -35,7 +35,7 @@ Navbar → Hero → EventsPreview → Problem → Features → LocalProof → Sc
 | `Features.tsx` | — | Filters, map, Radar, type filter (soirée / stage / festival) |
 | `LocalProof.tsx` | — | Cities, venues, social proof, API stats |
 | `Screenshots.tsx` | — | 6-slide phone carousel |
-| `Organizers.tsx` | `#organisateurs` | Organizer recruitment (cours, stages, soirées) |
+| `Organizers.tsx` | `#organisateurs` | Organizer recruitment (cours, stages, soirées). Named partners: Latino Dax Festival, Herencia Dance Experience |
 | `FAQ.tsx` | `#faq` | Accordion |
 | `Footer.tsx` | — | Social, email, store links |
 
@@ -66,7 +66,7 @@ Event stats, preview cards, class catalog, and SEO pages are fetched from `api.l
 - Fallback: `events.fallback.json` / empty class catalog if fetch fails locally
 - Runtime filter: `landing/src/data/index.ts` picks up to 4 preview events (this week first, then any future)
 
-**Stats window:** next 30 days, non-cancelled events. Venue count deduped by coordinates or city.
+**Stats window:** next 30 days, non-cancelled events. Venue count deduped by coordinates or city. SEO catalog also fetches **festivals up to 12 months** ahead so annual events get `/evenements/` pages.
 
 **`event_type`:** mapped from `GET /events` onto homepage cards and SEO event cards (`landing/src/utils/event-types.ts`). Chips: **Stage**, **Festival**, **Soirée + stage**. On SEO city pages: **soirées** grid = soirées + combos only; **stages** and **festivals** are separate subsections (no duplicates). Pure stages never appear in the main soirées grid.
 
@@ -115,7 +115,7 @@ Static head (React does not override `<title>`):
 | Canonical | `https://www.latingo.fr/` |
 | Open Graph / Twitter | Absolute `https://www.latingo.fr/images/og-image.png` |
 | JSON-LD | `Organization` + `SoftwareApplication` + `FAQPage` (incl. “soirée salsa à Bayonne”) |
-| `<noscript>` | Entity blurb + links to Bayonne / Anglet / Pau soirée pages (crawlers that skip JS) |
+| `#root` fallback | Crawlable `<h1>` + entity blurb + city links + partner links in the raw HTML (Bing Site Scan ignores `<noscript>` and JS-only headings). React replaces `#root` on load. |
 
 Google may keep an old SERP title for days. After a title change: Search Console → inspect homepage → Request indexing.
 
@@ -133,11 +133,11 @@ Built by `landing/scripts/generate-seo-pages.ts` from `GET /events` + `GET /clas
 | `/{city}/ce-week-end/` | This weekend (all styles) for listed city |
 | `/agenda/ce-week-end/` | Regional weekend agenda |
 | `/series/{city}-{slug}-{hash}/` | Detected recurring nights (`landing/src/seo/series.ts`: same venue + title similarity + cadence; `series_id` when API provides it) |
-| `/evenements/{date}-{city}-{id8}/` | Event teaser (past + future; street public; **no outbound** ticket/social links) |
+| `/evenements/{date}-{city}-{id8}/` | Event teaser (past + future; street public; **no outbound** ticket/social links). Allowlisted partner site link when the event matches [`landing/src/partners.ts`](../landing/src/partners.ts). |
 
 **Structured data:** schema.org `Event` JSON-LD is emitted **only** on `/evenements/` leaf pages ([`landing/src/seo/event-jsonld.ts`](../landing/src/seo/event-jsonld.ts)). City `/soirees/` and `/stages/` pages use `ItemList` + URL links (no nested `Event` markup).
 
-**Conversion:** single CTA `Télécharger LatinGo` on SEO pages (`seo-download.js`). Trust = rich on-page data (address, prof, level, horaires), not external links.
+**Conversion:** single CTA `Télécharger LatinGo` on SEO pages (`seo-download.js`). Trust = rich on-page data (address, prof, level, horaires). Outbound links only for allowlisted partners (Herencia on Pau cours pages and school rows; Latino Dax Festival on the festival event page).
 
 **Event lifecycle:** catalog fetch includes **historical** events (`include_past` + monthly windows); past events keep stable URLs with “événement passé” + links to upcoming city pages. See [strategy/SEO-GEO.md](strategy/SEO-GEO.md).
 
@@ -149,11 +149,12 @@ Cities: `LISTED_CITIES` in `landing/src/seo/config.ts` (Anglet, Bayonne, Biarrit
 
 - `landing/public/robots.txt` — allow Googlebot, Bingbot, OAI-SearchBot, PerplexityBot, **GPTBot**, **ChatGPT-User**, **ClaudeBot**, **anthropic-ai**, **Applebot**, **Google-Extended**; sitemap URL.
 - `llms.txt` — generated from `seo-manifest.json` (`landing/src/seo/llms-txt.ts`) on `fetch-events`, `write-manifest`, and `generate-seo`. Writes `public/llms.txt` (Vite copies it) and `dist/llms.txt`. **Edit the generator, not the file by hand.**
+- **IndexNow** — key file `landing/public/{key}.txt` (public by design). After each GitHub Pages deploy, `npm run submit:indexnow` waits for the live key URL, then POSTs the sitemap to `https://api.indexnow.org/indexnow`.
 
 ### Outside this repo
 
 - Google Search Console: request index of `/`, `/salsa/bayonne/`, `/salsa/bayonne/soirees/` after deploys that change titles.
-- Bing Webmaster Tools + sitemap (Copilot).
+- Bing Webmaster Tools + sitemap (Copilot). After the IndexNow key is live, Bing’s “IndexNow” recommendation should clear on the next site scan.
 - Apex teaser `noindex` + canonical to www (latingo-app worker).
 - Store listings: same Sud-Ouest + city wording.
 
