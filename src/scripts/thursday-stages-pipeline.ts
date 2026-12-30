@@ -19,6 +19,7 @@ import {
   buildStageHeadline,
   selectStageSpotlight,
 } from '../utils/thursday-stages';
+import { closingImageUrlsForStages } from '../utils/thursday-closing-images';
 import type { MediaEvent } from '../types';
 
 const OUTPUT_DIR = path.resolve(__dirname, '..', '..', 'output', 'thursday-stages');
@@ -71,7 +72,7 @@ export async function renderThursdayStagesPack(
     imagePaths.push(filePath);
   }
 
-  const closingUrls = sortedPreviewImages(sorted);
+  const closingUrls = closingImageUrlsForStages(events, sorted);
   const closingPath = path.join(outDir, `0${sorted.length + 2}-closing.png`);
   await renderToImage({
     format: 'carousel',

@@ -5,7 +5,7 @@ import { partyAssetUris } from '../../components/party/assets';
 import { PaperclipDecor, ScribbleUnderline, paperSheetStyle } from '../../components/party/decor';
 import { PolaroidBack, PolaroidShot } from '../thursday-lens/stage';
 import { partyColors } from '../../tokens/party';
-import { cacheBustUrl } from '../../utils/urls';
+import { cacheBustUrl, faceUpFlyerShots } from '../../utils/urls';
 
 export interface ClosingStoryProps {
   remaining: number;
@@ -19,9 +19,12 @@ function remainingHeadline(remaining: number): string {
 }
 
 function leftoverShots(imageUrls: string[]): Array<string | null> {
-  const unique = imageUrls.filter(Boolean);
-  if (unique.length === 0) return [null, null, null, null];
-  return [0, 1, 2, 3].map((i) => unique[i % unique.length] ?? null);
+  const shots = faceUpFlyerShots(imageUrls, 4);
+  // One leftover reads better in the taped hero slot than alone on the left.
+  if (shots.filter(Boolean).length === 1) {
+    return [null, shots[0], null, null];
+  }
+  return shots;
 }
 
 /**

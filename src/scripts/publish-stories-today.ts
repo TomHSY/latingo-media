@@ -18,6 +18,7 @@ import {
   storyClosingLeftovers,
 } from '../utils/story-day-selection';
 import { getParisDateLabel, getParisDateTime, parseEventStartDatetime } from '../utils/paris-time';
+import { uniqueImageUrls } from '../utils/urls';
 import { shouldRunThursdayPack } from '../utils/schedule';
 import { prepareThursdayFeed, finishThursdayCycle } from './deliver-thursday-pack';
 import type { MediaEvent } from '../types';
@@ -71,7 +72,10 @@ async function main() {
     if (needClosing) {
       const leftovers = storyClosingLeftovers(events, shown);
       const remaining = leftovers.length;
-      const imageUrls = leftovers.map((e) => e.image_url).filter((u): u is string => Boolean(u));
+      const shownUrls = new Set(shown.map((e) => e.image_url).filter((u): u is string => Boolean(u)));
+      const imageUrls = uniqueImageUrls(
+        leftovers.map((e) => e.image_url).filter((u) => u && !shownUrls.has(u))
+      );
       const closingPath = path.join(OUTPUT_DIR, `${String(shown.length + 1).padStart(2, '0')}-closing.png`);
       await renderToImage({
         format: 'story',

@@ -2,6 +2,7 @@ import React from 'react';
 import { partyAssetUris } from '../../components/party/assets';
 import { partyColors } from '../../tokens/party';
 import { PolaroidBack, PolaroidShot, ThursdayNight, wrapHeadline } from './stage';
+import { faceUpFlyerShots } from '../../utils/urls';
 
 export function ThursdayManifestoClosing({
   remaining,
@@ -14,9 +15,7 @@ export function ThursdayManifestoClosing({
   imageUrls?: string[];
   restLine?: string;
 }) {
-  const shots = [0, 1, 2, 3, 4, 5].map(
-    (i) => imageUrls[i] ?? imageUrls[i % Math.max(imageUrls.length, 1)] ?? backdropUrl ?? null
-  );
+  const shots = faceUpFlyerShots(imageUrls, 7);
 
   return React.createElement(
     ThursdayNight,
@@ -139,9 +138,9 @@ export function ThursdayManifestoClosing({
         rotate: 13,
         style: { position: 'absolute', left: 430, top: 450, zIndex: 6 },
       }),
-      shots[1]
+      shots[6]
         ? React.createElement(PolaroidShot, {
-            src: shots[1],
+            src: shots[6],
             width: 190,
             height: 230,
             rotate: 15,

@@ -20,7 +20,7 @@ function normalize(value: string | null | undefined): string {
 }
 
 /** Collapse a title to a comparable key: strip accents, punctuation, dates, times, and spacing. */
-function titleKey(title: string): string {
+export function titleKey(title: string): string {
   return normalize(title)
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

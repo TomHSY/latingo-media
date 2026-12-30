@@ -101,7 +101,7 @@ function thursdayImages(): string[] {
     .map((event) => event.image_url)
     .filter((url): url is string => Boolean(url));
   if (urls.length >= 3) return urls;
-  return [...urls, MOCK_FLYER, MOCK_FLYER, MOCK_FLYER];
+  return urls.length > 0 ? urls : [MOCK_FLYER];
 }
 
 function thursdayEvent(index = 0): MediaEvent {

@@ -1,6 +1,6 @@
 import type { MediaEvent } from '../types';
 import { parseEventStartDatetime } from './paris-time';
-import { selectSpicyEvents } from './carousel-selection';
+import { dedupeByTitle, selectSpicyEvents, titleKey } from './carousel-selection';
 
 const STORY_CAP = 3;
 
@@ -55,7 +55,13 @@ export function selectStoryEventsForDay(allToday: MediaEvent[]): {
 
 export function storyClosingLeftovers(allToday: MediaEvent[], shown: MediaEvent[]): MediaEvent[] {
   const shownIds = new Set(shown.map((e) => e.id));
-  return allToday
-    .filter((e) => !shownIds.has(e.id) && (e.status ?? 'active') !== 'cancelled')
-    .sort(byStart);
+  const shownTitles = new Set(shown.map((e) => titleKey(e.title)).filter(Boolean));
+  const leftover = allToday.filter(
+    (e) =>
+      !shownIds.has(e.id) &&
+      (e.status ?? 'active') !== 'cancelled' &&
+      !shownTitles.has(titleKey(e.title))
+  );
+  const { deduped } = dedupeByTitle(leftover);
+  return deduped.sort(byStart);
 }
