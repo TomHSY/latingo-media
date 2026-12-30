@@ -88,6 +88,7 @@ Run from `landing/`:
 | `npm run build` | Fetch events + production build → `landing/dist/` |
 | `npm run build:site` | Build only (skip fetch) |
 | `npm run preview` | Preview production build |
+| `npm run submit:indexnow` | After the site is live, POST sitemap URLs to IndexNow |
 
 Root `package.json` scripts do **not** cover the landing site.
 
@@ -98,7 +99,7 @@ GitHub Actions workflows:
 - `.github/workflows/deploy-landing.yml` — push to `main`
 - `.github/workflows/refresh-landing.yml` — daily cron + manual trigger
 
-Both fetch events, build `landing/`, deploy `landing/dist/` to GitHub Pages. Custom domain: `landing/public/CNAME` → `www.latingo.fr`.
+Both fetch events, build `landing/`, deploy `landing/dist/` to GitHub Pages, then run `submit:indexnow`. Custom domain: `landing/public/CNAME` → `www.latingo.fr`.
 
 ## SEO / GEO
 
@@ -135,7 +136,7 @@ Built by `landing/scripts/generate-seo-pages.ts` from `GET /events` + `GET /clas
 | `/series/{city}-{slug}-{hash}/` | Detected recurring nights (`landing/src/seo/series.ts`: same venue + title similarity + cadence; `series_id` when API provides it) |
 | `/evenements/{date}-{city}-{id8}/` | Event teaser (past + future; street public; **no outbound** ticket/social links). Allowlisted partner site link when the event matches [`landing/src/partners.ts`](../landing/src/partners.ts). |
 
-**Structured data:** schema.org `Event` JSON-LD is emitted **only** on `/evenements/` leaf pages ([`landing/src/seo/event-jsonld.ts`](../landing/src/seo/event-jsonld.ts)). City `/soirees/` and `/stages/` pages use `ItemList` + URL links (no nested `Event` markup).
+**Structured data:** schema.org `Event` JSON-LD is emitted **only** on `/evenements/` leaf pages ([`landing/src/seo/event-jsonld.ts`](../landing/src/seo/event-jsonld.ts)). Partner events also set `organizer.url` from [`landing/src/partners.ts`](../landing/src/partners.ts). Cours pages add `Course.provider.url` for Herencia. City `/soirees/` and `/stages/` pages use `ItemList` + URL links (no nested `Event` markup).
 
 **Conversion:** single CTA `Télécharger LatinGo` on SEO pages (`seo-download.js`). Trust = rich on-page data (address, prof, level, horaires). Outbound links only for allowlisted partners (Herencia on Pau cours pages and school rows; Latino Dax Festival on the festival event page).
 
@@ -148,6 +149,7 @@ Cities: `LISTED_CITIES` in `landing/src/seo/config.ts` (Anglet, Bayonne, Biarrit
 ### Crawlers
 
 - `landing/public/robots.txt` — allow Googlebot, Bingbot, OAI-SearchBot, PerplexityBot, **GPTBot**, **ChatGPT-User**, **ClaudeBot**, **anthropic-ai**, **Applebot**, **Google-Extended**; sitemap URL.
+- `landing/public/404.html` — `noindex`, visible `<h1>`, links back to home and Bayonne salsa soirées.
 - `llms.txt` — generated from `seo-manifest.json` (`landing/src/seo/llms-txt.ts`) on `fetch-events`, `write-manifest`, and `generate-seo`. Writes `public/llms.txt` (Vite copies it) and `dist/llms.txt`. **Edit the generator, not the file by hand.**
 - **IndexNow** — key file `landing/public/{key}.txt` (public by design). After each GitHub Pages deploy, `npm run submit:indexnow` waits for the live key URL, then POSTs the sitemap to `https://api.indexnow.org/indexnow`.
 

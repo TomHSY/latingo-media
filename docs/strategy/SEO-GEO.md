@@ -40,8 +40,9 @@ api.latingo.fr (GET /events, /classes)
 ```
 
 - **SEO pages:** full HTML + JSON-LD at build time.
-- **Homepage:** CSR SPA; enrich `<noscript>` / optional prerender for crawlers.
-- **Refresh:** push to `main` + daily cron (`refresh-landing.yml`).
+- **Homepage:** CSR SPA. Raw HTML keeps a crawlable `<h1>` and city/partner links in `#root` (Bing Site Scan ignores `<noscript>`-only headings). React replaces `#root` on load.
+- **Catalog window:** homepage stats stay on the next 30 days. SEO pages also fetch **festivals up to 12 months** ahead. `Saint-Lon-les-Mines` aliases to Dax.
+- **Refresh:** push to `main` + daily cron (`refresh-landing.yml`). After Pages deploy, CI pings IndexNow.
 
 ## Priority problems (P0–P3)
 
@@ -71,6 +72,7 @@ SEO technical ~72, indexability ~60, content ~55, local SEO ~45, structured data
 ### Authority playbook
 
 - Ask each listed **school/organizer** for a site link: “Nos soirées sur LatinGo” → relevant `/{style}/{city}/` page (**dofollow** on their site).
+- Reciprocal partners already linked from LatinGo: [Latino Dax Festival](https://www.latinodaxfestival.fr/) → `/evenements/2027-07-02-dax-e853c590/`; [Herencia Dance Experience](https://www.herenciadance.fr/) → `/salsa/pau/cours/` and `/bachata/pau/cours/`.
 - Post **city/week-end page links** in local FB groups (nofollow but drives brand search).
 - Pitch **Sud-Ouest / France Bleu Pays Basque** + tourism offices: hyperlocal SBK calendar story.
 - Do **not** rely on personal IG/FB profile links for SEO (nofollow).

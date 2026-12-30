@@ -66,7 +66,7 @@ Aligned with Instagram calendar ([CONTEXT.md](CONTEXT.md)): Thursday lens cycle 
 
 - **Reels / video** — no automated pipeline. IRL footage banked manually; publish via Instagram app or separate tooling.
 - **Story link stickers** — PNGs have no ticket link or sticker. The founder posts the JPEG by hand.
-- **Landing SEO / GEO** — Phase A–B in progress per [SEO-GEO.md](SEO-GEO.md): durable event pages, cours/stages enrichment, schema fixes, maillage, ce-week-end, hyperlocal blocks. Founder: GSC/Bing sitemap + index requests (checklist in SEO-GEO). Apex teaser `noindex`/canonical in latingo-app (see [LANDING.md](../LANDING.md)).
+- **Landing SEO / GEO** — Phase A–B in progress per [SEO-GEO.md](SEO-GEO.md): durable event pages, cours/stages enrichment, schema fixes, maillage, ce-week-end, hyperlocal blocks, homepage crawlable H1, IndexNow after deploy, allowlisted partner links. Founder: GSC/Bing sitemap + index requests (checklist in SEO-GEO). Apex teaser `noindex`/canonical in latingo-app (see [LANDING.md](../LANDING.md)).
 
 ## Future ideas
 
